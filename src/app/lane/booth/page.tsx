@@ -1,32 +1,62 @@
 "use client";
 
-import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { ProtectedRoute } from '@/components/guards/ProtectedRoute';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { 
-  LogOut, 
-  Car, 
-  Truck, 
-  AlertCircle, 
-  CheckCircle, 
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  LogOut,
+  Car,
+  Truck,
+  AlertCircle,
+  CheckCircle,
   DollarSign,
   Clock,
   Printer,
   BarChart3,
-  Settings
-} from 'lucide-react';
-import { Vacation, VehicleCategory } from '@/types';
-import { vacationService, categoryService, transactionService } from '@/services/apiService';
-import { ThemeToggle } from '@/components/ThemeToggle';
+  Settings,
+  Save,
+  Sliders,
+  Lock,
+  Mic,
+  Volume2,
+} from "lucide-react";
+import { Vacation, VehicleCategory } from "@/types";
+import {
+  vacationService,
+  categoryService,
+  transactionService,
+} from "@/services/apiService";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 export default function BoothPage() {
   return (
-    <ProtectedRoute allowedRoles={['cashier']}>
+    <ProtectedRoute allowedRoles={["cashier"]}>
       <BoothContent />
     </ProtectedRoute>
   );
@@ -38,11 +68,32 @@ function BoothContent() {
   const [vacation, setVacation] = useState<Vacation | null>(null);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<'automatic' | 'manual'>('automatic');
+  const [mode, setMode] = useState<"automatic" | "manual">("automatic");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [revenue, setRevenue] = useState(0);
   const [transactionCount, setTransactionCount] = useState(0);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [lastValidatedTransaction, setLastValidatedTransaction] = useState<{
+    category: VehicleCategory;
+    amount: number;
+    timestamp: Date;
+  } | null>(null);
+  const [licensePlateActive, setLicensePlateActive] = useState(false);
+  const [ledPanelActive, setLedPanelActive] = useState(false);
+  const [configModalOpen, setConfigModalOpen] = useState(false);
+  const [avccAddress, setAvccAddress] = useState("192.168.1.100");
+  const [anprAddress, setAnprAddress] = useState("192.168.1.101");
+  const [panelAddress, setPanelAddress] = useState("192.168.1.102");
+  const [showControls, setShowControls] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [logoutModalOpen, setLogoutModalOpen] = useState(false);
+  const [emergencyMode, setEmergencyMode] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchStartY, setTouchStartY] = useState<number | null>(null);
 
   useEffect(() => {
     loadData();
@@ -50,31 +101,159 @@ function BoothContent() {
     return () => clearInterval(timer);
   }, []);
 
+  // Voice recognition setup
+  useEffect(() => {
+    if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
+      const recognition = new (window as any).webkitSpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.lang = "fr-FR";
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onend = () => setIsListening(false);
+
+      recognition.onresult = (event: any) => {
+        const command = event.results[0][0].transcript.toLowerCase();
+        handleVoiceCommand(command);
+      };
+
+      (window as any).speechRecognition = recognition;
+    }
+  }, [categories]);
+
+  const handleVoiceCommand = (command: string) => {
+    console.log("Voice command:", command);
+
+    // Category selection
+    const categoryMatch = command.match(/catégorie\s+(\d+)|select\s+(\d+)/);
+    if (categoryMatch) {
+      const categoryIndex = parseInt(categoryMatch[1] || categoryMatch[2]) - 1;
+      if (categories[categoryIndex]) {
+        setSelectedCategory(categories[categoryIndex].id);
+        speak(`Catégorie ${categories[categoryIndex].name} sélectionnée`);
+      }
+      return;
+    }
+
+    // Transaction confirmation
+    if (command.includes("confirmer") || command.includes("valider")) {
+      if (selectedCategory) {
+        handleTransaction(selectedCategory);
+        speak("Transaction validée");
+      } else {
+        speak("Veuillez d'abord sélectionner une catégorie");
+      }
+      return;
+    }
+
+    // Mode switching
+    if (command.includes("automatique")) {
+      setMode("automatic");
+      speak("Mode automatique activé");
+      return;
+    }
+
+    if (command.includes("manuel")) {
+      setMode("manual");
+      speak("Mode manuel activé");
+      return;
+    }
+
+    // Emergency mode
+    if (command.includes("urgence") || command.includes("emergency")) {
+      setEmergencyMode(true);
+      speak("Mode urgence activé");
+      return;
+    }
+  };
+
+  const speak = (text: string) => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "fr-FR";
+      window.speechSynthesis.speak(utterance);
+    }
+  };
+
+  const startVoiceRecognition = () => {
+    if ((window as any).speechRecognition) {
+      (window as any).speechRecognition.start();
+    }
+  };
+
+  // Gesture handling
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStartX(e.touches[0].clientX);
+    setTouchStartY(e.touches[0].clientY);
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!touchStartX || !touchStartY) return;
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+
+    // Minimum swipe distance
+    const minSwipeDistance = 50;
+
+    if (
+      Math.abs(deltaX) > Math.abs(deltaY) &&
+      Math.abs(deltaX) > minSwipeDistance
+    ) {
+      if (deltaX > 0) {
+        // Swipe right - previous category
+        const currentIndex = categories.findIndex(
+          (c) => c.id === selectedCategory
+        );
+        const prevIndex =
+          currentIndex > 0 ? currentIndex - 1 : categories.length - 1;
+        setSelectedCategory(categories[prevIndex].id);
+        speak(`Catégorie ${categories[prevIndex].name}`);
+      } else {
+        // Swipe left - next category
+        const currentIndex = categories.findIndex(
+          (c) => c.id === selectedCategory
+        );
+        const nextIndex =
+          currentIndex < categories.length - 1 ? currentIndex + 1 : 0;
+        setSelectedCategory(categories[nextIndex].id);
+        speak(`Catégorie ${categories[nextIndex].name}`);
+      }
+    }
+
+    setTouchStartX(null);
+    setTouchStartY(null);
+  };
+
   const loadData = async () => {
     try {
       setLoading(true);
-      
+
       // Find cashier ID from user
-      const cashierId = user?.id === '3' ? 'c1' : user?.id === '4' ? 'c2' : 'c3';
-      
+      const cashierId =
+        user?.id === "3" ? "c1" : user?.id === "4" ? "c2" : "c3";
+
       // Load active vacation
-      const activeVacation = await vacationService.getActiveByCashier(cashierId);
-      
+      const activeVacation =
+        await vacationService.getActiveByCashier(cashierId);
+
       if (!activeVacation) {
         // No active vacation - redirect to vacation start
-        router.push('/lane/no-vacation');
+        router.push("/lane/no-vacation");
         return;
       }
-      
+
       setVacation(activeVacation);
       setRevenue(activeVacation.totalRevenue || 0);
       setTransactionCount(activeVacation.transactionCount || 0);
-      
+
       // Load categories
       const cats = await categoryService.getAll();
-      setCategories(cats.filter(c => c.active));
+      setCategories(cats.filter((c) => c.active));
     } catch (error) {
-      console.error('Error loading data:', error);
+      console.error("Error loading data:", error);
     } finally {
       setLoading(false);
     }
@@ -82,9 +261,9 @@ function BoothContent() {
 
   const handleTransaction = async (categoryId: string) => {
     if (!vacation) return;
-    
+
     try {
-      const category = categories.find(c => c.id === categoryId);
+      const category = categories.find((c) => c.id === categoryId);
       if (!category) return;
 
       // Create transaction
@@ -94,27 +273,139 @@ function BoothContent() {
         vacationId: vacation.id,
         vehicleCategoryId: category.id,
         amount: category.basePrice,
-        paymentMethod: 'cash',
+        paymentMethod: "cash",
         mode,
-        status: 'completed',
+        status: "completed",
         timestamp: new Date(),
       });
 
       // Update local state
-      setRevenue(prev => prev + category.basePrice);
-      setTransactionCount(prev => prev + 1);
+      setRevenue((prev) => prev + category.basePrice);
+      setTransactionCount((prev) => prev + 1);
       setSelectedCategory(null);
+
+      // Store last validated transaction
+      setLastValidatedTransaction({
+        category,
+        amount: category.basePrice,
+        timestamp: new Date(),
+      });
 
       // Show success feedback
       // In real app, would show ticket print dialog
     } catch (error) {
-      console.error('Error processing transaction:', error);
+      console.error("Error processing transaction:", error);
     }
   };
 
   const handleLogout = () => {
     logout();
-    router.push('/lane/login');
+    router.push("/lane/login");
+  };
+
+  const handleSaveConfig = () => {
+    // In a real app, this would save to backend
+    console.log("Saving configuration:", {
+      avccAddress,
+      anprAddress,
+      panelAddress,
+    });
+    setConfigModalOpen(false);
+  };
+
+  const handleChangePassword = () => {
+    if (newPassword !== confirmPassword) {
+      alert("Les mots de passe ne correspondent pas");
+      return;
+    }
+    // In a real app, this would call an API to change password
+    console.log("Changing password for user:", user?.id);
+    setPasswordModalOpen(false);
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  };
+
+  const printTicket = () => {
+    const category = categories.find((c) => c.id === selectedCategory);
+    if (!category) return;
+
+    const ticketHtml = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>Ticket de Péage</title>
+          <style>
+            @page {
+              margin: 0;
+              size: auto;
+            }
+            @media print {
+              body { margin: 0; }
+              .no-print { display: none; }
+              @page {
+                margin: 0;
+                size: auto;
+              }
+            }
+            body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+            .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+            .content { margin: 20px 0; }
+            .row { display: flex; justify-content: space-between; margin: 10px 0; }
+            .total { font-size: 18px; font-weight: bold; border-top: 1px solid #000; padding-top: 10px; margin-top: 20px; }
+            .footer { text-align: center; margin-top: 30px; font-size: 12px; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>SYSTÈME DE PÉAGE</h1>
+            <p>Poste ${vacation?.lane?.name}</p>
+          </div>
+          <div class="content">
+            <div class="row">
+              <span>Caissier:</span>
+              <span>${user?.firstName} ${user?.lastName}</span>
+            </div>
+            <div class="row">
+              <span>Catégorie:</span>
+              <span>${category.name}</span>
+            </div>
+            <div class="row">
+              <span>Plaque:</span>
+              <span>AB-123-CD</span>
+            </div>
+            <div class="total">
+              <div class="row">
+                <span>MONTANT:</span>
+                <span>${category.basePrice.toFixed(2)} €</span>
+              </div>
+            </div>
+          </div>
+          <div class="footer">
+            <p>Merci pour votre passage</p>
+            <p>Conservez ce ticket</p>
+          </div>
+        </body>
+      </html>
+    `;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.display = "none";
+    document.body.appendChild(iframe);
+
+    const iframeDoc = iframe.contentWindow?.document;
+    if (iframeDoc) {
+      iframeDoc.open();
+      iframeDoc.write(ticketHtml);
+      iframeDoc.close();
+
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+
+      setTimeout(() => {
+        document.body.removeChild(iframe);
+      }, 1000);
+    }
   };
 
   if (loading) {
@@ -126,164 +417,635 @@ function BoothContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div
+      className={`min-h-screen bg-gray-100 dark:bg-gray-900 ${emergencyMode ? "bg-red-50 dark:bg-red-950" : ""}`}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+    >
+      {/* Emergency Mode Banner */}
+      {emergencyMode && (
+        <div className="bg-red-600 text-white text-center py-2 font-bold text-lg animate-pulse">
+          🚨 MODE URGENCE - BOUTONS AGRANDIS - MESSAGES VOCAUX ACTIVES 🚨
+        </div>
+      )}
+
       {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow">
+      <header
+        className={`bg-white dark:bg-gray-800 shadow ${emergencyMode ? "bg-red-100 dark:bg-red-900" : ""}`}
+      >
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
-            <Badge variant={vacation?.status === 'active' ? 'default' : 'secondary'}>
-              {vacation?.status === 'active' ? 'Actif' : 'Fermé'}
+            <Badge
+              variant={vacation?.status === "active" ? "default" : "secondary"}
+            >
+              {vacation?.status === "active" ? "Actif" : "Fermé"}
             </Badge>
           </div>
-          
+
           <div className="flex items-center space-x-4">
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Caissier</p>
-              <p className="font-semibold">{user?.firstName} {user?.lastName}</p>
+              <p className="font-semibold">
+                {user?.firstName} {user?.lastName}
+              </p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Heure</p>
-              <p className="font-mono font-semibold">{currentTime.toLocaleTimeString('fr-FR')}</p>
+              <p className="font-mono font-semibold">
+                {currentTime.toLocaleTimeString("fr-FR")}
+              </p>
             </div>
             <ThemeToggle />
-            <Button variant="outline" onClick={handleLogout}>
-              <LogOut className="h-4 w-4 mr-2" />
-              Déconnexion
+
+            {/* Voice Command Button */}
+            <Button
+              variant={isListening ? "destructive" : "outline"}
+              size="sm"
+              onClick={startVoiceRecognition}
+              className={isListening ? "animate-pulse" : ""}
+            >
+              <Mic className="h-4 w-4" />
             </Button>
+
+            {/* Emergency Button */}
+            <Button
+              variant="destructive"
+              size={emergencyMode ? "lg" : "sm"}
+              onClick={() => {
+                setEmergencyMode(!emergencyMode);
+                if (!emergencyMode) {
+                  speak(
+                    "Mode urgence activé. Boutons agrandis et messages vocaux disponibles."
+                  );
+                } else {
+                  speak("Mode urgence désactivé.");
+                }
+              }}
+              className="font-bold"
+            >
+              🚨 URGENCE
+            </Button>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowControls(!showControls)}
+            >
+              <Sliders className="h-4 w-4" />
+            </Button>
+            <Dialog
+              open={passwordModalOpen}
+              onOpenChange={setPasswordModalOpen}
+            >
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Lock className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Changer le mot de passe</DialogTitle>
+                  <DialogDescription>
+                    Entrez votre mot de passe actuel et choisissez un nouveau
+                    mot de passe.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="current" className="text-right">
+                      Actuel
+                    </Label>
+                    <Input
+                      id="current"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Mot de passe actuel"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="new" className="text-right">
+                      Nouveau
+                    </Label>
+                    <Input
+                      id="new"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Nouveau mot de passe"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="confirm" className="text-right">
+                      Confirmer
+                    </Label>
+                    <Input
+                      id="confirm"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Confirmer le mot de passe"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setPasswordModalOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button onClick={handleChangePassword}>
+                    <Save className="h-4 w-4 mr-2" />
+                    Changer
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <Dialog open={configModalOpen} onOpenChange={setConfigModalOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Settings className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Configuration des Adresses</DialogTitle>
+                  <DialogDescription>
+                    Configurez les adresses IP des équipements connectés.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="avcc" className="text-right">
+                      AVCC
+                    </Label>
+                    <Input
+                      id="avcc"
+                      value={avccAddress}
+                      onChange={(e) => setAvccAddress(e.target.value)}
+                      className="col-span-3"
+                      placeholder="192.168.1.100"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="anpr" className="text-right">
+                      ANPR
+                    </Label>
+                    <Input
+                      id="anpr"
+                      value={anprAddress}
+                      onChange={(e) => setAnprAddress(e.target.value)}
+                      className="col-span-3"
+                      placeholder="192.168.1.101"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="panel" className="text-right">
+                      Panneau
+                    </Label>
+                    <Input
+                      id="panel"
+                      value={panelAddress}
+                      onChange={(e) => setPanelAddress(e.target.value)}
+                      className="col-span-3"
+                      placeholder="192.168.1.102"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setConfigModalOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button onClick={handleSaveConfig}>
+                    <Save className="h-4 w-4 mr-2" />
+                    Sauvegarder
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+            <AlertDialog
+              open={logoutModalOpen}
+              onOpenChange={setLogoutModalOpen}
+            >
+              <AlertDialogTrigger asChild>
+                <Button variant="outline">
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Déconnexion
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Confirmer la déconnexion</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    Êtes-vous sûr de vouloir vous déconnecter ?
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleLogout}>
+                    PRENDRE UNE PAUSE
+                  </AlertDialogAction>
+                  <AlertDialogAction
+                    onClick={handleLogout}
+                    className="bg-red-600 hover:bg-red-700"
+                  >
+                    FIN DE SESSION
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         </div>
       </header>
 
-      {/* Stats Bar */}
-      <div className="bg-blue-600 dark:bg-blue-700 text-white px-6 py-3">
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <p className="text-sm opacity-90">Recette Vacation</p>
-            <p className="text-3xl font-bold">{revenue.toFixed(2)} €</p>
-          </div>
-          <div>
-            <p className="text-sm opacity-90">Passages</p>
-            <p className="text-3xl font-bold">{transactionCount}</p>
-          </div>
-          <div>
-            <p className="text-sm opacity-90">Moyenne</p>
-            <p className="text-3xl font-bold">
-              {transactionCount > 0 ? (revenue / transactionCount).toFixed(2) : '0.00'} €
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Main Content */}
       <div className="p-6">
-        {/* Mode Selection */}
-        <div className="mb-6 flex gap-4">
-          <Button
-            size="lg"
-            variant={mode === 'automatic' ? 'default' : 'outline'}
-            onClick={() => setMode('automatic')}
-            className="flex-1"
-          >
-            <CheckCircle className="h-5 w-5 mr-2" />
-            Mode Automatique
-          </Button>
-          <Button
-            size="lg"
-            variant={mode === 'manual' ? 'default' : 'outline'}
-            onClick={() => setMode('manual')}
-            className="flex-1"
-          >
-            <Settings className="h-5 w-5 mr-2" />
-            Mode Manuel
-          </Button>
-        </div>
-
-        {mode === 'automatic' && (
-          <Alert className="mb-6">
-            <AlertCircle className="h-4 w-4" />
-            <AlertDescription>
-              Mode automatique : La détection du véhicule se fait automatiquement. Validez le montant affiché.
-            </AlertDescription>
-          </Alert>
-        )}
-
-        {/* Vehicle Categories Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          {categories.map((category) => (
-            <Card 
-              key={category.id}
-              className={`cursor-pointer transition-all hover:shadow-lg ${
-                selectedCategory === category.id ? 'ring-2 ring-primary' : ''
-              }`}
-              onClick={() => setSelectedCategory(category.id)}
-            >
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <div className={`h-12 w-12 rounded-lg flex items-center justify-center ${
-                    category.code === 'CAT1' ? 'bg-green-100 dark:bg-green-900' :
-                    category.code === 'CAT2' ? 'bg-blue-100 dark:bg-blue-900' :
-                    category.code === 'CAT3' ? 'bg-yellow-100 dark:bg-yellow-900' :
-                    category.code === 'CAT4' ? 'bg-orange-100 dark:bg-orange-900' :
-                    'bg-red-100 dark:bg-red-900'
-                  }`}>
-                    {category.axleCount && category.axleCount <= 2 ? (
-                      <Car className="h-6 w-6" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Left Column - Vehicle Display and Controls */}
+          <div className="space-y-6">
+            {/* Vehicle Display Frame */}
+            <Card className="border-2 border-dashed border-gray-300 dark:border-gray-600">
+              <CardHeader>
+                <CardTitle className="text-center">Image du Véhicule</CardTitle>
+              </CardHeader>
+              <CardContent className="h-80 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                <div className="h-full flex flex-col">
+                  {/* Vehicle Image Area - Takes most space */}
+                  <div className="flex-1 flex items-center justify-center">
+                    {selectedCategory && mode === "manual" ? (
+                      <div className="text-center">
+                        {(() => {
+                          const category = categories.find(
+                            (c) => c.id === selectedCategory
+                          );
+                          if (!category) return null;
+                          return (
+                            <div
+                              className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 ${
+                                category.code === "CAT1"
+                                  ? "bg-green-100 dark:bg-green-900"
+                                  : category.code === "CAT2"
+                                    ? "bg-blue-100 dark:bg-blue-900"
+                                    : category.code === "CAT3"
+                                      ? "bg-yellow-100 dark:bg-yellow-900"
+                                      : category.code === "CAT4"
+                                        ? "bg-orange-100 dark:bg-orange-900"
+                                        : "bg-red-100 dark:bg-red-900"
+                              }`}
+                            >
+                              {category.axleCount && category.axleCount <= 2 ? (
+                                <Car className="h-12 w-12" />
+                              ) : (
+                                <Truck className="h-12 w-12" />
+                              )}
+                            </div>
+                          );
+                        })()}
+                        <p className="text-lg font-semibold">
+                          {
+                            categories.find((c) => c.id === selectedCategory)
+                              ?.name
+                          }
+                        </p>
+                      </div>
                     ) : (
-                      <Truck className="h-6 w-6" />
+                      <div className="text-center text-muted-foreground">
+                        <Car className="h-16 w-16 mx-auto mb-2 opacity-50" />
+                        <p>En attente de détection...</p>
+                      </div>
                     )}
                   </div>
-                  <Badge>{category.code}</Badge>
+
+                  {/* License Plate Detection - Bottom section */}
+                  <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
+                    <div className="text-center">
+                      <p className="text-xs text-muted-foreground mb-2">
+                        Plaque détectée
+                      </p>
+                      {mode === "automatic" ? (
+                        <div className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-3 py-1 inline-block">
+                          <p className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                            AB-123-CD
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="text-xs text-muted-foreground">
+                          Mode manuel
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Validated Transaction Display */}
+            <Card className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
+              <CardHeader>
+                <CardTitle className="text-center text-green-800 dark:text-green-200">
+                  Dernière Transaction Validée
+                </CardTitle>
               </CardHeader>
               <CardContent>
-                <h3 className="font-semibold text-lg mb-1">{category.name}</h3>
-                <p className="text-2xl font-bold text-primary">{category.basePrice.toFixed(2)} €</p>
-                {category.axleCount && (
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {category.axleCount} essieux
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Catégorie
+                    </p>
+                    {lastValidatedTransaction ? (
+                      <div className="flex items-center justify-center space-x-2">
+                        <div
+                          className={`h-8 w-8 rounded flex items-center justify-center ${
+                            lastValidatedTransaction.category.code === "CAT1"
+                              ? "bg-green-100 dark:bg-green-900"
+                              : lastValidatedTransaction.category.code ===
+                                  "CAT2"
+                                ? "bg-blue-100 dark:bg-blue-900"
+                                : lastValidatedTransaction.category.code ===
+                                    "CAT3"
+                                  ? "bg-yellow-100 dark:bg-yellow-900"
+                                  : lastValidatedTransaction.category.code ===
+                                      "CAT4"
+                                    ? "bg-orange-100 dark:bg-orange-900"
+                                    : "bg-red-100 dark:bg-red-900"
+                          }`}
+                        >
+                          {lastValidatedTransaction.category.axleCount &&
+                          lastValidatedTransaction.category.axleCount <= 2 ? (
+                            <Car className="h-4 w-4" />
+                          ) : (
+                            <Truck className="h-4 w-4" />
+                          )}
+                        </div>
+                        <span className="font-semibold">
+                          {lastValidatedTransaction.category.name}
+                        </span>
+                      </div>
+                    ) : (
+                      <p className="text-4xl font-bold text-red-500">!</p>
+                    )}
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Montant
+                    </p>
+                    {lastValidatedTransaction ? (
+                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
+                        {lastValidatedTransaction.amount.toFixed(2)} €
+                      </p>
+                    ) : (
+                      <p className="text-4xl font-bold text-red-500">!</p>
+                    )}
+                  </div>
+                </div>
+                {lastValidatedTransaction && (
+                  <p className="text-xs text-center text-muted-foreground mt-2">
+                    Validé à{" "}
+                    {lastValidatedTransaction.timestamp.toLocaleTimeString(
+                      "fr-FR"
+                    )}
                   </p>
                 )}
               </CardContent>
             </Card>
-          ))}
-        </div>
 
-        {/* Action Buttons */}
-        {selectedCategory && (
-          <div className="mt-6 flex gap-4">
-            <Button 
-              size="lg" 
-              className="flex-1" 
-              onClick={() => handleTransaction(selectedCategory)}
-            >
-              <CheckCircle className="h-5 w-5 mr-2" />
-              Valider Transaction
-            </Button>
-            <Button 
-              size="lg" 
-              variant="outline"
-              onClick={() => setSelectedCategory(null)}
-            >
-              Annuler
-            </Button>
+            {/* Activation Controls - Collapsible */}
+            {showControls && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-center">
+                    Contrôles d'Activation
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 gap-4">
+                    <Button
+                      size="lg"
+                      variant={licensePlateActive ? "default" : "outline"}
+                      onClick={() => setLicensePlateActive(!licensePlateActive)}
+                      className="flex items-center justify-center space-x-2"
+                    >
+                      <Car className="h-5 w-5" />
+                      <span>
+                        Plaque {licensePlateActive ? "Activée" : "Désactivée"}
+                      </span>
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant={ledPanelActive ? "default" : "outline"}
+                      onClick={() => setLedPanelActive(!ledPanelActive)}
+                      className="flex items-center justify-center space-x-2"
+                    >
+                      <Settings className="h-5 w-5" />
+                      <span>
+                        Panneau LED {ledPanelActive ? "Activé" : "Désactivé"}
+                      </span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
           </div>
-        )}
 
-        {/* Quick Actions */}
-        <div className="mt-6 grid grid-cols-3 gap-4">
-          <Button variant="outline" size="lg" onClick={() => router.push('/lane/history')}>
-            <Clock className="h-5 w-5 mr-2" />
-            Historique
-          </Button>
-          <Button variant="outline" size="lg">
-            <Printer className="h-5 w-5 mr-2" />
-            Réimprimer Ticket
-          </Button>
-          <Button variant="outline" size="lg" onClick={() => router.push('/lane/stats')}>
-            <BarChart3 className="h-5 w-5 mr-2" />
-            Statistiques
-          </Button>
+          {/* Right Column - Categories and Actions */}
+          <div className="space-y-6">
+            {/* Mode Selection */}
+            <div className="flex gap-4">
+              <Button
+                size={emergencyMode ? "lg" : "lg"}
+                variant={mode === "automatic" ? "default" : "outline"}
+                onClick={() => {
+                  setMode("automatic");
+                  speak("Mode automatique activé");
+                }}
+                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
+              >
+                <CheckCircle
+                  className={`mr-2 ${emergencyMode ? "h-8 w-8" : "h-5 w-5"}`}
+                />
+                Mode Automatique
+              </Button>
+              <Button
+                size={emergencyMode ? "lg" : "lg"}
+                variant={mode === "manual" ? "default" : "outline"}
+                onClick={() => {
+                  setMode("manual");
+                  speak("Mode manuel activé");
+                }}
+                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
+              >
+                <Settings
+                  className={`mr-2 ${emergencyMode ? "h-8 w-8" : "h-5 w-8"}`}
+                />
+                Mode Manuel
+              </Button>
+            </div>
+
+            {mode === "automatic" && (
+              <Alert>
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  Mode automatique : La détection du véhicule se fait
+                  automatiquement. Validez le montant affiché.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Vehicle Categories Grid */}
+            <div>
+              <h3
+                className={`font-semibold mb-4 ${emergencyMode ? "text-2xl" : "text-lg"}`}
+              >
+                Sélection de Catégorie
+                {emergencyMode && (
+                  <span className="block text-sm text-red-600">
+                    👆 Glissez pour changer de catégorie
+                  </span>
+                )}
+              </h3>
+              <div
+                className={`grid gap-2 ${emergencyMode ? "grid-cols-1" : "grid-cols-2"}`}
+              >
+                {categories.map((category) => (
+                  <Card
+                    key={category.id}
+                    className={`cursor-pointer transition-all hover:shadow-lg ${
+                      selectedCategory === category.id
+                        ? "ring-2 ring-primary"
+                        : ""
+                    } ${emergencyMode ? "p-6" : "p-2"}`}
+                    onClick={() => {
+                      setSelectedCategory(category.id);
+                      speak(`Catégorie ${category.name} sélectionnée`);
+                    }}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <div
+                        className={`rounded flex items-center justify-center ${
+                          emergencyMode ? "h-12 w-12" : "h-6 w-6"
+                        } ${
+                          category.code === "CAT1"
+                            ? "bg-green-100 dark:bg-green-900"
+                            : category.code === "CAT2"
+                              ? "bg-blue-100 dark:bg-blue-900"
+                              : category.code === "CAT3"
+                                ? "bg-yellow-100 dark:bg-yellow-900"
+                                : category.code === "CAT4"
+                                  ? "bg-orange-100 dark:bg-orange-900"
+                                  : "bg-red-100 dark:bg-red-900"
+                        }`}
+                      >
+                        {category.axleCount && category.axleCount <= 2 ? (
+                          <Car
+                            className={emergencyMode ? "h-8 w-8" : "h-3 w-3"}
+                          />
+                        ) : (
+                          <Truck
+                            className={emergencyMode ? "h-8 w-8" : "h-3 w-3"}
+                          />
+                        )}
+                      </div>
+                      <Badge
+                        variant="secondary"
+                        className={`${emergencyMode ? "text-lg px-3 py-1" : "text-xs px-1 py-0"}`}
+                      >
+                        {category.code}
+                      </Badge>
+                    </div>
+                    <div>
+                      <h4
+                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-xs"}`}
+                      >
+                        {category.name}
+                      </h4>
+                      <p
+                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-sm"}`}
+                      >
+                        {category.basePrice.toFixed(2)} €
+                      </p>
+                      {category.axleCount && (
+                        <p
+                          className={`text-muted-foreground ${emergencyMode ? "text-base" : "text-xs"}`}
+                        >
+                          {category.axleCount} essieux
+                        </p>
+                      )}
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            {selectedCategory && (
+              <div className="flex gap-4">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button size="lg" className="flex-1">
+                      <CheckCircle className="h-5 w-5 mr-2" />
+                      Valider Transaction
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Confirmer la Transaction
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Êtes-vous sûr de vouloir valider cette transaction pour
+                        la catégorie{" "}
+                        {
+                          categories.find((c) => c.id === selectedCategory)
+                            ?.name
+                        }{" "}
+                        ?
+                        <br />
+                        Montant:{" "}
+                        {categories
+                          .find((c) => c.id === selectedCategory)
+                          ?.basePrice.toFixed(2)}{" "}
+                        €
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Annuler</AlertDialogCancel>
+                      <AlertDialogAction
+                        onClick={async () => {
+                          await handleTransaction(selectedCategory);
+                          printTicket();
+                        }}
+                      >
+                        Confirmer
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  onClick={() => setSelectedCategory(null)}
+                >
+                  Annuler
+                </Button>
+              </div>
+            )}
+
+            {/* Quick Actions */}
+            <div className="flex gap-4">
+              <Button variant="outline" size="lg" className="flex-1">
+                <Printer className="h-5 w-5 mr-2" />
+                Réimprimer Ticket
+              </Button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

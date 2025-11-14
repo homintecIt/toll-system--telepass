@@ -9,6 +9,9 @@ import { Toaster } from "sonner";
 export const metadata: Metadata = {
   title: "Système de Péage",
   description: "Système de gestion de péage et télépéage",
+  icons: {
+    icon: "/favicon.ico",
+  },
 };
 
 export default function RootLayout({
