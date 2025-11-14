@@ -1,0 +1,266 @@
+// User Roles
+export type UserRole = 'admin' | 'supervisor' | 'cashier';
+
+// User Entity
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: UserRole;
+  active: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Cashier Entity
+export interface Cashier {
+  id: string;
+  userId: string;
+  user?: User;
+  employeeNumber: string;
+  phone?: string;
+  active: boolean;
+  createdAt: Date;
+}
+
+// Lane Entity
+export interface Lane {
+  id: string;
+  name: string;
+  laneNumber: number;
+  type: 'manual' | 'automatic' | 'mixed';
+  status: 'active' | 'inactive' | 'maintenance' | 'closed';
+  direction?: 'entry' | 'exit';
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Vehicle Category Entity
+export interface VehicleCategory {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  basePrice: number;
+  axleCount?: number;
+  active: boolean;
+  createdAt: Date;
+}
+
+// Vehicle Detection (for automatic mode)
+export interface VehicleDetection {
+  id: string;
+  imageUrl?: string;
+  detectedCategory: string;
+  confidence: number;
+  timestamp: Date;
+  plate?: string;
+}
+
+// Transaction Entity
+export interface Transaction {
+  id: string;
+  laneId: string;
+  lane?: Lane;
+  cashierId: string;
+  cashier?: Cashier;
+  vacationId: string;
+  vacation?: Vacation;
+  vehicleCategoryId: string;
+  vehicleCategory?: VehicleCategory;
+  amount: number;
+  paymentMethod: 'cash' | 'card' | 'electronic' | 'subscription';
+  mode: 'automatic' | 'manual';
+  vehicleDetection?: VehicleDetection;
+  plate?: string;
+  ticketNumber: string;
+  status: 'completed' | 'cancelled' | 'pending';
+  timestamp: Date;
+  createdAt: Date;
+}
+
+// Vacation Type Entity
+export interface VacationType {
+  id: string;
+  name: string;
+  code: string;
+  description?: string;
+  startTime: string; // HH:mm format
+  endTime: string;   // HH:mm format
+  active: boolean;
+  createdAt: Date;
+}
+
+// Vacation Entity (Work Shift)
+export interface Vacation {
+  id: string;
+  vacationTypeId: string;
+  vacationType?: VacationType;
+  laneId: string;
+  lane?: Lane;
+  cashierId: string;
+  cashier?: Cashier;
+  startTime: Date;
+  endTime?: Date;
+  status: 'active' | 'closed' | 'cancelled';
+  openingBalance: number;
+  closingBalance?: number;
+  totalRevenue?: number;
+  transactionCount?: number;
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+// Real-time Lane Status
+export interface LaneStatus {
+  laneId: string;
+  lane: Lane;
+  status: 'operational' | 'occupied' | 'idle' | 'error' | 'closed';
+  currentCashier?: Cashier;
+  currentVacation?: Vacation;
+  todayRevenue: number;
+  todayTransactions: number;
+  lastTransaction?: Date;
+}
+
+// Dashboard Statistics
+export interface DashboardStats {
+  totalRevenue: number;
+  totalTransactions: number;
+  activeLanes: number;
+  activeVacations: number;
+  revenueByCategory: { categoryId: string; categoryName: string; amount: number; count: number }[];
+  revenueByLane: { laneId: string; laneName: string; amount: number; count: number }[];
+  revenueByHour: { hour: number; amount: number; count: number }[];
+}
+
+// Report Filters
+export interface ReportFilters {
+  startDate?: Date;
+  endDate?: Date;
+  laneId?: string;
+  cashierId?: string;
+  vacationId?: string;
+  vehicleCategoryId?: string;
+  paymentMethod?: Transaction['paymentMethod'];
+}
+
+// Cashier Report
+export interface CashierReport {
+  cashier: Cashier;
+  period: { start: Date; end: Date };
+  totalRevenue: number;
+  totalTransactions: number;
+  vacations: {
+    vacation: Vacation;
+    revenue: number;
+    transactions: number;
+    byCategory: { category: VehicleCategory; amount: number; count: number }[];
+  }[];
+  byCategory: { category: VehicleCategory; amount: number; count: number }[];
+  byPaymentMethod: { method: string; amount: number; count: number }[];
+}
+
+// Settlement (Reddition Percepteur)
+export interface Settlement {
+  id: string;
+  vacationId: string;
+  vacation?: Vacation;
+  cashierId: string;
+  cashier?: Cashier;
+  systemRevenue: number;
+  declaredRevenue: number;
+  difference: number;
+  cashAmount?: number;
+  cardAmount?: number;
+  electronicAmount?: number;
+  notes?: string;
+  status: 'pending' | 'approved' | 'disputed';
+  createdAt: Date;
+  approvedBy?: string;
+  approvedAt?: Date;
+}
+
+// Cash Counting (Billetterie)
+export interface CashCount {
+  bills: {
+    b10000: number;
+    b5000: number;
+    b2000: number;
+    b1000: number;
+    b500: number;
+    b200: number;
+    b100: number;
+  };
+  coins: {
+    c100: number;
+    c50: number;
+    c25: number;
+    c10: number;
+    c5: number;
+    c1: number;
+  };
+  checks: number;
+  cards: number;
+}
+
+// Cashier Declaration
+export interface CashierDeclaration {
+  totalAmount: number;
+  observations?: string;
+  amountRemitted: number;
+  amountMissing?: number;
+}
+
+// Complete Settlement Detail
+export interface SettlementDetail extends Settlement {
+  cashCount: CashCount;
+  cashierDeclaration: CashierDeclaration;
+  transactionsByCategory: {
+    category: VehicleCategory;
+    count: number;
+    amount: number;
+  }[];
+  transactionsByPaymentMethod: {
+    method: string;
+    count: number;
+    amount: number;
+  }[];
+  percepteurRemarks?: string;
+  percepteurSignature?: boolean;
+  qrCode?: string;
+}
+
+// Vacation Coupon (for printing)
+export interface VacationCoupon {
+  vacation: Vacation;
+  cashier: Cashier;
+  lane: Lane;
+  transactions: Transaction[];
+  totalRevenue: number;
+  transactionCount: number;
+  byCategory: { category: VehicleCategory; amount: number; count: number }[];
+  byPaymentMethod: { method: string; amount: number; count: number }[];
+  generatedAt: Date;
+}
+
+// Auth Context Types
+export interface AuthState {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
+}
+
+export interface LoginCredentials {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  user: User;
+  token: string;
+}
