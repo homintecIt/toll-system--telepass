@@ -1,0 +1,10 @@
+/* Custom button styling for light mode - dark blue buttons */
+.button-dark-blue {
+  background-color: #1e40af !important; /* Dark blue */
+  color: white !important;
+  border-color: #1e40af !important;
+}
+
+.button-dark-blue:hover {
+  background-color: #1d4ed8 !important; /* Slightly lighter dark blue on hover */
+}

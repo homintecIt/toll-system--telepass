@@ -24,6 +24,7 @@ import {
   Lock,
   Mic,
   Volume2,
+  ArrowLeft,
 } from "lucide-react";
 import { Vacation, VehicleCategory } from "@/types";
 import {
@@ -78,6 +79,7 @@ function BoothContent() {
     amount: number;
     timestamp: Date;
   } | null>(null);
+  const [telepeagePassagesCount, setTelepeagePassagesCount] = useState(0);
   const [licensePlateActive, setLicensePlateActive] = useState(false);
   const [ledPanelActive, setLedPanelActive] = useState(false);
   const [configModalOpen, setConfigModalOpen] = useState(false);
@@ -248,6 +250,8 @@ function BoothContent() {
       setVacation(activeVacation);
       setRevenue(activeVacation.totalRevenue || 0);
       setTransactionCount(activeVacation.transactionCount || 0);
+      // Initialize telepeage passages count (will be 0 for now)
+      setTelepeagePassagesCount(0);
 
       // Load categories
       const cats = await categoryService.getAll();
@@ -282,6 +286,10 @@ function BoothContent() {
       // Update local state
       setRevenue((prev) => prev + category.basePrice);
       setTransactionCount((prev) => prev + 1);
+      // Increment telepeage passages count for automatic mode
+      if (mode === "automatic") {
+        setTelepeagePassagesCount((prev) => prev + 1);
+      }
       setSelectedCategory(null);
 
       // Store last validated transaction
@@ -435,6 +443,10 @@ function BoothContent() {
       >
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
+            <Button variant="blue-night" onClick={() => router.back()}>
+              <ArrowLeft className="h-4 w-4 mr-2" />
+              Retour
+            </Button>
             <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
             <Badge
               variant={vacation?.status === "active" ? "default" : "secondary"}
@@ -806,6 +818,16 @@ function BoothContent() {
                     )}
                   </div>
                 </div>
+                <div className="mt-4 pt-4 border-t border-green-200 dark:border-green-700">
+                  <div className="text-center">
+                    <p className="text-sm text-muted-foreground mb-1">
+                      Passages Télépeage
+                    </p>
+                    <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
+                      {telepeagePassagesCount}
+                    </p>
+                  </div>
+                </div>
                 {lastValidatedTransaction && (
                   <p className="text-xs text-center text-muted-foreground mt-2">
                     Validé à{" "}
@@ -861,7 +883,7 @@ function BoothContent() {
             <div className="flex gap-4">
               <Button
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "automatic" ? "default" : "outline"}
+                variant={mode === "automatic" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("automatic");
                   speak("Mode automatique activé");
@@ -875,7 +897,7 @@ function BoothContent() {
               </Button>
               <Button
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "manual" ? "default" : "outline"}
+                variant={mode === "manual" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("manual");
                   speak("Mode manuel activé");
@@ -912,7 +934,7 @@ function BoothContent() {
                 )}
               </h3>
               <div
-                className={`grid gap-2 ${emergencyMode ? "grid-cols-1" : "grid-cols-2"}`}
+                className={`grid gap-2 ${emergencyMode ? "grid-cols-1" : "grid-cols-4"}`}
               >
                 {categories.map((category) => (
                   <Card
@@ -930,7 +952,7 @@ function BoothContent() {
                     <div className="flex items-center justify-between mb-1">
                       <div
                         className={`rounded flex items-center justify-center ${
-                          emergencyMode ? "h-12 w-12" : "h-6 w-6"
+                          emergencyMode ? "h-12 w-12" : "h-10 w-10"
                         } ${
                           category.code === "CAT1"
                             ? "bg-green-100 dark:bg-green-900"

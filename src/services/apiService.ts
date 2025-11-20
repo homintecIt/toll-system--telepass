@@ -1,9 +1,9 @@
-import { 
-  Lane, 
-  VehicleCategory, 
-  Cashier, 
-  User, 
-  Vacation, 
+import {
+  Lane,
+  VehicleCategory,
+  Cashier,
+  User,
+  Vacation,
   VacationType,
   Transaction,
   LaneStatus,
@@ -13,24 +13,24 @@ import {
   Settlement,
   SettlementDetail,
   CashCount,
-  CashierDeclaration
-} from '@/types';
-import { 
-  mockLanes, 
-  mockVehicleCategories, 
-  mockCashiers, 
-  mockUsers, 
-  mockVacations, 
+  CashierDeclaration,
+} from "@/types";
+import {
+  mockLanes,
+  mockVehicleCategories,
+  mockCashiers,
+  mockUsers,
+  mockVacations,
   mockVacationTypes,
   mockTransactions,
   generateMockTransactions,
   mockSettlements,
   mockCashCounts,
-  mockCashierDeclarations
-} from './mockData';
+  mockCashierDeclarations,
+} from "./mockData";
 
 // Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // In-memory storage for mock data
 let lanes = [...mockLanes];
@@ -47,13 +47,15 @@ export const laneService = {
     await delay(300);
     return lanes;
   },
-  
+
   async getById(id: string): Promise<Lane | undefined> {
     await delay(200);
-    return lanes.find(l => l.id === id);
+    return lanes.find((l) => l.id === id);
   },
-  
-  async create(data: Omit<Lane, 'id' | 'createdAt' | 'updatedAt'>): Promise<Lane> {
+
+  async create(
+    data: Omit<Lane, "id" | "createdAt" | "updatedAt">
+  ): Promise<Lane> {
     await delay(400);
     const newLane: Lane = {
       ...data,
@@ -64,34 +66,41 @@ export const laneService = {
     lanes.push(newLane);
     return newLane;
   },
-  
+
   async update(id: string, data: Partial<Lane>): Promise<Lane> {
     await delay(400);
-    const index = lanes.findIndex(l => l.id === id);
-    if (index === -1) throw new Error('Lane not found');
+    const index = lanes.findIndex((l) => l.id === id);
+    if (index === -1) throw new Error("Lane not found");
     lanes[index] = { ...lanes[index], ...data, updatedAt: new Date() };
     return lanes[index];
   },
-  
+
   async delete(id: string): Promise<void> {
     await delay(300);
-    lanes = lanes.filter(l => l.id !== id);
+    lanes = lanes.filter((l) => l.id !== id);
   },
-  
+
   async getLaneStatus(): Promise<LaneStatus[]> {
     await delay(400);
-    return lanes.map(lane => {
-      const laneVacation = vacations.find(v => v.laneId === lane.id && v.status === 'active');
-      const laneTransactions = transactions.filter(t => t.laneId === lane.id);
-      const todayTransactions = laneTransactions.filter(t => {
+    return lanes.map((lane) => {
+      const laneVacation = vacations.find(
+        (v) => v.laneId === lane.id && v.status === "active"
+      );
+      const laneTransactions = transactions.filter((t) => t.laneId === lane.id);
+      const todayTransactions = laneTransactions.filter((t) => {
         const today = new Date();
         return t.timestamp.toDateString() === today.toDateString();
       });
-      
+
       return {
         laneId: lane.id,
         lane,
-        status: lane.status === 'active' ? (laneVacation ? 'operational' : 'idle') : 'closed',
+        status:
+          lane.status === "active"
+            ? laneVacation
+              ? "operational"
+              : "idle"
+            : "closed",
         currentCashier: laneVacation?.cashier,
         currentVacation: laneVacation,
         todayRevenue: todayTransactions.reduce((sum, t) => sum + t.amount, 0),
@@ -108,13 +117,15 @@ export const categoryService = {
     await delay(300);
     return categories;
   },
-  
+
   async getById(id: string): Promise<VehicleCategory | undefined> {
     await delay(200);
-    return categories.find(c => c.id === id);
+    return categories.find((c) => c.id === id);
   },
-  
-  async create(data: Omit<VehicleCategory, 'id' | 'createdAt'>): Promise<VehicleCategory> {
+
+  async create(
+    data: Omit<VehicleCategory, "id" | "createdAt">
+  ): Promise<VehicleCategory> {
     await delay(400);
     const newCategory: VehicleCategory = {
       ...data,
@@ -124,18 +135,21 @@ export const categoryService = {
     categories.push(newCategory);
     return newCategory;
   },
-  
-  async update(id: string, data: Partial<VehicleCategory>): Promise<VehicleCategory> {
+
+  async update(
+    id: string,
+    data: Partial<VehicleCategory>
+  ): Promise<VehicleCategory> {
     await delay(400);
-    const index = categories.findIndex(c => c.id === id);
-    if (index === -1) throw new Error('Category not found');
+    const index = categories.findIndex((c) => c.id === id);
+    if (index === -1) throw new Error("Category not found");
     categories[index] = { ...categories[index], ...data };
     return categories[index];
   },
-  
+
   async delete(id: string): Promise<void> {
     await delay(300);
-    categories = categories.filter(c => c.id !== id);
+    categories = categories.filter((c) => c.id !== id);
   },
 };
 
@@ -143,25 +157,25 @@ export const categoryService = {
 export const cashierService = {
   async getAll(): Promise<Cashier[]> {
     await delay(300);
-    return cashiers.map(c => ({
+    return cashiers.map((c) => ({
       ...c,
-      user: users.find(u => u.id === c.userId),
+      user: users.find((u) => u.id === c.userId),
     }));
   },
-  
+
   async getById(id: string): Promise<Cashier | undefined> {
     await delay(200);
-    const cashier = cashiers.find(c => c.id === id);
+    const cashier = cashiers.find((c) => c.id === id);
     if (cashier) {
       return {
         ...cashier,
-        user: users.find(u => u.id === cashier.userId),
+        user: users.find((u) => u.id === cashier.userId),
       };
     }
     return undefined;
   },
-  
-  async create(data: Omit<Cashier, 'id' | 'createdAt'>): Promise<Cashier> {
+
+  async create(data: Omit<Cashier, "id" | "createdAt">): Promise<Cashier> {
     await delay(400);
     const newCashier: Cashier = {
       ...data,
@@ -171,18 +185,18 @@ export const cashierService = {
     cashiers.push(newCashier);
     return newCashier;
   },
-  
+
   async update(id: string, data: Partial<Cashier>): Promise<Cashier> {
     await delay(400);
-    const index = cashiers.findIndex(c => c.id === id);
-    if (index === -1) throw new Error('Cashier not found');
+    const index = cashiers.findIndex((c) => c.id === id);
+    if (index === -1) throw new Error("Cashier not found");
     cashiers[index] = { ...cashiers[index], ...data };
     return cashiers[index];
   },
-  
+
   async delete(id: string): Promise<void> {
     await delay(300);
-    cashiers = cashiers.filter(c => c.id !== id);
+    cashiers = cashiers.filter((c) => c.id !== id);
   },
 };
 
@@ -192,13 +206,15 @@ export const userService = {
     await delay(300);
     return users;
   },
-  
+
   async getById(id: string): Promise<User | undefined> {
     await delay(200);
-    return users.find(u => u.id === id);
+    return users.find((u) => u.id === id);
   },
-  
-  async create(data: Omit<User, 'id' | 'createdAt' | 'updatedAt'>): Promise<User> {
+
+  async create(
+    data: Omit<User, "id" | "createdAt" | "updatedAt">
+  ): Promise<User> {
     await delay(400);
     const newUser: User = {
       ...data,
@@ -209,18 +225,18 @@ export const userService = {
     users.push(newUser);
     return newUser;
   },
-  
+
   async update(id: string, data: Partial<User>): Promise<User> {
     await delay(400);
-    const index = users.findIndex(u => u.id === id);
-    if (index === -1) throw new Error('User not found');
+    const index = users.findIndex((u) => u.id === id);
+    if (index === -1) throw new Error("User not found");
     users[index] = { ...users[index], ...data, updatedAt: new Date() };
     return users[index];
   },
-  
+
   async delete(id: string): Promise<void> {
     await delay(300);
-    users = users.filter(u => u.id !== id);
+    users = users.filter((u) => u.id !== id);
   },
 };
 
@@ -230,8 +246,10 @@ export const vacationTypeService = {
     await delay(300);
     return vacationTypes;
   },
-  
-  async create(data: Omit<VacationType, 'id' | 'createdAt'>): Promise<VacationType> {
+
+  async create(
+    data: Omit<VacationType, "id" | "createdAt">
+  ): Promise<VacationType> {
     await delay(400);
     const newType: VacationType = {
       ...data,
@@ -241,18 +259,18 @@ export const vacationTypeService = {
     vacationTypes.push(newType);
     return newType;
   },
-  
+
   async update(id: string, data: Partial<VacationType>): Promise<VacationType> {
     await delay(400);
-    const index = vacationTypes.findIndex(vt => vt.id === id);
-    if (index === -1) throw new Error('Vacation type not found');
+    const index = vacationTypes.findIndex((vt) => vt.id === id);
+    if (index === -1) throw new Error("Vacation type not found");
     vacationTypes[index] = { ...vacationTypes[index], ...data };
     return vacationTypes[index];
   },
-  
+
   async delete(id: string): Promise<void> {
     await delay(300);
-    vacationTypes = vacationTypes.filter(vt => vt.id !== id);
+    vacationTypes = vacationTypes.filter((vt) => vt.id !== id);
   },
 };
 
@@ -260,41 +278,47 @@ export const vacationTypeService = {
 export const vacationService = {
   async getAll(): Promise<Vacation[]> {
     await delay(300);
-    return vacations.map(v => ({
+    return vacations.map((v) => ({
       ...v,
-      vacationType: vacationTypes.find(vt => vt.id === v.vacationTypeId),
-      lane: lanes.find(l => l.id === v.laneId),
-      cashier: cashiers.find(c => c.id === v.cashierId),
+      vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
+      lane: lanes.find((l) => l.id === v.laneId),
+      cashier: cashiers.find((c) => c.id === v.cashierId),
     }));
   },
-  
+
   async getActive(): Promise<Vacation[]> {
     await delay(300);
     return vacations
-      .filter(v => v.status === 'active')
-      .map(v => ({
+      .filter((v) => v.status === "active")
+      .map((v) => ({
         ...v,
-        vacationType: vacationTypes.find(vt => vt.id === v.vacationTypeId),
-        lane: lanes.find(l => l.id === v.laneId),
-        cashier: cashiers.find(c => c.id === v.cashierId),
+        vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
+        lane: lanes.find((l) => l.id === v.laneId),
+        cashier: cashiers.find((c) => c.id === v.cashierId),
       }));
   },
-  
+
   async getActiveByCashier(cashierId: string): Promise<Vacation | undefined> {
     await delay(300);
-    const vacation = vacations.find(v => v.cashierId === cashierId && v.status === 'active');
+    const vacation = vacations.find(
+      (v) => v.cashierId === cashierId && v.status === "active"
+    );
     if (vacation) {
       return {
         ...vacation,
-        vacationType: vacationTypes.find(vt => vt.id === vacation.vacationTypeId),
-        lane: lanes.find(l => l.id === vacation.laneId),
-        cashier: cashiers.find(c => c.id === vacation.cashierId),
+        vacationType: vacationTypes.find(
+          (vt) => vt.id === vacation.vacationTypeId
+        ),
+        lane: lanes.find((l) => l.id === vacation.laneId),
+        cashier: cashiers.find((c) => c.id === vacation.cashierId),
       };
     }
     return undefined;
   },
-  
-  async create(data: Omit<Vacation, 'id' | 'createdAt' | 'updatedAt'>): Promise<Vacation> {
+
+  async create(
+    data: Omit<Vacation, "id" | "createdAt" | "updatedAt">
+  ): Promise<Vacation> {
     await delay(400);
     const newVacation: Vacation = {
       ...data,
@@ -305,22 +329,38 @@ export const vacationService = {
     vacations.push(newVacation);
     return newVacation;
   },
-  
-  async close(id: string, closingBalance: number, notes?: string): Promise<Vacation> {
+
+  async close(
+    id: string,
+    closingBalance: number,
+    notes?: string
+  ): Promise<Vacation> {
     await delay(400);
-    const index = vacations.findIndex(v => v.id === id);
-    if (index === -1) throw new Error('Vacation not found');
-    
+    const index = vacations.findIndex((v) => v.id === id);
+    if (index === -1) throw new Error("Vacation not found");
+
     vacations[index] = {
       ...vacations[index],
-      status: 'closed',
+      status: "closed",
       endTime: new Date(),
       closingBalance,
       notes,
       updatedAt: new Date(),
     };
-    
+
     return vacations[index];
+  },
+
+  async getScheduled(): Promise<Vacation[]> {
+    await delay(300);
+    return vacations
+      .filter((v) => v.status === "scheduled")
+      .map((v) => ({
+        ...v,
+        vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
+        lane: lanes.find((l) => l.id === v.laneId),
+        cashier: cashiers.find((c) => c.id === v.cashierId),
+      }));
   },
 };
 
@@ -329,35 +369,41 @@ export const transactionService = {
   async getAll(filters?: ReportFilters): Promise<Transaction[]> {
     await delay(300);
     let filtered = [...transactions];
-    
+
     if (filters) {
       if (filters.startDate) {
-        filtered = filtered.filter(t => t.timestamp >= filters.startDate!);
+        filtered = filtered.filter((t) => t.timestamp >= filters.startDate!);
       }
       if (filters.endDate) {
-        filtered = filtered.filter(t => t.timestamp <= filters.endDate!);
+        filtered = filtered.filter((t) => t.timestamp <= filters.endDate!);
       }
       if (filters.laneId) {
-        filtered = filtered.filter(t => t.laneId === filters.laneId);
+        filtered = filtered.filter((t) => t.laneId === filters.laneId);
       }
       if (filters.cashierId) {
-        filtered = filtered.filter(t => t.cashierId === filters.cashierId);
+        filtered = filtered.filter((t) => t.cashierId === filters.cashierId);
       }
       if (filters.vacationId) {
-        filtered = filtered.filter(t => t.vacationId === filters.vacationId);
+        filtered = filtered.filter((t) => t.vacationId === filters.vacationId);
       }
       if (filters.vehicleCategoryId) {
-        filtered = filtered.filter(t => t.vehicleCategoryId === filters.vehicleCategoryId);
+        filtered = filtered.filter(
+          (t) => t.vehicleCategoryId === filters.vehicleCategoryId
+        );
       }
       if (filters.paymentMethod) {
-        filtered = filtered.filter(t => t.paymentMethod === filters.paymentMethod);
+        filtered = filtered.filter(
+          (t) => t.paymentMethod === filters.paymentMethod
+        );
       }
     }
-    
+
     return filtered;
   },
-  
-  async create(data: Omit<Transaction, 'id' | 'createdAt' | 'ticketNumber'>): Promise<Transaction> {
+
+  async create(
+    data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
+  ): Promise<Transaction> {
     await delay(400);
     const newTransaction: Transaction = {
       ...data,
@@ -366,17 +412,19 @@ export const transactionService = {
       createdAt: new Date(),
     };
     transactions.unshift(newTransaction);
-    
+
     // Update vacation revenue
-    const vacationIndex = vacations.findIndex(v => v.id === data.vacationId);
+    const vacationIndex = vacations.findIndex((v) => v.id === data.vacationId);
     if (vacationIndex !== -1) {
-      vacations[vacationIndex].totalRevenue = (vacations[vacationIndex].totalRevenue || 0) + data.amount;
-      vacations[vacationIndex].transactionCount = (vacations[vacationIndex].transactionCount || 0) + 1;
+      vacations[vacationIndex].totalRevenue =
+        (vacations[vacationIndex].totalRevenue || 0) + data.amount;
+      vacations[vacationIndex].transactionCount =
+        (vacations[vacationIndex].transactionCount || 0) + 1;
     }
-    
+
     return newTransaction;
   },
-  
+
   async getRecent(limit: number = 10): Promise<Transaction[]> {
     await delay(300);
     return transactions.slice(0, limit);
@@ -387,20 +435,27 @@ export const transactionService = {
 export const dashboardService = {
   async getStats(): Promise<DashboardStats> {
     await delay(500);
-    
+
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    
-    const todayTransactions = transactions.filter(t => t.timestamp >= today);
-    
-    const totalRevenue = todayTransactions.reduce((sum, t) => sum + t.amount, 0);
+
+    const todayTransactions = transactions.filter((t) => t.timestamp >= today);
+
+    const totalRevenue = todayTransactions.reduce(
+      (sum, t) => sum + t.amount,
+      0
+    );
     const totalTransactions = todayTransactions.length;
-    const activeLanes = lanes.filter(l => l.status === 'active').length;
-    const activeVacations = vacations.filter(v => v.status === 'active').length;
-    
+    const activeLanes = lanes.filter((l) => l.status === "active").length;
+    const activeVacations = vacations.filter(
+      (v) => v.status === "active"
+    ).length;
+
     // Revenue by category
-    const revenueByCategory = categories.map(cat => {
-      const catTransactions = todayTransactions.filter(t => t.vehicleCategoryId === cat.id);
+    const revenueByCategory = categories.map((cat) => {
+      const catTransactions = todayTransactions.filter(
+        (t) => t.vehicleCategoryId === cat.id
+      );
       return {
         categoryId: cat.id,
         categoryName: cat.name,
@@ -408,10 +463,12 @@ export const dashboardService = {
         count: catTransactions.length,
       };
     });
-    
+
     // Revenue by lane
-    const revenueByLane = lanes.map(lane => {
-      const laneTransactions = todayTransactions.filter(t => t.laneId === lane.id);
+    const revenueByLane = lanes.map((lane) => {
+      const laneTransactions = todayTransactions.filter(
+        (t) => t.laneId === lane.id
+      );
       return {
         laneId: lane.id,
         laneName: lane.name,
@@ -419,17 +476,19 @@ export const dashboardService = {
         count: laneTransactions.length,
       };
     });
-    
+
     // Revenue by hour
     const revenueByHour = Array.from({ length: 24 }, (_, hour) => {
-      const hourTransactions = todayTransactions.filter(t => t.timestamp.getHours() === hour);
+      const hourTransactions = todayTransactions.filter(
+        (t) => t.timestamp.getHours() === hour
+      );
       return {
         hour,
         amount: hourTransactions.reduce((sum, t) => sum + t.amount, 0),
         count: hourTransactions.length,
       };
     });
-    
+
     return {
       totalRevenue,
       totalTransactions,
@@ -444,41 +503,57 @@ export const dashboardService = {
 
 // Report Service
 export const reportService = {
-  async getCashierReport(cashierId: string, filters: ReportFilters): Promise<CashierReport> {
+  async getCashierReport(
+    cashierId: string,
+    filters: ReportFilters
+  ): Promise<CashierReport> {
     await delay(600);
-    
-    const cashier = cashiers.find(c => c.id === cashierId);
-    if (!cashier) throw new Error('Cashier not found');
-    
-    const cashierTransactions = await transactionService.getAll({ ...filters, cashierId });
-    const cashierVacations = vacations.filter(v => v.cashierId === cashierId);
-    
-    const totalRevenue = cashierTransactions.reduce((sum, t) => sum + t.amount, 0);
+
+    const cashier = cashiers.find((c) => c.id === cashierId);
+    if (!cashier) throw new Error("Cashier not found");
+
+    const cashierTransactions = await transactionService.getAll({
+      ...filters,
+      cashierId,
+    });
+    const cashierVacations = vacations.filter((v) => v.cashierId === cashierId);
+
+    const totalRevenue = cashierTransactions.reduce(
+      (sum, t) => sum + t.amount,
+      0
+    );
     const totalTransactions = cashierTransactions.length;
-    
+
     // By category
-    const byCategory = categories.map(cat => ({
-      category: cat,
-      amount: cashierTransactions.filter(t => t.vehicleCategoryId === cat.id).reduce((sum, t) => sum + t.amount, 0),
-      count: cashierTransactions.filter(t => t.vehicleCategoryId === cat.id).length,
-    })).filter(item => item.count > 0);
-    
+    const byCategory = categories
+      .map((cat) => ({
+        category: cat,
+        amount: cashierTransactions
+          .filter((t) => t.vehicleCategoryId === cat.id)
+          .reduce((sum, t) => sum + t.amount, 0),
+        count: cashierTransactions.filter((t) => t.vehicleCategoryId === cat.id)
+          .length,
+      }))
+      .filter((item) => item.count > 0);
+
     // By payment method
     const byPaymentMethod = [
-      { method: 'cash', amount: 0, count: 0 },
-      { method: 'card', amount: 0, count: 0 },
-      { method: 'electronic', amount: 0, count: 0 },
-      { method: 'subscription', amount: 0, count: 0 },
+      { method: "cash", amount: 0, count: 0 },
+      { method: "card", amount: 0, count: 0 },
+      { method: "electronic", amount: 0, count: 0 },
+      { method: "subscription", amount: 0, count: 0 },
     ];
-    
-    cashierTransactions.forEach(t => {
-      const methodIndex = byPaymentMethod.findIndex(pm => pm.method === t.paymentMethod);
+
+    cashierTransactions.forEach((t) => {
+      const methodIndex = byPaymentMethod.findIndex(
+        (pm) => pm.method === t.paymentMethod
+      );
       if (methodIndex !== -1) {
         byPaymentMethod[methodIndex].amount += t.amount;
         byPaymentMethod[methodIndex].count += 1;
       }
     });
-    
+
     return {
       cashier,
       period: {
@@ -489,7 +564,7 @@ export const reportService = {
       totalTransactions,
       vacations: [],
       byCategory,
-      byPaymentMethod: byPaymentMethod.filter(pm => pm.count > 0),
+      byPaymentMethod: byPaymentMethod.filter((pm) => pm.count > 0),
     };
   },
 };
@@ -501,54 +576,65 @@ export const settlementService = {
     // Get all settlements from mock data
     return mockSettlements;
   },
-  
+
   async getPending(): Promise<Settlement[]> {
     await delay(300);
-    return mockSettlements.filter(s => s.status === 'pending');
+    return mockSettlements.filter((s) => s.status === "pending");
   },
-  
+
   async getById(id: string): Promise<SettlementDetail | undefined> {
     await delay(300);
-    const settlement = mockSettlements.find(s => s.id === id);
+    const settlement = mockSettlements.find((s) => s.id === id);
     if (!settlement) return undefined;
-    
+
     // Build detailed settlement
-    const vacation = vacations.find(v => v.id === settlement.vacationId);
-    const vacationTransactions = transactions.filter(t => t.vacationId === settlement.vacationId);
-    
+    const vacation = vacations.find((v) => v.id === settlement.vacationId);
+    const vacationTransactions = transactions.filter(
+      (t) => t.vacationId === settlement.vacationId
+    );
+
     // Group by category
-    const transactionsByCategory = categories.map(cat => {
-      const catTransactions = vacationTransactions.filter(t => t.vehicleCategoryId === cat.id);
-      return {
-        category: cat,
-        count: catTransactions.length,
-        amount: catTransactions.reduce((sum, t) => sum + t.amount, 0),
-      };
-    }).filter(item => item.count > 0);
-    
+    const transactionsByCategory = categories
+      .map((cat) => {
+        const catTransactions = vacationTransactions.filter(
+          (t) => t.vehicleCategoryId === cat.id
+        );
+        return {
+          category: cat,
+          count: catTransactions.length,
+          amount: catTransactions.reduce((sum, t) => sum + t.amount, 0),
+        };
+      })
+      .filter((item) => item.count > 0);
+
     // Group by payment method
-    const paymentMethods = ['cash', 'card', 'electronic', 'subscription'];
-    const transactionsByPaymentMethod = paymentMethods.map(method => {
-      const methodTransactions = vacationTransactions.filter(t => t.paymentMethod === method);
-      return {
-        method,
-        count: methodTransactions.length,
-        amount: methodTransactions.reduce((sum, t) => sum + t.amount, 0),
-      };
-    }).filter(item => item.count > 0);
-    
+    const paymentMethods = ["cash", "card", "electronic", "subscription"];
+    const transactionsByPaymentMethod = paymentMethods
+      .map((method) => {
+        const methodTransactions = vacationTransactions.filter(
+          (t) => t.paymentMethod === method
+        );
+        return {
+          method,
+          count: methodTransactions.length,
+          amount: methodTransactions.reduce((sum, t) => sum + t.amount, 0),
+        };
+      })
+      .filter((item) => item.count > 0);
+
     return {
       ...settlement,
       vacation,
-      cashier: cashiers.find(c => c.id === settlement.cashierId),
+      cashier: cashiers.find((c) => c.id === settlement.cashierId),
       cashCount: mockCashCounts[settlement.id] || getEmptyCashCount(),
-      cashierDeclaration: mockCashierDeclarations[settlement.id] || getEmptyCashierDeclaration(),
+      cashierDeclaration:
+        mockCashierDeclarations[settlement.id] || getEmptyCashierDeclaration(),
       transactionsByCategory,
       transactionsByPaymentMethod,
       qrCode: `SETTLEMENT-${settlement.id}`,
     };
   },
-  
+
   async create(data: {
     vacationId: string;
     cashCount: CashCount;
@@ -556,15 +642,20 @@ export const settlementService = {
     percepteurRemarks?: string;
   }): Promise<Settlement> {
     await delay(400);
-    
-    const vacation = vacations.find(v => v.id === data.vacationId);
-    if (!vacation) throw new Error('Vacation not found');
-    
-    const vacationTransactions = transactions.filter(t => t.vacationId === data.vacationId);
-    const systemRevenue = vacationTransactions.reduce((sum, t) => sum + t.amount, 0);
-    
+
+    const vacation = vacations.find((v) => v.id === data.vacationId);
+    if (!vacation) throw new Error("Vacation not found");
+
+    const vacationTransactions = transactions.filter(
+      (t) => t.vacationId === data.vacationId
+    );
+    const systemRevenue = vacationTransactions.reduce(
+      (sum, t) => sum + t.amount,
+      0
+    );
+
     // Calculate declared revenue from cash count
-    const billsTotal = 
+    const billsTotal =
       data.cashCount.bills.b10000 * 100 +
       data.cashCount.bills.b5000 * 50 +
       data.cashCount.bills.b2000 * 20 +
@@ -572,71 +663,80 @@ export const settlementService = {
       data.cashCount.bills.b500 * 5 +
       data.cashCount.bills.b200 * 2 +
       data.cashCount.bills.b100 * 1;
-    
+
     const coinsTotal =
       data.cashCount.coins.c100 * 1 +
-      data.cashCount.coins.c50 * 0.50 +
+      data.cashCount.coins.c50 * 0.5 +
       data.cashCount.coins.c25 * 0.25 +
-      data.cashCount.coins.c10 * 0.10 +
+      data.cashCount.coins.c10 * 0.1 +
       data.cashCount.coins.c5 * 0.05 +
       data.cashCount.coins.c1 * 0.01;
-    
-    const declaredRevenue = billsTotal + coinsTotal + data.cashCount.checks + data.cashCount.cards;
-    
+
+    const declaredRevenue =
+      billsTotal + coinsTotal + data.cashCount.checks + data.cashCount.cards;
+
     const newSettlement: Settlement = {
       id: `s${mockSettlements.length + 1}`,
       vacationId: data.vacationId,
       vacation,
       cashierId: vacation.cashierId,
-      cashier: cashiers.find(c => c.id === vacation.cashierId),
+      cashier: cashiers.find((c) => c.id === vacation.cashierId),
       systemRevenue,
       declaredRevenue,
       difference: declaredRevenue - systemRevenue,
-      status: 'pending',
+      status: "pending",
       createdAt: new Date(),
       notes: data.percepteurRemarks,
     };
-    
+
     mockSettlements.push(newSettlement);
     mockCashCounts[newSettlement.id] = data.cashCount;
     mockCashierDeclarations[newSettlement.id] = data.cashierDeclaration;
-    
+
     return newSettlement;
   },
-  
+
   async approve(id: string, approvedBy: string): Promise<Settlement> {
     await delay(400);
-    const index = mockSettlements.findIndex(s => s.id === id);
-    if (index === -1) throw new Error('Settlement not found');
-    
+    const index = mockSettlements.findIndex((s) => s.id === id);
+    if (index === -1) throw new Error("Settlement not found");
+
     mockSettlements[index] = {
       ...mockSettlements[index],
-      status: 'approved',
+      status: "approved",
       approvedBy,
       approvedAt: new Date(),
     };
-    
+
     return mockSettlements[index];
   },
-  
+
   async dispute(id: string, notes: string): Promise<Settlement> {
     await delay(400);
-    const index = mockSettlements.findIndex(s => s.id === id);
-    if (index === -1) throw new Error('Settlement not found');
-    
+    const index = mockSettlements.findIndex((s) => s.id === id);
+    if (index === -1) throw new Error("Settlement not found");
+
     mockSettlements[index] = {
       ...mockSettlements[index],
-      status: 'disputed',
+      status: "disputed",
       notes,
     };
-    
+
     return mockSettlements[index];
   },
 };
 
 function getEmptyCashCount(): CashCount {
   return {
-    bills: { b10000: 0, b5000: 0, b2000: 0, b1000: 0, b500: 0, b200: 0, b100: 0 },
+    bills: {
+      b10000: 0,
+      b5000: 0,
+      b2000: 0,
+      b1000: 0,
+      b500: 0,
+      b200: 0,
+      b100: 0,
+    },
     coins: { c100: 0, c50: 0, c25: 0, c10: 0, c5: 0, c1: 0 },
     checks: 0,
     cards: 0,
@@ -646,7 +746,7 @@ function getEmptyCashCount(): CashCount {
 function getEmptyCashierDeclaration(): CashierDeclaration {
   return {
     totalAmount: 0,
-    observations: '',
+    observations: "",
     amountRemitted: 0,
     amountMissing: 0,
   };
