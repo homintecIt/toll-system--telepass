@@ -275,6 +275,14 @@ export interface LoginResponse {
   token: string;
 }
 
+export interface ApiLoginResponse {
+  accessToken: string;
+  refreshToken: string;
+  userId: string;
+  username: string;
+  role: string;
+}
+
 // Menu Item for Role Permissions
 export interface MenuItem {
   id: string;
