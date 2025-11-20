@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, AuthState, LoginCredentials, LoginResponse, UserRole } from '@/types';
 import { authService } from '@/services/authService';
+import { useRouter } from 'next/navigation';
 
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
@@ -49,10 +50,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (credentials: LoginCredentials) => {
     try {
       const response: LoginResponse = await authService.login(credentials);
-      
+      console.log(response)
       // Store auth data
-      localStorage.setItem('authToken', response.token);
-      localStorage.setItem('authUser', JSON.stringify(response.user));
+      //localStorage.setItem('authToken', response.token);
+      //localStorage.setItem('authUser', JSON.stringify(response.user));
       
       setAuthState({
         user: response.user,

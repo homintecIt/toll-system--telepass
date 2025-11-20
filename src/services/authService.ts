@@ -1,35 +1,30 @@
-import { LoginCredentials, LoginResponse } from '@/types';
-import { mockUsers } from './mockData';
+// services/authService.ts
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-// Simulate API delay
-const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+import { LoginCredentials, LoginResponse } from '@/types';
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
-    await delay(800);
-    
-    // Mock authentication logic
-    const user = mockUsers.find(
-      u => u.username === credentials.username && u.active
-    );
-    
-    // Simple mock password check (in real app, this would be server-side)
-    // For demo: password is same as username
-    if (!user || credentials.password !== credentials.username) {
-      throw new Error('Identifiants invalides');
+    if (!API_URL) {
+      throw new Error("NEXT_PUBLIC_API_URL n'est pas défini");
     }
-    
-    // Generate mock token
-    const token = `mock_token_${user.id}_${Date.now()}`;
-    
-    return {
-      user,
-      token,
-    };
+
+    const response = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(credentials),
+      cache: "no-store",
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Login failed");
+    }
+
+    const data: LoginResponse = await response.json();
+    return data;
   },
-  
-  async validateToken(token: string): Promise<boolean> {
-    await delay(300);
-    return token.startsWith('mock_token_');
-  },
+
 };
