@@ -1,9 +1,13 @@
-# Role and Menu Management Tasks
+# TODO: Gestion des Caissiers - Ajouter Button et Pagination
 
-- [ ] Add new menu item "Gestion des Rôles et Menus" to settings page
-- [ ] Create new page at /admin/role-permissions/page.tsx
-- [ ] Define menu structure and permissions in types
-- [ ] Add API service methods for managing role permissions
-- [ ] Implement UI for role-based menu configuration with toggles
-- [ ] Update AuthContext to include menu access checks
-- [ ] Test the permission system
+## Tasks
+
+- [ ] Import Dialog and Form components in cashiers page
+- [ ] Add state for pagination (currentPage, itemsPerPage)
+- [ ] Add state for add cashier dialog (open, form data)
+- [ ] Modify cashiers display to use paginated data
+- [ ] Add Pagination component to the page
+- [ ] Add onClick handler to "Ajouter un Caissier" button to open dialog
+- [ ] Implement Dialog with form for adding cashier (user selection, employeeNumber, phone, active)
+- [ ] Handle form submission: create cashier via API, reload list, close dialog
+- [ ] Test pagination and add functionality
