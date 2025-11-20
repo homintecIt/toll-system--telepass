@@ -19,6 +19,7 @@ import {
   Calendar,
   Settings,
   LogOut,
+  Shield,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -33,50 +34,56 @@ export default function SettingsPage() {
 function SettingsContent() {
   const router = useRouter();
 
-  const menuItems = [
-    {
-      title: "Gestion des Voies",
-      description: "Créer, modifier et gérer les voies de péage",
-      icon: Route,
-      path: "/admin/lanes",
-    },
-    {
-      title: "Catégories de Véhicules",
-      description: "Configurer les catégories et tarifs",
-      icon: Car,
-      path: "/admin/categories",
-    },
-    {
-      title: "Gestion des Caissiers",
-      description: "Gérer les caissiers et leurs accès",
-      icon: Users,
-      path: "/admin/cashiers",
-    },
-    {
-      title: "Utilisateurs",
-      description: "Gérer les utilisateurs et permissions",
-      icon: Users,
-      path: "/admin/users",
-    },
-    {
-      title: "Types de Vacations",
-      description: "Configurer les types de vacations",
-      icon: Calendar,
-      path: "/admin/vacation-types",
-    },
-    {
-      title: "Calendrier des Vacations",
-      description: "Afficher et gérer les vacations programmées",
-      icon: Calendar,
-      path: "/admin/scheduled-vacations",
-    },
-    {
-      title: "Rapports",
-      description: "Accéder aux rapports et statistiques",
-      icon: FileText,
-      path: "/admin/reports",
-    },
-  ];
+ const menuItems = [
+  {
+    title: "Gestion des Voies",
+    description: "Créer, modifier et gérer les voies de péage",
+    icon: Route,
+    path: "/admin/lanes",
+  },
+  {
+    title: "Catégories de Véhicules",
+    description: "Configurer les catégories et tarifs",
+    icon: Car,
+    path: "/admin/categories",
+  },
+  {
+    title: "Gestion des Caissiers",
+    description: "Gérer les caissiers et leurs accès",
+    icon: Users,
+    path: "/admin/cashiers",
+  },
+  {
+    title: "Utilisateurs",
+    description: "Gérer les utilisateurs et permissions",
+    icon: Users,
+    path: "/admin/users",
+  },
+  {
+    title: "Types de Vacations",
+    description: "Configurer les types de vacations",
+    icon: Calendar,
+    path: "/admin/vacation-types",
+  },
+  {
+    title: "Calendrier des Vacations",
+    description: "Afficher et gérer les vacations programmées",
+    icon: Calendar,
+    path: "/admin/scheduled-vacations",
+  },
+  {
+    title: "Rapports",
+    description: "Accéder aux rapports et statistiques",
+    icon: FileText,
+    path: "/admin/reports",
+  },
+  {
+    title: "Gestion des Rôles et Menus",
+    description: "Configurer les permissions d'accès aux menus",
+    icon: Shield,
+    path: "/admin/role-permissions",
+  },
+];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">

@@ -1,5 +1,5 @@
 // User Roles
-export type UserRole = 'admin' | 'supervisor' | 'cashier';
+export type UserRole = "admin" | "supervisor" | "cashier";
 
 // User Entity
 export interface User {
@@ -30,9 +30,9 @@ export interface Lane {
   id: string;
   name: string;
   laneNumber: number;
-  type: 'manual' | 'automatic' | 'mixed';
-  status: 'active' | 'inactive' | 'maintenance' | 'closed';
-  direction?: 'entry' | 'exit';
+  type: "manual" | "automatic" | "mixed";
+  status: "active" | "inactive" | "maintenance" | "closed";
+  direction?: "entry" | "exit";
   createdAt: Date;
   updatedAt: Date;
 }
@@ -71,12 +71,12 @@ export interface Transaction {
   vehicleCategoryId: string;
   vehicleCategory?: VehicleCategory;
   amount: number;
-  paymentMethod: 'cash' | 'card' | 'electronic' | 'subscription';
-  mode: 'automatic' | 'manual';
+  paymentMethod: "cash" | "card" | "electronic" | "subscription";
+  mode: "automatic" | "manual";
   vehicleDetection?: VehicleDetection;
   plate?: string;
   ticketNumber: string;
-  status: 'completed' | 'cancelled' | 'pending';
+  status: "completed" | "cancelled" | "pending";
   timestamp: Date;
   createdAt: Date;
 }
@@ -88,7 +88,7 @@ export interface VacationType {
   code: string;
   description?: string;
   startTime: string; // HH:mm format
-  endTime: string;   // HH:mm format
+  endTime: string; // HH:mm format
   active: boolean;
   createdAt: Date;
 }
@@ -104,7 +104,7 @@ export interface Vacation {
   cashier?: Cashier;
   startTime: Date;
   endTime?: Date;
-  status: 'active' | 'closed' | 'cancelled';
+  status: "active" | "closed" | "cancelled";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -118,7 +118,7 @@ export interface Vacation {
 export interface LaneStatus {
   laneId: string;
   lane: Lane;
-  status: 'operational' | 'occupied' | 'idle' | 'error' | 'closed';
+  status: "operational" | "occupied" | "idle" | "error" | "closed";
   currentCashier?: Cashier;
   currentVacation?: Vacation;
   todayRevenue: number;
@@ -132,8 +132,18 @@ export interface DashboardStats {
   totalTransactions: number;
   activeLanes: number;
   activeVacations: number;
-  revenueByCategory: { categoryId: string; categoryName: string; amount: number; count: number }[];
-  revenueByLane: { laneId: string; laneName: string; amount: number; count: number }[];
+  revenueByCategory: {
+    categoryId: string;
+    categoryName: string;
+    amount: number;
+    count: number;
+  }[];
+  revenueByLane: {
+    laneId: string;
+    laneName: string;
+    amount: number;
+    count: number;
+  }[];
   revenueByHour: { hour: number; amount: number; count: number }[];
 }
 
@@ -145,7 +155,7 @@ export interface ReportFilters {
   cashierId?: string;
   vacationId?: string;
   vehicleCategoryId?: string;
-  paymentMethod?: Transaction['paymentMethod'];
+  paymentMethod?: Transaction["paymentMethod"];
 }
 
 // Cashier Report
@@ -178,7 +188,7 @@ export interface Settlement {
   cardAmount?: number;
   electronicAmount?: number;
   notes?: string;
-  status: 'pending' | 'approved' | 'disputed';
+  status: "pending" | "approved" | "disputed";
   createdAt: Date;
   approvedBy?: string;
   approvedAt?: Date;
@@ -263,4 +273,21 @@ export interface LoginCredentials {
 export interface LoginResponse {
   user: User;
   token: string;
+}
+
+// Menu Item for Role Permissions
+export interface MenuItem {
+  id: string;
+  title: string;
+  path: string;
+  icon: string;
+  description: string;
+  category: string;
+}
+
+// Role Permissions
+export interface RolePermissions {
+  role: UserRole;
+  allowedMenus: string[]; // Array of menu IDs
+  permissions: string[]; // Array of permission strings
 }
