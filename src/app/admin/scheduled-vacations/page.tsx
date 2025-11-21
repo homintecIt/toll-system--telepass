@@ -11,34 +11,153 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Calendar, Clock, User, Route, LogOut } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  User,
+  Route,
+  LogOut,
+  Edit,
+  Trash2,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { useRouter } from "next/navigation";
-import { vacationService } from "@/services/apiService";
-import { Vacation } from "@/types";
+import {
+  vacationService,
+  laneService,
+  cashierService,
+  vacationTypeService,
+} from "@/services/apiService";
+import { Vacation, Lane, Cashier, VacationType } from "@/types";
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationPrevious,
+  PaginationLink,
+  PaginationNext,
+} from "@/components/ui/pagination";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { toast } from "sonner";
 
 function ScheduledVacationsContent() {
   const router = useRouter();
   const [vacations, setVacations] = useState<Vacation[]>([]);
   const [loading, setLoading] = useState(true);
-const [currentPage, setCurrentPage] = useState(1);
+  const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 6;
 
+  // Filter states
+  const [filters, setFilters] = useState({
+    status: "",
+    laneId: "",
+    caissierId: "",
+    vacationTypeId: "",
+    startDate: "",
+    search: "",
+  });
+
+  // Data for filters
+  const [lanes, setLanes] = useState<Lane[]>([]);
+  const [cashiers, setCashiers] = useState<Cashier[]>([]);
+  const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
+
   useEffect(() => {
-    loadScheduledVacations();
+    loadData();
   }, []);
 
-  const loadScheduledVacations= async (page: number = currentPage)=> {
+  useEffect(() => {
+    loadScheduledVacations();
+  }, [currentPage, filters]);
+
+  const loadData = async () => {
     try {
-      const data = await vacationService.getScheduled(page, itemsPerPage);
+      const [lanesData, cashiersData, vacationTypesData] = await Promise.all([
+        laneService.getAll(),
+        cashierService.getAll(),
+        vacationTypeService.getAll(),
+      ]);
+      setLanes(lanesData);
+      setCashiers(cashiersData);
+      setVacationTypes(vacationTypesData);
+    } catch (error) {
+      console.error("Error loading data:", error);
+    }
+  };
+
+  const loadScheduledVacations = async (page: number = currentPage) => {
+    try {
+      const data = await vacationService.getScheduled(
+        page,
+        itemsPerPage,
+        filters.status || undefined,
+        filters.laneId || undefined,
+        filters.caissierId || undefined,
+        filters.vacationTypeId || undefined,
+        filters.startDate || undefined,
+        filters.search || undefined
+      );
       setVacations(data.data);
-      setTotalPages(Math.ceil(data.total / itemsPerPage));
-      setCurrentPage(data.totalPages);
+      setTotalPages(data.totalPages);
+      setCurrentPage(data.currentPage);
     } catch (error) {
       console.error("Error loading scheduled vacations:", error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleFilterChange = (key: string, value: string) => {
+    const newValue = value === "all" ? "" : value;
+    setFilters((prev) => ({ ...prev, [key]: newValue }));
+    setCurrentPage(1); // Reset to first page when filters change
+  };
+
+  const clearFilters = () => {
+    setFilters({
+      status: "",
+      laneId: "",
+      caissierId: "",
+      vacationTypeId: "",
+      startDate: "",
+      search: "",
+    });
+    setCurrentPage(1);
+  };
+
+  const handleEdit = (vacationId: string) => {
+    router.push(`/admin/scheduled-vacations/${vacationId}/edit`);
+  };
+
+  const handleDelete = async (vacationId: string) => {
+    try {
+      await vacationService.delete(vacationId);
+      toast.success("Vacation supprimée avec succès");
+      loadScheduledVacations(); // Reload the list
+    } catch (error) {
+      console.error("Error deleting vacation:", error);
+      toast.error("Erreur lors de la suppression de la vacation");
     }
   };
 
@@ -136,15 +255,145 @@ const [currentPage, setCurrentPage] = useState(1);
             </p>
           </div>
 
-          <div className="flex items-center justify-between mb-6">
-            <div></div>
-            <Button
-              className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg"
-              onClick={() => router.push("/admin/scheduled-vacations/create")}
-            >
-              Nouvelle Vacation
-            </Button>
-          </div>
+          {/* Filters Section */}
+          <Card className="mb-6">
+            <CardHeader>
+              <CardTitle className="text-lg">Filtres et Recherche</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="search">Recherche</Label>
+                  <Input
+                    id="search"
+                    placeholder="Nom caissier, pseudo..."
+                    value={filters.search}
+                    onChange={(e) =>
+                      handleFilterChange("search", e.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="status">Statut</Label>
+                  <Select
+                    value={filters.status === "" ? "all" : filters.status}
+                    onValueChange={(value) =>
+                      handleFilterChange("status", value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Tous les statuts" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous les statuts</SelectItem>
+                      <SelectItem value="scheduled">Programmée</SelectItem>
+                      <SelectItem value="active">Active</SelectItem>
+                      <SelectItem value="closed">Fermée</SelectItem>
+                      <SelectItem value="cancelled">Annulée</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="lane">Voie</Label>
+                  <Select
+                    value={filters.laneId}
+                    onValueChange={(value) =>
+                      handleFilterChange("laneId", value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Toutes les voies" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      {lanes.map((lane) => (
+                        <SelectItem key={lane.id} value={lane.id}>
+                          {lane.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="cashier">Caissier</Label>
+                  <Select
+                    value={
+                      filters.caissierId === "" ? "all" : filters.caissierId
+                    }
+                    onValueChange={(value) =>
+                      handleFilterChange("caissierId", value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Tous les caissiers" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Tous les caissiers</SelectItem>
+                      {cashiers.map((cashier) => (
+                        <SelectItem key={cashier.id} value={cashier.id}>
+                          {cashier.fullName} ({cashier.pseudo})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="vacationType">Type de Vacation</Label>
+                  <Select
+                    value={filters.vacationTypeId}
+                    onValueChange={(value) =>
+                      handleFilterChange("vacationTypeId", value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Tous les types" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {vacationTypes.map((type) => (
+                        <SelectItem key={type.id} value={type.id}>
+                          {type.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="startDate">Date de début</Label>
+                  <Input
+                    id="startDate"
+                    type="date"
+                    value={filters.startDate}
+                    onChange={(e) =>
+                      handleFilterChange("startDate", e.target.value)
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center mt-4">
+                <Button
+                  variant="outline"
+                  onClick={clearFilters}
+                  className="text-gray-600 hover:text-gray-800"
+                >
+                  Effacer les filtres
+                </Button>
+                <Button
+                  className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg"
+                  onClick={() =>
+                    router.push("/admin/scheduled-vacations/create")
+                  }
+                >
+                  Nouvelle Vacation
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {vacations.map((vacation, index) => {
@@ -168,10 +417,10 @@ const [currentPage, setCurrentPage] = useState(1);
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                            {vacation.id.slice(-2)}
+                            {vacation.caissier?.pseudo[0]}
                           </div>
                           <span className="text-gray-900 dark:text-white">
-                            Vacation {vacation.id}
+                            Vacation {index + 1}
                           </span>
                           {getStatusBadge(vacation.status)}
                         </CardTitle>
@@ -190,9 +439,9 @@ const [currentPage, setCurrentPage] = useState(1);
                             Date
                           </p>
                           <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {new Date(vacation.startTime).toLocaleDateString(
-                              "fr-FR"
-                            )}
+                            {new Date(
+                              vacation.startDatetime
+                            ).toLocaleDateString("fr-FR")}
                           </p>
                         </div>
                       </div>
@@ -229,8 +478,8 @@ const [currentPage, setCurrentPage] = useState(1);
                             Caissier
                           </p>
                           <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {vacation.cashier?.fullName}{" "}
-                            {vacation.cashier?.phone}
+                            {vacation.caissier?.fullName}
+                            {vacation.caissier?.pseudo}
                           </p>
                         </div>
                       </div>
@@ -265,6 +514,51 @@ const [currentPage, setCurrentPage] = useState(1);
                           </span>
                         </div>
                       )}
+
+                      {/* Action Buttons */}
+                      <div className="flex justify-end space-x-2 pt-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEdit(vacation.id)}
+                          className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20"
+                        >
+                          <Edit className="h-4 w-4 mr-1" />
+                          Modifier
+                        </Button>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Supprimer
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>
+                                Confirmer la suppression
+                              </AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Êtes-vous sûr de vouloir supprimer cette
+                                vacation ? Cette action est irréversible.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Annuler</AlertDialogCancel>
+                              <AlertDialogAction
+                                onClick={() => handleDelete(vacation.id)}
+                                className="bg-red-600 hover:bg-red-700"
+                              >
+                                Supprimer
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -272,15 +566,61 @@ const [currentPage, setCurrentPage] = useState(1);
             })}
           </div>
 
-          {vacations.length === 0 && (
+          {vacations.length === 0 && !loading && (
             <div className="text-center py-12">
               <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">
-                Aucune vacation programmée
+              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                Aucune vacation trouvée
               </h3>
-              <p className="text-gray-500">
-                Il n'y a actuellement aucune vacation programmée.
+              <p className="text-gray-500 dark:text-gray-400">
+                Aucune vacation ne correspond aux critères de recherche.
               </p>
+            </div>
+          )}
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-8">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() =>
+                        setCurrentPage(Math.max(1, currentPage - 1))
+                      }
+                      className={
+                        currentPage === 1
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          onClick={() => setCurrentPage(page)}
+                          isActive={currentPage === page}
+                          className="cursor-pointer"
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    )
+                  )}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() =>
+                        setCurrentPage(Math.min(totalPages, currentPage + 1))
+                      }
+                      className={
+                        currentPage === totalPages
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
             </div>
           )}
         </div>

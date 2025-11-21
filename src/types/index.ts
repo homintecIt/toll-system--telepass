@@ -6,7 +6,7 @@ export interface Role {
   name: string;
   createdAt: Date;
   updatedAt: Date;
-  menus: []
+  menus: [];
 }
 
 // User Entity
@@ -39,7 +39,6 @@ export interface Cashier {
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
-
 }
 
 // Lane Entity
@@ -117,10 +116,10 @@ export interface Vacation {
   laneId: string;
   lane?: Lane;
   cashierId: string;
-  cashier?: Cashier;
-  startTime: Date;
+  caissier?: Cashier;
+  startDatetime: Date;
   endTime?: Date;
-  status: "active" | "closed" | "cancelled";
+  status: "active" | "closed" | "cancelled" | "scheduled";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
