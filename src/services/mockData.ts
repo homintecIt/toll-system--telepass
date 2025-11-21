@@ -18,58 +18,19 @@ import {
 export const mockUsers: User[] = [
   {
     id: "1",
-    username: "admin",
     email: "admin@toll.com",
-    firstName: "Admin",
-    lastName: "System",
-    role: "admin",
+    fullName: "System",
     active: true,
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
   },
   {
     id: "2",
-    username: "supervisor1",
+    fullName: "supervisor1",
     email: "supervisor@toll.com",
-    firstName: "Jean",
-    lastName: "Dupont",
-    role: "supervisor",
     active: true,
     createdAt: new Date("2024-01-05"),
     updatedAt: new Date("2024-01-05"),
-  },
-  {
-    id: "3",
-    username: "cashier1",
-    email: "cashier1@toll.com",
-    firstName: "Marie",
-    lastName: "Martin",
-    role: "cashier",
-    active: true,
-    createdAt: new Date("2024-01-10"),
-    updatedAt: new Date("2024-01-10"),
-  },
-  {
-    id: "4",
-    username: "cashier2",
-    email: "cashier2@toll.com",
-    firstName: "Pierre",
-    lastName: "Bernard",
-    role: "cashier",
-    active: true,
-    createdAt: new Date("2024-01-15"),
-    updatedAt: new Date("2024-01-15"),
-  },
-  {
-    id: "5",
-    username: "cashier3",
-    email: "cashier3@toll.com",
-    firstName: "Sophie",
-    lastName: "Dubois",
-    role: "cashier",
-    active: true,
-    createdAt: new Date("2024-01-20"),
-    updatedAt: new Date("2024-01-20"),
   },
 ];
 
@@ -77,30 +38,25 @@ export const mockUsers: User[] = [
 export const mockCashiers: Cashier[] = [
   {
     id: "c1",
-    userId: "3",
-    user: mockUsers[2],
-    employeeNumber: "EMP001",
+    email: 'email@gmail.com',
+    fullName: 'coffi',
+    pseudo: '',
     phone: "+33 6 12 34 56 78",
     active: true,
-    createdAt: new Date("2024-01-10"),
+    createdAt: new Date("2024-01-05"),
+    updatedAt: new Date("2024-01-05"),
+
   },
-  {
-    id: "c2",
-    userId: "4",
-    user: mockUsers[3],
-    employeeNumber: "EMP002",
-    phone: "+33 6 23 45 67 89",
+    {
+    id: "c1",
+    email: 'email@gmail.com',
+    fullName: 'coffi',
+    pseudo: '',
+    phone: "+33 6 12 34 56 78",
     active: true,
-    createdAt: new Date("2024-01-15"),
-  },
-  {
-    id: "c3",
-    userId: "5",
-    user: mockUsers[4],
-    employeeNumber: "EMP003",
-    phone: "+33 6 34 56 78 90",
-    active: true,
-    createdAt: new Date("2024-01-20"),
+    createdAt: new Date("2024-01-05"),
+    updatedAt: new Date("2024-01-05"),
+
   },
 ];
 
@@ -109,7 +65,7 @@ export const mockLanes: Lane[] = [
   {
     id: "l1",
     name: "Voie 1",
-    laneNumber: 1,
+    code: "1",
     type: "automatic",
     status: "active",
     direction: "entry",
@@ -119,57 +75,26 @@ export const mockLanes: Lane[] = [
   {
     id: "l2",
     name: "Voie 2",
-    laneNumber: 2,
+    code: "2",
     type: "mixed",
     status: "active",
     direction: "entry",
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
   },
-  {
-    id: "l3",
-    name: "Voie 3",
-    laneNumber: 3,
-    type: "manual",
-    status: "active",
-    direction: "exit",
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-01"),
-  },
-  {
-    id: "l4",
-    name: "Voie 4",
-    laneNumber: 4,
-    type: "automatic",
-    status: "inactive",
-    direction: "exit",
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-01"),
-  },
-  {
-    id: "l5",
-    name: "Voie 5",
-    laneNumber: 5,
-    type: "mixed",
-    status: "maintenance",
-    direction: "entry",
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-01"),
-  },
+  
 ];
 // Mock Sites
 export const mockSites: Site[] = [
   {
     id: "l1",
     name: "Site 1",
-    siteNumber: 1,
-    description: ''
+    code: "",
   },
   {
     id: "l1",
     name: "Site 1",
-    siteNumber: 1,
-    description: ''
+    code: '',
   },
 ];
 
@@ -177,54 +102,24 @@ export const mockSites: Site[] = [
 export const mockVehicleCategories: VehicleCategory[] = [
   {
     id: "vc1",
-    name: "Catégorie 1",
+    label: "Catégorie 1",
     code: "CAT1",
-    description: "Véhicules légers (voitures, motos)",
-    basePrice: 5.5,
-    axleCount: 2,
-    active: true,
+    amount: 5.5,
+    axle: 2,
     createdAt: new Date("2024-01-01"),
+  
+  
   },
   {
-    id: "vc2",
-    name: "Catégorie 2",
-    code: "CAT2",
-    description: "Véhicules utilitaires légers",
-    basePrice: 8.0,
-    axleCount: 2,
-    active: true,
+    id: "vc1",
+    label: "Catégorie 1",
+    code: "CAT1",
+    amount: 5.5,
+    axle: 2,
     createdAt: new Date("2024-01-01"),
+  
   },
-  {
-    id: "vc3",
-    name: "Catégorie 3",
-    code: "CAT3",
-    description: "Camions légers et camping-cars",
-    basePrice: 12.5,
-    axleCount: 2,
-    active: true,
-    createdAt: new Date("2024-01-01"),
-  },
-  {
-    id: "vc4",
-    name: "Catégorie 4",
-    code: "CAT4",
-    description: "Poids lourds 3 essieux",
-    basePrice: 18.0,
-    axleCount: 3,
-    active: true,
-    createdAt: new Date("2024-01-01"),
-  },
-  {
-    id: "vc5",
-    name: "Catégorie 5",
-    code: "CAT5",
-    description: "Poids lourds 4 essieux et plus",
-    basePrice: 25.0,
-    axleCount: 4,
-    active: true,
-    createdAt: new Date("2024-01-01"),
-  },
+  
 ];
 
 // Mock Vacation Types
@@ -236,7 +131,6 @@ export const mockVacationTypes: VacationType[] = [
     description: "Vacation du matin",
     startTime: "06:00",
     endTime: "14:00",
-    active: true,
     createdAt: new Date("2024-01-01"),
   },
   {
@@ -246,7 +140,6 @@ export const mockVacationTypes: VacationType[] = [
     description: "Vacation de l'après-midi",
     startTime: "14:00",
     endTime: "22:00",
-    active: true,
     createdAt: new Date("2024-01-01"),
   },
   {
@@ -256,7 +149,6 @@ export const mockVacationTypes: VacationType[] = [
     description: "Vacation de nuit",
     startTime: "22:00",
     endTime: "06:00",
-    active: true,
     createdAt: new Date("2024-01-01"),
   },
 ];
@@ -334,7 +226,7 @@ export function generateMockTransactions(count: number = 50): Transaction[] {
       vacation,
       vehicleCategoryId: category.id,
       vehicleCategory: category,
-      amount: category.basePrice,
+      amount: category.amount,
       paymentMethod:
         paymentMethods[Math.floor(Math.random() * paymentMethods.length)],
       mode: modes[Math.floor(Math.random() * modes.length)],

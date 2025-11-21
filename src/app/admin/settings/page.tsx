@@ -43,7 +43,7 @@ function SettingsContent() {
   },
   {
     title: "Gestion des Voies",
-    description: "Créer, modifier et gérer les voies de péage",
+    description: "Créer, modifier et gérer les voies des différents sites",
     icon: Route,
     path: "/admin/lanes",
   },

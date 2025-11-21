@@ -1,5 +1,8 @@
-# TODO: Update authService to use real API
+# TODO: Implement Add, Modify, Delete for Vacation Types
 
-- [x] Modify login method in authService.ts to use fetch for POST /auth/login
-- [x] Handle API response and errors
-- [x] Test the login functionality
+- [x] Add 'code' field to addForm and editForm defaultValues
+- [x] Wire up the delete button onClick handler
+- [x] Add the Add Vacation Type Dialog with form fields (name, code, description, startTime, endTime)
+- [x] Add the Edit Vacation Type Dialog with form fields
+- [x] Add the Delete Confirmation Dialog
+- [x] Test the functionality

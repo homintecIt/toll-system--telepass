@@ -32,8 +32,8 @@ import {
 } from "@/components/ui/dialog";
 import { ArrowLeft, Plus, Edit, Trash2, Route, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Lane } from "@/types";
-import { laneService } from "@/services/apiService";
+import { Lane, Site } from "@/types";
+import { laneService, siteService } from "@/services/apiService";
 import { toast } from "sonner";
 
 export default function LanesPage() {
@@ -47,12 +47,15 @@ export default function LanesPage() {
 function LanesContent() {
   const router = useRouter();
   const [lanes, setLanes] = useState<Lane[]>([]);
+  const [sites, setSites] = useState<Site[]>([]);
+
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingLane, setEditingLane] = useState<Lane | null>(null);
   const [formData, setFormData] = useState({
     name: "",
-    laneNumber: 1,
+    siteId: "",
+    code: "1",
     type: "mixed" as "manual" | "automatic" | "mixed",
     status: "active" as Lane["status"],
     direction: "entry" as "entry" | "exit",
@@ -74,10 +77,24 @@ function LanesContent() {
     }
   };
 
+useEffect(() => {
+  const loadSites = async () => {
+    try {
+      const data = await siteService.getAll();
+      setSites(data);
+    } catch (error) {
+      console.error("Erreur lors du chargement des voies:", error);
+      toast.error("Impossible de charger les voies");
+    }
+  };
+
+  loadSites();
+}, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (editingLane) {
+      if (editingLane && editingLane.id) {
         await laneService.update(editingLane.id, formData);
         toast.success("Voie mise à jour avec succès");
       } else {
@@ -97,15 +114,20 @@ function LanesContent() {
     setEditingLane(lane);
     setFormData({
       name: lane.name,
-      laneNumber: lane.laneNumber,
+      code: lane.code,
       type: lane.type,
       status: lane.status,
       direction: lane.direction || "entry",
+     siteId: lane.siteId ?? ""
     });
     setIsDialogOpen(true);
   };
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string| undefined) => {
+    if(!id){
+      toast.error("id de voie invalide");
+      return
+    }
     if (!confirm("Êtes-vous sûr de vouloir supprimer cette voie ?")) return;
     try {
       await laneService.delete(id);
@@ -121,10 +143,11 @@ function LanesContent() {
     setEditingLane(null);
     setFormData({
       name: "",
-      laneNumber: 1,
+      code: "1",
       type: "mixed",
       status: "active",
       direction: "entry",
+      siteId: ''
     });
   };
 
@@ -236,19 +259,39 @@ function LanesContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="laneNumber">Numéro de voie</Label>
+                      <Label htmlFor="code">Numéro de voie</Label>
                       <Input
-                        id="laneNumber"
+                        id="code"
                         type="number"
-                        value={formData.laneNumber}
+                        value={formData.code}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            laneNumber: parseInt(e.target.value),
+                            code: (e.target.value),
                           })
                         }
                         required
                       />
+                    </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="siteId">Site</Label>
+                      <Select
+                        value={formData.siteId || ""}
+                        onValueChange={(value) =>
+                          setFormData({ ...formData, siteId: value })
+                        }
+                        required>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionner un site" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {sites.map((site) => (
+                            <SelectItem key={site.id} value={site.id}>
+                              {site.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="type">Type</Label>
@@ -363,7 +406,7 @@ function LanesContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                            {lane.laneNumber}
+                            {lane.code}
                           </div>
                           <span className="text-gray-900 dark:text-white">
                             {lane.name}
@@ -381,7 +424,7 @@ function LanesContent() {
                           </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Voie n°{lane.laneNumber}
+                          Voie n°{lane.code}
                         </CardDescription>
                       </div>
                     </div>

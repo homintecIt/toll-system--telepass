@@ -54,6 +54,7 @@ function  SitesContent() {
     id: "",
     name: "",
     code: "",
+    status: "",
   });
 
   useEffect(() => {
@@ -75,6 +76,7 @@ function  SitesContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+    
       if (editingSite) {
         await siteService.update(editingSite.id, formData);
         toast.success("site mis à jour avec succès");
@@ -96,9 +98,8 @@ function  SitesContent() {
     setFormData({
       id: site.id,
       name: site.name,
-      siteNumber: site.siteNumber,
-      description: site.description
-
+      code: site.code,
+     status: site.status
     });
     setIsDialogOpen(true);
   };
@@ -120,8 +121,8 @@ function  SitesContent() {
     setFormData({
       id: "",
       name: "",
-      siteNumber: 1,
-      description: "",
+      code: "",
+      status: "",
     });
   };
 
@@ -244,6 +245,27 @@ function  SitesContent() {
                         required
                       />
                     </div>
+
+                      <div className="space-y-2">
+                      <Label htmlFor="status">Statut</Label>
+                      <Select
+                        value={formData.status}
+                        onValueChange={(value) =>
+                          setFormData({
+                            ...formData,
+                            status: value as Site["status"],
+                          })
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="inactive">Inactive</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
               
                   </div>
                   <DialogFooter>
@@ -293,7 +315,7 @@ function  SitesContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                            {site.siteNumber}
+                            {site.code}
                           </div>
                           <span className="text-gray-900 dark:text-white">
                             {site.name}
@@ -303,22 +325,12 @@ function  SitesContent() {
                           </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Site n°{site.siteNumber}
+                          Site n°{site.code}
                         </CardDescription>
                       </div>
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Description
-                        </p>
-                        <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {site.description}
-                        </p>
-                      </div>
-                    </div>
                     <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
                       <Button
                         variant="outline"

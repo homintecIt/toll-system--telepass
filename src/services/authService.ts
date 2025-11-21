@@ -1,7 +1,10 @@
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
-const API_URL = process.env.NEXT_PUBLIC_API_URL; 
+
+  const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
 
 export const authService = {
+  
+
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
@@ -25,7 +28,7 @@ export const authService = {
         email: apiData.username, // Assuming username is email for now
         firstName: "", // API doesn't provide these, set defaults
         lastName: "",
-        role: apiData.role.toLowerCase() as "admin" | "supervisor" | "cashier",
+        role: apiData.role,
         active: true,
         createdAt: new Date(),
         updatedAt: new Date(),

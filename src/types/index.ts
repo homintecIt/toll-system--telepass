@@ -1,57 +1,76 @@
 // User Roles
 export type UserRole = "admin" | "supervisor" | "cashier";
 
+export interface Role {
+  id: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+  menus: []
+}
+
 // User Entity
 export interface User {
   id: string;
-  username: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  role: UserRole;
+  fullName?: string;
+  role?: Role;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
+  loginAt?: null;
+  logoutAt?: null;
+  emailVerifiedAt?: null;
+  verificationToken?: null;
 }
 
 // Cashier Entity
 export interface Cashier {
   id: string;
-  userId: string;
-  user?: User;
-  employeeNumber: string;
+  email: string;
+  fullName: string;
+  pseudo: string;
+  role?: Role;
+  loginAt?: null;
+  logoutAt?: null;
+  emailVerifiedAt?: null;
+  verificationToken?: null;
   phone?: string;
   active: boolean;
   createdAt: Date;
+  updatedAt: Date;
+
 }
 
 // Lane Entity
 export interface Lane {
-  id: string;
+  id?: string;
   name: string;
-  laneNumber: number;
+  siteId?: string,
+  code: string;
   type: "manual" | "automatic" | "mixed";
   status: "active" | "inactive" | "maintenance" | "closed";
   direction?: "entry" | "exit";
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
 }
 // Site Entity
 export interface Site {
   id: string;
   name: string;
   code: string;
+  status: string
 }
 
 // Vehicle Category Entity
 export interface VehicleCategory {
   id: string;
-  name: string;
+  label: string;
   code: string;
-  description?: string;
-  basePrice: number;
-  axleCount?: number;
-  active: boolean;
+  amount: number;
+  axle?: number;
+  type?: string;
+  icon?: string;
   createdAt: Date;
 }
 
@@ -95,7 +114,6 @@ export interface VacationType {
   description?: string;
   startTime: string; // HH:mm format
   endTime: string; // HH:mm format
-  active: boolean;
   createdAt: Date;
 }
 
@@ -286,7 +304,7 @@ export interface ApiLoginResponse {
   refreshToken: string;
   userId: string;
   username: string;
-  role: string;
+  role: Role;
 }
 
 // Menu Item for Role Permissions

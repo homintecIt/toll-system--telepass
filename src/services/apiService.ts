@@ -16,6 +16,7 @@ import {
   CashierDeclaration,
   MenuItem,
   RolePermissions,
+  Role,
   ApiLoginResponse,
   Site,
 } from "@/types";
@@ -34,7 +35,6 @@ import {
   mockSites,
 } from "./mockData";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL; 
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -49,12 +49,40 @@ let users = [...mockUsers];
 let vacations = [...mockVacations];
 let vacationTypes = [...mockVacationTypes];
 let transactions = [...mockTransactions];
+const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
 
 // Lane Service
 export const laneService = {
   async getAll(): Promise<Lane[]> {
-    await delay(300);
-    return lanes;
+     try {
+    const token = localStorage.getItem("authToken");
+   console.log(token)
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+    const response = await fetch(`${API_URL}/api/lanes`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Lane[] = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
   },
 
   async getById(id: string): Promise<Lane | undefined> {
@@ -63,22 +91,15 @@ export const laneService = {
   },
 
   async create(data: Lane): Promise<Lane> {
-    
- /*    await delay(400);
-    const newLane: Lane = {
-      ...data,
-      id: `l${lanes.length + 1}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    lanes.push(newLane);
-    return newLane; */
-
+  console.log(data)
  try {
+      const token = localStorage.getItem("authToken");
+      console.log(token)
       const response = await fetch(`${API_URL}/api/lanes`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(data),
       });
@@ -92,7 +113,7 @@ export const laneService = {
       const lane = {
         id: apiData.id,
         name: apiData.name,
-        laneNumber: apiData.laneNumber,
+        code: apiData.code,
         type: apiData.type,
         status:apiData.status,
         direction:apiData.direction
@@ -157,8 +178,18 @@ export const laneService = {
 // Vehicle Category Service
 export const categoryService = {
   async getAll(): Promise<VehicleCategory[]> {
-    await delay(300);
-    return categories;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/vehicles/categories`,
+      {
+        headers: {
+          Authorization: `Bearer ${tokens}`,
+        },
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to fetch categories");
+    }
+    return response.json();
   },
 
   async getById(id: string): Promise<VehicleCategory | undefined> {
@@ -169,64 +200,136 @@ export const categoryService = {
   async create(
     data: Omit<VehicleCategory, "id" | "createdAt">
   ): Promise<VehicleCategory> {
-    await delay(400);
-    const newCategory: VehicleCategory = {
-      ...data,
-      id: `vc${categories.length + 1}`,
-      createdAt: new Date(),
-    };
-    categories.push(newCategory);
-    return newCategory;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(
+      "http://localhost:8080/api/vehicles/categories",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to create category");
+    }
+    return response.json();
   },
 
   async update(
     id: string,
     data: Partial<VehicleCategory>
   ): Promise<VehicleCategory> {
-    await delay(400);
-    const index = categories.findIndex((c) => c.id === id);
-    if (index === -1) throw new Error("Category not found");
-    categories[index] = { ...categories[index], ...data };
-    return categories[index];
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(
+      `http://localhost:8080/api/vehicles/categories/${id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to update category");
+    }
+    return response.json();
   },
 
   async delete(id: string): Promise<void> {
-    await delay(300);
-    categories = categories.filter((c) => c.id !== id);
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(
+      `http://localhost:8080/api/vehicles/categories/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${tokens}`,
+        },
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to delete category");
+    }
   },
 };
 
 // Cashier Service
 export const cashierService = {
-  async getAll(): Promise<Cashier[]> {
-    await delay(300);
-    return cashiers.map((c) => ({
-      ...c,
-      user: users.find((u) => u.id === c.userId),
-    }));
-  },
-
-  async getById(id: string): Promise<Cashier | undefined> {
-    await delay(200);
-    const cashier = cashiers.find((c) => c.id === id);
-    if (cashier) {
-      return {
-        ...cashier,
-        user: users.find((u) => u.id === cashier.userId),
-      };
+ 
+  
+    async getAll(
+  ): Promise<Cashier[]> {
+    const tokens = localStorage.getItem("authToken");
+    const url = `http://localhost:8080/api/users/cashier`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
     }
-    return undefined;
+    return response.json();
   },
 
-  async create(data: Omit<Cashier, "id" | "createdAt">): Promise<Cashier> {
-    await delay(400);
-    const newCashier: Cashier = {
-      ...data,
-      id: `c${cashiers.length + 1}`,
-      createdAt: new Date(),
-    };
-    cashiers.push(newCashier);
-    return newCashier;
+    async getAllPaginate(
+    page?: number,
+    limit?: number
+  ): Promise<{
+    data: Cashier[];
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  }> {
+    const tokens = localStorage.getItem("authToken");
+    const params = new URLSearchParams();
+    if (page !== undefined) params.append("page", page.toString());
+    if (limit !== undefined) params.append("limit", limit.toString());
+    const url = `http://localhost:8080/api/users/cashier/pagination${params.toString() ? "?" + params.toString() : ""}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
+  async getById(id: string): Promise<User | undefined> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      if (response.status === 404) return undefined;
+      throw new Error("Failed to fetch user");
+    }
+    return response.json();
+  },
+
+
+  async create(data: any): Promise<Cashier> {
+      const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/users/cashier", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create user");
+    }
+    return response.json();
   },
 
   async update(id: string, data: Partial<Cashier>): Promise<Cashier> {
@@ -245,75 +348,233 @@ export const cashierService = {
 
 // User Service
 export const userService = {
-  async getAll(): Promise<User[]> {
-    await delay(300);
-    return users;
+  async getAll(
+    page?: number,
+    limit?: number
+  ): Promise<{
+    data: Cashier[];
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  }> {
+    const tokens = localStorage.getItem("authToken");
+    const params = new URLSearchParams();
+    if (page !== undefined) params.append("page", page.toString());
+    if (limit !== undefined) params.append("limit", limit.toString());
+    const url = `http://localhost:8080/api/users/pagination${params.toString() ? "?" + params.toString() : ""}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
+
+
+  async create(
+    data: any
+  ): Promise<User> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/users", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create user");
+    }
+    return response.json();
+  },
+
+  async update(id: string, data: Partial<User>): Promise<User> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to update user");
+    }
+    return response.json();
+  },
+
+  async delete(id: string): Promise<void> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to delete user");
+    }
+  },
+};
+
+
+export const roleService = {
+  async getAll(): Promise<Role[]> {
+    const tokens = localStorage.getItem("authToken");
+    const url = `http://localhost:8080/api/roles`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
   },
 
   async getById(id: string): Promise<User | undefined> {
-    await delay(200);
-    return users.find((u) => u.id === id);
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      if (response.status === 404) return undefined;
+      throw new Error("Failed to fetch user");
+    }
+    return response.json();
   },
 
   async create(
     data: Omit<User, "id" | "createdAt" | "updatedAt">
   ): Promise<User> {
-    await delay(400);
-    const newUser: User = {
-      ...data,
-      id: `u${users.length + 1}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    users.push(newUser);
-    return newUser;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/users", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create user");
+    }
+    return response.json();
   },
 
   async update(id: string, data: Partial<User>): Promise<User> {
-    await delay(400);
-    const index = users.findIndex((u) => u.id === id);
-    if (index === -1) throw new Error("User not found");
-    users[index] = { ...users[index], ...data, updatedAt: new Date() };
-    return users[index];
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to update user");
+    }
+    return response.json();
   },
 
   async delete(id: string): Promise<void> {
-    await delay(300);
-    users = users.filter((u) => u.id !== id);
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to delete user");
+    }
   },
 };
+
+
 
 // Vacation Type Service
 export const vacationTypeService = {
   async getAll(): Promise<VacationType[]> {
-    await delay(300);
-    return vacationTypes;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/sessions/types", {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch vacation types");
+    }
+    return response.json();
   },
 
   async create(
     data: Omit<VacationType, "id" | "createdAt">
   ): Promise<VacationType> {
     await delay(400);
-    const newType: VacationType = {
-      ...data,
-      id: `vt${vacationTypes.length + 1}`,
-      createdAt: new Date(),
-    };
-    vacationTypes.push(newType);
-    return newType;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/sessions/types", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
   },
 
   async update(id: string, data: Partial<VacationType>): Promise<VacationType> {
     await delay(400);
-    const index = vacationTypes.findIndex((vt) => vt.id === id);
-    if (index === -1) throw new Error("Vacation type not found");
-    vacationTypes[index] = { ...vacationTypes[index], ...data };
-    return vacationTypes[index];
+    const tokens = localStorage.getItem("authToken");
+
+    const response = await fetch(
+      `http://localhost:8080/api/sessions/types/${id}`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(data),
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to update vacation type");
+    }
+    return response.json();
   },
 
   async delete(id: string): Promise<void> {
     await delay(300);
-    vacationTypes = vacationTypes.filter((vt) => vt.id !== id);
+    const tokens = localStorage.getItem("authToken");
+
+    const response = await fetch(
+      `http://localhost:8080/api/sessions/types/${id}`,
+      {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokens}`,
+        },
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to delete vacation type");
+    }
   },
 };
 
@@ -363,14 +624,20 @@ export const vacationService = {
     data: Omit<Vacation, "id" | "createdAt" | "updatedAt">
   ): Promise<Vacation> {
     await delay(400);
-    const newVacation: Vacation = {
-      ...data,
-      id: `v${vacations.length + 1}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    vacations.push(newVacation);
-    return newVacation;
+   
+      const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/sessions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
   },
 
   async close(
@@ -501,7 +768,7 @@ export const dashboardService = {
       );
       return {
         categoryId: cat.id,
-        categoryName: cat.name,
+        categoryName: cat.label,
         amount: catTransactions.reduce((sum, t) => sum + t.amount, 0),
         count: catTransactions.length,
       };
@@ -771,10 +1038,38 @@ export const settlementService = {
 
 // Site Service
 export const siteService = {
-  async getAll(): Promise<Site[]> {
-    await delay(300);
-    return sites;
-  },
+async getAll(): Promise<Site[]> {
+  try {
+    const token = localStorage.getItem("authToken");
+
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+
+    const response = await fetch(`${API_URL}/api/tolls`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Site[] = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+},
+
 
   async getById(id: string): Promise<Site | undefined> {
     await delay(200);
@@ -783,10 +1078,12 @@ export const siteService = {
 
   async create(data: Site): Promise<Site> {
  try {
+        const tokens = localStorage.getItem("authToken");
       const response = await fetch(`${API_URL}/api/tolls`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+           Authorization: `Bearer ${tokens}`,
         },
         body: JSON.stringify(data),
       });
@@ -816,11 +1113,38 @@ export const siteService = {
   },
 
   async update(id: string, data: Partial<Site>): Promise<Site> {
-    await delay(400);
-    const index = sites.findIndex((l) => l.id === id);
-    if (index === -1) throw new Error("Site not found");
-    sites[index] = { ...sites[index], ...data };
-    return sites[index];
+   try {
+        const tokens = localStorage.getItem("authToken");
+      const response = await fetch(`${API_URL}/api/tolls/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+           Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Site = await response.json();
+
+      const site = {
+        id: apiData.id,
+        name: apiData.name,
+        code: apiData.code,
+      };
+
+      return apiData;
+      
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+
   },
 
   async delete(id: string): Promise<void> {

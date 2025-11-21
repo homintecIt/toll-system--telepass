@@ -47,17 +47,12 @@ function RealtimeSitesContent() {
 
   useEffect(() => {
     loadData();
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-      loadData(); // Refresh data every 3 seconds for real-time feel
-    }, 3000);
-    return () => clearInterval(timer);
+
   }, []);
 
   const loadData = async () => {
     try {
       const data = await siteService.getAll();
-     // setSiteStatuses(data);
       setLastUpdate(new Date());
     } catch (error) {
       console.error("Error loading site statuses:", error);
