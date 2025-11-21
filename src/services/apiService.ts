@@ -202,6 +202,21 @@ export const cashierService = {
  
   
     async getAll(
+  ): Promise<Cashier[]> {
+    const tokens = localStorage.getItem("authToken");
+    const url = `http://localhost:8080/api/users/cashier`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
+
+    async getAllPaginate(
     page?: number,
     limit?: number
   ): Promise<{

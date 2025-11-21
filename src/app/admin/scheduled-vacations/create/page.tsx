@@ -182,8 +182,8 @@ function CreateVacationContent() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
+              <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 h-full">
+                <div className="space-y-2 ">
                   <Label htmlFor="vacationType">Type de Vacation *</Label>
                   <Select
                     value={formData.vacationTypeId}
@@ -240,8 +240,8 @@ function CreateVacationContent() {
                     <SelectContent>
                       {getAvailableCashiers().map((cashier) => (
                         <SelectItem key={cashier.id} value={cashier.id}>
-                          {cashier.user?.firstName} {cashier.user?.lastName} (
-                          {cashier.employeeNumber})
+                          {cashier.fullName}  (
+                          {cashier.pseudo})
                         </SelectItem>
                       ))}
                     </SelectContent>

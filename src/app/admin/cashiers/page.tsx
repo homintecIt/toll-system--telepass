@@ -90,7 +90,7 @@ function CashiersContent() {
   const loadCashiers = async (page: number = currentPage) => {
     try {
       setLoading(true);
-      const data = await cashierService.getAll(page, itemsPerPage);
+      const data = await cashierService.getAllPaginate(page, itemsPerPage);
       setCashiers(data.data);
       setTotalUsers(data.total);
       setTotalPages(Math.ceil(data.total / itemsPerPage));
