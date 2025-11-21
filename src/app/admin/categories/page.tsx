@@ -17,6 +17,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -25,7 +32,15 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Edit, Trash2, Car, LogOut } from "lucide-react";
+import {
+  ArrowLeft,
+  Plus,
+  Edit,
+  Trash2,
+  Car,
+  LogOut,
+  icons,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { VehicleCategory } from "@/types";
 import { categoryService } from "@/services/apiService";
@@ -47,12 +62,12 @@ function CategoriesContent() {
   const [editingCategory, setEditingCategory] =
     useState<VehicleCategory | null>(null);
   const [formData, setFormData] = useState({
-    name: "",
+    label: "",
     code: "",
-    description: "",
-    basePrice: 0,
-    axleCount: 2,
-    active: true,
+    amount: 0,
+    axle: 2,
+    type: "",
+    icon: "", // Changé de File | null à string (base64 ou vide)
   });
 
   useEffect(() => {
@@ -74,6 +89,7 @@ function CategoriesContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
+      // formData.icon est maintenant une chaîne base64 (ou vide), prête à être envoyée
       if (editingCategory) {
         await categoryService.update(editingCategory.id, formData);
         toast.success("Catégorie mise à jour avec succès");
@@ -93,12 +109,12 @@ function CategoriesContent() {
   const handleEdit = (category: VehicleCategory) => {
     setEditingCategory(category);
     setFormData({
-      name: category.name,
+      label: category.label,
       code: category.code,
-      description: category.description || "",
-      basePrice: category.basePrice,
-      axleCount: category.axleCount || 2,
-      active: category.active,
+      amount: category.amount,
+      axle: category.axle || 2,
+      type: category.type || "",
+      icon: category.icon || "", // Maintenant cohérent : chaîne
     });
     setIsDialogOpen(true);
   };
@@ -119,12 +135,12 @@ function CategoriesContent() {
   const resetForm = () => {
     setEditingCategory(null);
     setFormData({
-      name: "",
+      label: "",
       code: "",
-      description: "",
-      basePrice: 0,
-      axleCount: 2,
-      active: true,
+      amount: 0,
+      axle: 2,
+      type: "",
+      icon: "", // Chaîne vide
     });
   };
 
@@ -228,9 +244,9 @@ function CategoriesContent() {
                       <Label htmlFor="name">Nom de la catégorie</Label>
                       <Input
                         id="name"
-                        value={formData.name}
+                        value={formData.label}
                         onChange={(e) =>
-                          setFormData({ ...formData, name: e.target.value })
+                          setFormData({ ...formData, label: e.target.value })
                         }
                         required
                       />
@@ -246,30 +262,18 @@ function CategoriesContent() {
                         required
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="description">Description</Label>
-                      <Textarea
-                        id="description"
-                        value={formData.description}
-                        onChange={(e) =>
-                          setFormData({
-                            ...formData,
-                            description: e.target.value,
-                          })
-                        }
-                      />
-                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="basePrice">Tarif (€)</Label>
                       <Input
                         id="basePrice"
                         type="number"
                         step="0.01"
-                        value={formData.basePrice}
+                        value={formData.amount}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            basePrice: parseFloat(e.target.value),
+                            amount: parseFloat(e.target.value),
                           })
                         }
                         required
@@ -280,24 +284,65 @@ function CategoriesContent() {
                       <Input
                         id="axleCount"
                         type="number"
-                        value={formData.axleCount}
+                        value={formData.axle}
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            axleCount: parseInt(e.target.value),
+                            axle: parseInt(e.target.value),
                           })
                         }
                       />
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Switch
-                        id="active"
-                        checked={formData.active}
-                        onCheckedChange={(checked) =>
-                          setFormData({ ...formData, active: checked })
+                    <div className="space-y-2">
+                      <Label htmlFor="type">Type</Label>
+
+                      <Select
+                        value={formData.type}
+                        onValueChange={(value) =>
+                          setFormData({ ...formData, type: value })
                         }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionner un type" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="VL">🚗 VL</SelectItem>
+                          <SelectItem value="PL">🚛 PL</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="icon">Icône</Label>
+                      <Input
+                        id="icon"
+                        type="file"
+                        accept="image/*" // Optionnel : limiter aux images
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              // Conversion en base64 terminée, stocker la chaîne
+                              setFormData({ ...formData, icon: reader.result as string });
+                            };
+                            reader.readAsDataURL(file); // Convertit en data URL (base64)
+                          } else {
+                            // Aucun fichier sélectionné, réinitialiser
+                            setFormData({ ...formData, icon: "" });
+                          }
+                        }}
+                        // Pas de value pour les inputs file
                       />
-                      <Label htmlFor="active">Actif</Label>
+                      {/* Optionnel : Afficher un aperçu si une icône est présente */}
+                      {formData.icon && (
+                        <div className="mt-2">
+                          <img
+                            src={formData.icon}
+                            alt="Aperçu de l'icône"
+                            className="h-16 w-16 object-cover rounded"
+                          />
+                        </div>
+                      )}
                     </div>
                   </div>
                   <DialogFooter>
@@ -332,19 +377,11 @@ function CategoriesContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                            {category.name[0]}
+                            <img src={category.icon} alt="" />
                           </div>
                           <span className="text-gray-900 dark:text-white">
-                            {category.name}
+                            {category.label}
                           </span>
-                          <Badge
-                            variant={category.active ? "default" : "secondary"}
-                            className={
-                              category.active ? "bg-green-500" : "bg-gray-500"
-                            }
-                          >
-                            {category.active ? "Actif" : "Inactif"}
-                          </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
                           {category.code}
@@ -353,27 +390,23 @@ function CategoriesContent() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    {category.description && (
-                      <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
-                        {category.description}
-                      </p>
-                    )}
                     <div className="grid grid-cols-2 gap-4 mb-4">
                       <div>
                         <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
                           Tarif
                         </p>
                         <p className="text-xl font-bold text-cyan-600 dark:text-cyan-400">
-                          {category.basePrice.toFixed(2)} €
+                          {category.amount.toFixed(2)} FCFA
                         </p>
                       </div>
-                      {category.axleCount && (
+
+                      {category.axle && (
                         <div>
                           <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
                             Essieux
                           </p>
                           <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {category.axleCount}
+                            {category.axle}
                           </p>
                         </div>
                       )}

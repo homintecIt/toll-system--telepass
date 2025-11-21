@@ -1,17 +1,27 @@
 // User Roles
 export type UserRole = "admin" | "supervisor" | "cashier";
 
+export interface Role {
+  id: string;
+  name: string;
+  createdAt: Date;
+  updatedAt: Date;
+  menus: []
+}
+
 // User Entity
 export interface User {
   id: string;
-  username: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  role: UserRole;
+  fullName: string;
+  role: Role;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
+  loginAt: null;
+  logoutAt: null;
+  emailVerifiedAt: null;
+  verificationToken: null;
 }
 
 // Cashier Entity
@@ -40,12 +50,12 @@ export interface Lane {
 // Vehicle Category Entity
 export interface VehicleCategory {
   id: string;
-  name: string;
+  label: string;
   code: string;
-  description?: string;
-  basePrice: number;
-  axleCount?: number;
-  active: boolean;
+  amount: number;
+  axle?: number;
+  type?: string;
+  icon?: string;
   createdAt: Date;
 }
 
@@ -89,7 +99,6 @@ export interface VacationType {
   description?: string;
   startTime: string; // HH:mm format
   endTime: string; // HH:mm format
-  active: boolean;
   createdAt: Date;
 }
 

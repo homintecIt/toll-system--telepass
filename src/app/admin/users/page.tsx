@@ -60,7 +60,7 @@ import {
 import { ArrowLeft, Plus, Edit, Trash2, Users, LogOut } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { User, UserRole } from "@/types";
-import { userService } from "@/services/apiService";
+import { roleService, userService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
 
 export default function UsersPage() {
@@ -75,56 +75,72 @@ function UsersContent() {
   const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalUsers, setTotalUsers] = useState(0);
+  const [roles, setRoles] = useState<any[]>([]);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState<User | null>(null);
 
+  const itemsPerPage = 9; // 3x3 grid
+
   const addForm = useForm({
     defaultValues: {
-      username: "",
+      fullName: "",
       email: "",
-      firstName: "",
-      lastName: "",
-      role: "cashier" as UserRole,
+      role: "cashier",
       active: true,
     },
   });
 
   const editForm = useForm({
     defaultValues: {
-      username: "",
+      fullName: "",
       email: "",
-      firstName: "",
-      lastName: "",
-      role: "cashier" as UserRole,
+      role: "cashier",
       active: true,
     },
   });
 
   useEffect(() => {
     loadUsers();
+    loadRoles();
   }, []);
 
   useEffect(() => {
     if (selectedUser) {
       editForm.reset({
-        username: selectedUser.username,
+        fullName: selectedUser.fullName,
         email: selectedUser.email,
-        firstName: selectedUser.firstName,
-        lastName: selectedUser.lastName,
-        role: selectedUser.role,
+        role: selectedUser.role.name,
         active: selectedUser.active,
       });
     }
   }, [selectedUser, editForm]);
 
-  const loadUsers = async () => {
+  const loadUsers = async (page: number = currentPage) => {
     try {
       setLoading(true);
-      const data = await userService.getAll();
-      setUsers(data);
+      const data = await userService.getAll(page, itemsPerPage);
+      setUsers(data.data);
+      setTotalUsers(data.total);
+      setTotalPages(Math.ceil(data.total / itemsPerPage));
+      setCurrentPage(data.totalPages);
+    } catch (error) {
+      console.error("Error loading users:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+    const loadRoles = async () => {
+    try {
+      setLoading(true);
+      const data = await roleService.getAll();
+      setRoles(data);
     } catch (error) {
       console.error("Error loading users:", error);
     } finally {
@@ -134,7 +150,13 @@ function UsersContent() {
 
   const handleAddUser = async (data: any) => {
     try {
-      await userService.create(data);
+      const body = {
+        fullName: data.fullName,
+        email: data.email,
+        password: "Peage@1234",
+        roleId: data.role,
+      };
+      await userService.create(body);
       await loadUsers();
       setIsAddDialogOpen(false);
       addForm.reset();
@@ -146,7 +168,13 @@ function UsersContent() {
   const handleEditUser = async (data: any) => {
     if (!selectedUser) return;
     try {
-      await userService.update(selectedUser.id, data);
+      const body = {
+        fullName: data.fullName,
+        email: data.email,
+        active: data.active,
+        roleId: data.role,
+      };
+      await userService.update(selectedUser.id, body);
       await loadUsers();
       setIsEditDialogOpen(false);
       setSelectedUser(null);
@@ -294,17 +322,16 @@ function UsersContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
-                            {user.firstName[0]}
-                            {user.lastName[0]}
+                            {user.fullName[0]}
                           </div>
                           <span className="text-gray-900 dark:text-white">
-                            {user.firstName} {user.lastName}
+                            {user.fullName}
                           </span>
                           <Badge
-                            variant={getRoleBadgeVariant(user.role)}
+                            variant={getRoleBadgeVariant(user.role.name)}
                             className="bg-gradient-to-r from-rose-500 to-pink-500 text-white"
                           >
-                            {getRoleLabel(user.role)}
+                            {getRoleLabel(user.role.name)}
                           </Badge>
                           {!user.active && (
                             <Badge variant="destructive" className="bg-red-500">
@@ -313,7 +340,7 @@ function UsersContent() {
                           )}
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300">
-                          @{user.username}
+                          @{user.fullName}
                         </CardDescription>
                       </div>
                     </div>
@@ -368,6 +395,57 @@ function UsersContent() {
               );
             })}
           </div>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="mt-8 flex justify-center">
+              <Pagination>
+                <PaginationContent>
+                  <PaginationItem>
+                    <PaginationPrevious
+                      onClick={() => {
+                        if (currentPage > 1) {
+                          loadUsers(currentPage - 1);
+                        }
+                      }}
+                      className={
+                        currentPage === 1
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
+                    />
+                  </PaginationItem>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                    (page) => (
+                      <PaginationItem key={page}>
+                        <PaginationLink
+                          onClick={() => loadUsers(page)}
+                          isActive={currentPage === page}
+                          className="cursor-pointer"
+                        >
+                          {page}
+                        </PaginationLink>
+                      </PaginationItem>
+                    )
+                  )}
+                  <PaginationItem>
+                    <PaginationNext
+                      onClick={() => {
+                        if (currentPage < totalPages) {
+                          loadUsers(currentPage + 1);
+                        }
+                      }}
+                      className={
+                        currentPage === totalPages
+                          ? "pointer-events-none opacity-50"
+                          : "cursor-pointer"
+                      }
+                    />
+                  </PaginationItem>
+                </PaginationContent>
+              </Pagination>
+            </div>
+          )}
         </div>
       </div>
 
@@ -387,7 +465,7 @@ function UsersContent() {
             >
               <FormField
                 control={addForm.control}
-                name="username"
+                name="fullName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nom d'utilisateur</FormLabel>
@@ -418,32 +496,7 @@ function UsersContent() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={addForm.control}
-                name="firstName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Prénom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Entrez le prénom" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={addForm.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Entrez le nom" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
               <FormField
                 control={addForm.control}
                 name="role"
@@ -460,9 +513,17 @@ function UsersContent() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="cashier">Caissier</SelectItem>
-                        <SelectItem value="supervisor">Superviseur</SelectItem>
-                        <SelectItem value="admin">Administrateur</SelectItem>
+                        {roles.map((role) => (
+                          <SelectItem key={role.id} value={role.id}>
+                            {role.name === "ADMIN"
+                              ? "Administrateur"
+                              : role.name === "SUPERVISOR"
+                                ? "Superviseur"
+                                : role.name === "CASHIER"
+                                  ? "Caissier"
+                                  : role.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -510,7 +571,7 @@ function UsersContent() {
             >
               <FormField
                 control={editForm.control}
-                name="username"
+                name="fullName"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Nom d'utilisateur</FormLabel>
@@ -541,32 +602,7 @@ function UsersContent() {
                   </FormItem>
                 )}
               />
-              <FormField
-                control={editForm.control}
-                name="firstName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Prénom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Entrez le prénom" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={editForm.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Nom</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Entrez le nom" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+
               <FormField
                 control={editForm.control}
                 name="role"
@@ -580,9 +616,17 @@ function UsersContent() {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="cashier">Caissier</SelectItem>
-                        <SelectItem value="supervisor">Superviseur</SelectItem>
-                        <SelectItem value="admin">Administrateur</SelectItem>
+                        {roles.map((role) => (
+                          <SelectItem key={role.id} value={role.id}>
+                            {role.name === "ADMIN"
+                              ? "Administrateur"
+                              : role.name === "SUPERVISOR"
+                                ? "Superviseur"
+                                : role.name === "CASHIER"
+                                  ? "Caissier"
+                                  : role.name}
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -624,8 +668,8 @@ function UsersContent() {
             <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
             <AlertDialogDescription>
               Cette action ne peut pas être annulée. Cela supprimera
-              définitivement l'utilisateur {userToDelete?.firstName}{" "}
-              {userToDelete?.lastName}.
+              définitivement l'utilisateur {userToDelete?.fullName}{" "}
+              {userToDelete?.fullName}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

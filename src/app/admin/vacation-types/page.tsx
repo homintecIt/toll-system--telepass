@@ -77,22 +77,18 @@ function VacationTypesContent() {
   const addForm = useForm({
     defaultValues: {
       name: "",
-      code: "",
       description: "",
       startTime: "",
       endTime: "",
-      active: true,
     },
   });
 
   const editForm = useForm({
     defaultValues: {
       name: "",
-      code: "",
       description: "",
       startTime: "",
       endTime: "",
-      active: true,
     },
   });
 
@@ -104,11 +100,9 @@ function VacationTypesContent() {
     if (selectedVacationType) {
       editForm.reset({
         name: selectedVacationType.name,
-        code: selectedVacationType.code,
         description: selectedVacationType.description || "",
         startTime: selectedVacationType.startTime,
         endTime: selectedVacationType.endTime,
-        active: selectedVacationType.active,
       });
     }
   }, [selectedVacationType, editForm]);
@@ -117,6 +111,8 @@ function VacationTypesContent() {
     try {
       setLoading(true);
       const data = await vacationTypeService.getAll();
+
+      console.log("okokok", data);
       setVacationTypes(data);
     } catch (error) {
       console.error("Error loading vacation types:", error);
@@ -263,27 +259,12 @@ function VacationTypesContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 flex items-center justify-center text-white font-bold">
-                            {vacationType.code[0]}
+                            {vacationType.name[0]}
                           </div>
                           <span className="text-gray-900 dark:text-white">
                             {vacationType.name}
                           </span>
-                          <Badge
-                            variant={
-                              vacationType.active ? "default" : "secondary"
-                            }
-                            className={
-                              vacationType.active
-                                ? "bg-green-500"
-                                : "bg-gray-500"
-                            }
-                          >
-                            {vacationType.active ? "Actif" : "Inactif"}
-                          </Badge>
                         </CardTitle>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Code: {vacationType.code}
-                        </CardDescription>
                       </div>
                     </div>
                   </CardHeader>
@@ -326,6 +307,10 @@ function VacationTypesContent() {
                         variant="outline"
                         size="sm"
                         className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
+                        onClick={() => {
+                          setVacationTypeToDelete(vacationType);
+                          setIsDeleteDialogOpen(true);
+                        }}
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
                         Supprimer
@@ -336,6 +321,193 @@ function VacationTypesContent() {
               );
             })}
           </div>
+
+          {/* Add Vacation Type Dialog */}
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Ajouter un Type de Vacation</DialogTitle>
+                <DialogDescription>
+                  Créer un nouveau type de vacation avec ses horaires.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...addForm}>
+                <form
+                  onSubmit={addForm.handleSubmit(onAddSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={addForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nom</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex: Matinée" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+              
+                  <FormField
+                    control={addForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description (optionnel)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Description du type de vacation"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={addForm.control}
+                      name="startTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de début</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={addForm.control}
+                      name="endTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de fin</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit">Ajouter</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Edit Vacation Type Dialog */}
+          <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Modifier le Type de Vacation</DialogTitle>
+                <DialogDescription>
+                  Modifier les informations du type de vacation.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...editForm}>
+                <form
+                  onSubmit={editForm.handleSubmit(onEditSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={editForm.control}
+                    name="name"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nom</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ex: Matinée" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                 
+                  <FormField
+                    control={editForm.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Description (optionnel)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            placeholder="Description du type de vacation"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                      control={editForm.control}
+                      name="startTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de début</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={editForm.control}
+                      name="endTime"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Heure de fin</FormLabel>
+                          <FormControl>
+                            <Input type="time" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <DialogFooter>
+                    <Button type="submit">Modifier</Button>
+                  </DialogFooter>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Delete Confirmation Dialog */}
+          <Dialog
+            open={isDeleteDialogOpen}
+            onOpenChange={setIsDeleteDialogOpen}
+          >
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Confirmer la suppression</DialogTitle>
+                <DialogDescription>
+                  Êtes-vous sûr de vouloir supprimer le type de vacation "
+                  {vacationTypeToDelete?.name}" ? Cette action est irréversible.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  onClick={() => setIsDeleteDialogOpen(false)}
+                >
+                  Annuler
+                </Button>
+                <Button variant="destructive" onClick={handleDelete}>
+                  Supprimer
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>
