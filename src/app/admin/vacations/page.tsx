@@ -66,17 +66,20 @@ function VacationsContent() {
 
         <div className="grid gap-4">
           {vacations.map((vacation) => (
-            <Card key={vacation.id}>
+            <Card
+              key={vacation.id}
+              className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+            >
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
-                    <CardTitle className="flex items-center space-x-3">
+                    <CardTitle className="flex items-center space-x-3 text-gray-900 dark:text-white">
                       <span>{vacation.lane?.name}</span>
                       <Badge variant={vacation.status === 'active' ? 'default' : vacation.status === 'closed' ? 'secondary' : 'outline'}>
                         {vacation.status === 'active' ? 'Active' : vacation.status === 'closed' ? 'Fermée' : 'Annulée'}
                       </Badge>
                     </CardTitle>
-                    <CardDescription>
+                    <CardDescription className="text-gray-600 dark:text-gray-300">
                       {vacation.vacationType?.name} • {vacation.cashier?.user?.firstName} {vacation.cashier?.user?.lastName}
                     </CardDescription>
                   </div>

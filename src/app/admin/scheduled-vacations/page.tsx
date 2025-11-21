@@ -256,7 +256,7 @@ function ScheduledVacationsContent() {
           </div>
 
           {/* Filters Section */}
-          <Card className="mb-6">
+          <Card className="mb-6 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader>
               <CardTitle className="text-lg">Filtres et Recherche</CardTitle>
             </CardHeader>

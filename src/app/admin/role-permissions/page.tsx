@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { ArrowLeft, Shield, Save, Users, Settings } from "lucide-react";
+import { ArrowLeft, Shield, Save, Users, Settings, Plus } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { MenuItem, RolePermissions, UserRole } from "@/types";
 import { rolePermissionsService } from "@/services/rolePermissionsService";
@@ -44,6 +44,12 @@ function RolePermissionsContent() {
   const [isAddRoleDialogOpen, setIsAddRoleDialogOpen] = useState(false);
   const [newRoleName, setNewRoleName] = useState("");
   const [creatingRole, setCreatingRole] = useState(false);
+  const [isAddMenuDialogOpen, setIsAddMenuDialogOpen] = useState(false);
+  const [creatingMenu, setCreatingMenu] = useState(false);
+  const [newMenuTitle, setNewMenuTitle] = useState("");
+  const [newMenuPath, setNewMenuPath] = useState("");
+  const [newMenuIcon, setNewMenuIcon] = useState("FileText");
+  const [newMenuDescription, setNewMenuDescription] = useState("");
 
   useEffect(() => {
     loadData();
@@ -80,6 +86,35 @@ function RolePermissionsContent() {
       console.error("Error creating role:", error);
     } finally {
       setCreatingRole(false);
+    }
+  };
+
+  const handleAddMenu = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const title = newMenuTitle.trim();
+    const path = newMenuPath.trim();
+    const icon = newMenuIcon.trim() || "FileText";
+    const description =
+      newMenuDescription.trim() || `Menu pour ${title || "nouveau menu"}`;
+
+    if (!title || !path) return;
+
+    try {
+      setCreatingMenu(true);
+      await rolePermissionsService.createMenus([
+        { title, path, icon, description },
+      ]);
+      await loadData();
+      setIsAddMenuDialogOpen(false);
+      setNewMenuTitle("");
+      setNewMenuPath("");
+      setNewMenuIcon("FileText");
+      setNewMenuDescription("");
+    } catch (error) {
+      console.error("Error creating menu:", error);
+    } finally {
+      setCreatingMenu(false);
     }
   };
 
@@ -245,6 +280,13 @@ function RolePermissionsContent() {
               Ajouter un Rôle
             </Button>
             <Button
+              onClick={() => setIsAddMenuDialogOpen(true)}
+              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Ajouter un Menu
+            </Button>
+            <Button
               onClick={savePermissions}
               disabled={saving}
               className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
@@ -256,16 +298,19 @@ function RolePermissionsContent() {
 
           <div className="grid gap-6">
             {rolePermissions.map((rolePerm) => (
-              <Card key={rolePerm.role} className="shadow-lg">
+              <Card
+                key={rolePerm.role}
+                className="shadow-lg bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800"
+              >
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <Users className="h-6 w-6 text-primary" />
                       <div>
-                        <CardTitle className="text-xl">
+                        <CardTitle className="text-xl text-gray-900 dark:text-white">
                           {getRoleLabel(rolePerm.role)}
                         </CardTitle>
-                        <CardDescription>
+                        <CardDescription className="text-gray-600 dark:text-gray-300">
                           Permissions pour le rôle {rolePerm.role}
                         </CardDescription>
                       </div>
@@ -282,7 +327,7 @@ function RolePermissionsContent() {
                       return (
                         <div
                           key={menu.id}
-                          className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+                          className="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-900 hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
                         >
                           <div className="flex-1">
                             <h4 className="font-medium text-gray-900 dark:text-white">
@@ -291,7 +336,10 @@ function RolePermissionsContent() {
                             <p className="text-sm text-gray-600 dark:text-gray-300">
                               {menu.description}
                             </p>
-                            <Badge variant="outline" className="mt-1 text-xs">
+                            <Badge
+                              variant="outline"
+                              className="mt-1 text-xs text-gray-700 dark:text-gray-200 border-gray-300 dark:border-gray-600"
+                            >
                               {menu.category}
                             </Badge>
                           </div>
@@ -314,6 +362,7 @@ function RolePermissionsContent() {
               </Card>
             ))}
           </div>
+
           <Dialog
             open={isAddRoleDialogOpen}
             onOpenChange={setIsAddRoleDialogOpen}
@@ -350,6 +399,82 @@ function RolePermissionsContent() {
                     disabled={creatingRole || !newRoleName.trim()}
                   >
                     {creatingRole ? "Création..." : "Créer le rôle"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+
+          <Dialog
+            open={isAddMenuDialogOpen}
+            onOpenChange={setIsAddMenuDialogOpen}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Ajouter un Menu</DialogTitle>
+                <DialogDescription>
+                  Créez un nouveau menu. Vous pourrez ensuite l'affecter aux
+                  rôles via les interrupteurs ci-dessus.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddMenu} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Titre du menu
+                  </label>
+                  <Input
+                    value={newMenuTitle}
+                    onChange={(e) => setNewMenuTitle(e.target.value)}
+                    placeholder="Ex: Tableau de Bord"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Chemin
+                  </label>
+                  <Input
+                    value={newMenuPath}
+                    onChange={(e) => setNewMenuPath(e.target.value)}
+                    placeholder="Ex: /admin"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Icône
+                  </label>
+                  <Input
+                    value={newMenuIcon}
+                    onChange={(e) => setNewMenuIcon(e.target.value)}
+                    placeholder="Ex: LayoutDashboard"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Description
+                  </label>
+                  <Input
+                    value={newMenuDescription}
+                    onChange={(e) => setNewMenuDescription(e.target.value)}
+                    placeholder="Ex: Vue d'ensemble du système"
+                  />
+                </div>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsAddMenuDialogOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={
+                      creatingMenu ||
+                      !newMenuTitle.trim() ||
+                      !newMenuPath.trim()
+                    }
+                  >
+                    {creatingMenu ? "Création..." : "Créer le menu"}
                   </Button>
                 </DialogFooter>
               </form>

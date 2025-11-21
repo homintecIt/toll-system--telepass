@@ -245,15 +245,15 @@ function RealtimeLanesContent() {
           </div>
 
           {/* Lane Status Grid */}
-          <Card>
+          <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
-                  <CardTitle className="flex items-center gap-2">
+                  <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
                     <Route className="h-5 w-5" />
                     Statut Détaillé des Voies
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-gray-600 dark:text-gray-300">
                     Mise à jour automatique toutes les 3 secondes
                   </CardDescription>
                 </div>

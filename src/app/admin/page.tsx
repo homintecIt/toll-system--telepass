@@ -174,7 +174,7 @@ function DashboardContent() {
       <div className="p-6 space-y-8 pt-24">
         {/* Key Metrics */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Recette du Jour
@@ -189,7 +189,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Transactions
@@ -210,7 +210,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Voies Actives
@@ -227,7 +227,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Vacations Actives
@@ -246,7 +246,7 @@ function DashboardContent() {
         </div>
 
         {/* Charts Section */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
@@ -275,7 +275,7 @@ function DashboardContent() {
         </Card>
 
         {/* Lane Status Grid */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle>Statut des Voies</CardTitle>
             <CardDescription>
@@ -283,11 +283,11 @@ function DashboardContent() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
               {laneStatuses.map((laneStatus) => (
                 <Card
                   key={laneStatus.laneId}
-                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105"
+                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
@@ -352,7 +352,7 @@ function DashboardContent() {
         </Card>
 
         {/* Recent Activities */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle>Activités Récentes</CardTitle>
             <CardDescription>Événements récents du système</CardDescription>
@@ -392,7 +392,7 @@ function DashboardContent() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/lanes/realtime")}
           >
             <Route className="h-8 w-8 mb-2" />
@@ -400,7 +400,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/vacations")}
           >
             <Calendar className="h-8 w-8 mb-2" />
@@ -408,7 +408,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/reports")}
           >
             <FileText className="h-8 w-8 mb-2" />
@@ -416,7 +416,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/settings")}
           >
             <Settings className="h-8 w-8 mb-2" />

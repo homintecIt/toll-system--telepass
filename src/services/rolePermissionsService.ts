@@ -24,6 +24,23 @@ interface ApiMenu {
   updatedAt: string;
 }
 
+interface CreateMenuPayload {
+  title: string;
+  path: string;
+  icon: string;
+  description: string;
+}
+
+interface ApiMenuCreateResponse {
+  id: string;
+  name?: string;
+  title?: string;
+  path: string;
+  description?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 interface ApiRole {
   id: string;
   name: string;
@@ -99,6 +116,45 @@ export const rolePermissionsService = {
       await delay(300);
       return mockMenuItems;
     }
+  },
+
+  async createMenus(menus: CreateMenuPayload[]): Promise<MenuItem[]> {
+    const tokens = localStorage.getItem("authToken");
+    const baseUrl = API_URL.endsWith("/") ? API_URL.slice(0, -1) : API_URL;
+
+    const response = await fetch(`${baseUrl}/api/menus/bulk-create`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(tokens ? { Authorization: `Bearer ${tokens}` } : {}),
+      },
+      body: JSON.stringify(menus),
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to create menus");
+    }
+
+    const apiMenus: ApiMenuCreateResponse[] = await response.json();
+
+    return apiMenus.map((menu, index) => {
+      const source = menus[index];
+
+      const title = menu.title ?? menu.name ?? source?.title ?? "Nouveau menu";
+      const path = menu.path ?? source?.path ?? "";
+
+      return {
+        id: menu.id,
+        title,
+        path,
+        icon: source?.icon ?? "FileText",
+        description:
+          menu.description ??
+          source?.description ??
+          (path || ""),
+        category: "Menu",
+      };
+    });
   },
 
   async getAll(): Promise<RolePermissions[]> {
