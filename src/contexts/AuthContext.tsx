@@ -52,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response: LoginResponse = await authService.login(credentials);
       console.log(response)
       // Store auth data
-      //localStorage.setItem('authToken', response.token);
-      //localStorage.setItem('authUser', JSON.stringify(response.user));
+      localStorage.setItem('authToken', response.token);
+      localStorage.setItem('authUser', JSON.stringify(response.user));
       
       setAuthState({
         user: response.user,

@@ -36,6 +36,12 @@ export interface Lane {
   createdAt: Date;
   updatedAt: Date;
 }
+// Site Entity
+export interface Site {
+  id: string;
+  name: string;
+  code: string;
+}
 
 // Vehicle Category Entity
 export interface VehicleCategory {

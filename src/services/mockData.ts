@@ -9,6 +9,9 @@ import {
   Settlement,
   CashCount,
   CashierDeclaration,
+  Site,
+  MenuItem,
+  RolePermissions,
 } from "@/types";
 
 // Mock Users
@@ -152,6 +155,21 @@ export const mockLanes: Lane[] = [
     direction: "entry",
     createdAt: new Date("2024-01-01"),
     updatedAt: new Date("2024-01-01"),
+  },
+];
+// Mock Sites
+export const mockSites: Site[] = [
+  {
+    id: "l1",
+    name: "Site 1",
+    siteNumber: 1,
+    description: ''
+  },
+  {
+    id: "l1",
+    name: "Site 1",
+    siteNumber: 1,
+    description: ''
   },
 ];
 

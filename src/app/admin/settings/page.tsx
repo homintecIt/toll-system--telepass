@@ -36,6 +36,12 @@ function SettingsContent() {
 
  const menuItems = [
   {
+    title: "Gestion des Sites",
+    description: "Créer, modifier et gérer les sites de péage",
+    icon: Route,
+    path: "/admin/sites",
+  },
+  {
     title: "Gestion des Voies",
     description: "Créer, modifier et gérer les voies de péage",
     icon: Route,

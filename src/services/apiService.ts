@@ -16,6 +16,8 @@ import {
   CashierDeclaration,
   MenuItem,
   RolePermissions,
+  ApiLoginResponse,
+  Site,
 } from "@/types";
 import {
   mockLanes,
@@ -29,13 +31,18 @@ import {
   mockSettlements,
   mockCashCounts,
   mockCashierDeclarations,
+  mockSites,
 } from "./mockData";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL; 
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // In-memory storage for mock data
 let lanes = [...mockLanes];
+let sites = [...mockSites];
+
 let categories = [...mockVehicleCategories];
 let cashiers = [...mockCashiers];
 let users = [...mockUsers];
@@ -55,10 +62,9 @@ export const laneService = {
     return lanes.find((l) => l.id === id);
   },
 
-  async create(
-    data: Omit<Lane, "id" | "createdAt" | "updatedAt">
-  ): Promise<Lane> {
-    await delay(400);
+  async create(data: Lane): Promise<Lane> {
+    
+ /*    await delay(400);
     const newLane: Lane = {
       ...data,
       id: `l${lanes.length + 1}`,
@@ -66,7 +72,42 @@ export const laneService = {
       updatedAt: new Date(),
     };
     lanes.push(newLane);
-    return newLane;
+    return newLane; */
+
+ try {
+      const response = await fetch(`${API_URL}/api/lanes`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Lane = await response.json();
+
+      const lane = {
+        id: apiData.id,
+        name: apiData.name,
+        laneNumber: apiData.laneNumber,
+        type: apiData.type,
+        status:apiData.status,
+        direction:apiData.direction
+      };
+
+      return apiData;
+      
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+
+
   },
 
   async update(id: string, data: Partial<Lane>): Promise<Lane> {
@@ -727,6 +768,69 @@ export const settlementService = {
     return mockSettlements[index];
   },
 };
+
+// Site Service
+export const siteService = {
+  async getAll(): Promise<Site[]> {
+    await delay(300);
+    return sites;
+  },
+
+  async getById(id: string): Promise<Site | undefined> {
+    await delay(200);
+    return sites.find((l) => l.id === id);
+  },
+
+  async create(data: Site): Promise<Site> {
+ try {
+      const response = await fetch(`${API_URL}/api/tolls`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Site = await response.json();
+
+      const site = {
+        id: apiData.id,
+        name: apiData.name,
+        code: apiData.code,
+      };
+
+      return apiData;
+      
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+
+
+  },
+
+  async update(id: string, data: Partial<Site>): Promise<Site> {
+    await delay(400);
+    const index = sites.findIndex((l) => l.id === id);
+    if (index === -1) throw new Error("Site not found");
+    sites[index] = { ...sites[index], ...data };
+    return sites[index];
+  },
+
+  async delete(id: string): Promise<void> {
+    await delay(300);
+    sites = sites.filter((l) => l.id !== id);
+  },
+
+
+};
+
 
 function getEmptyCashCount(): CashCount {
   return {
