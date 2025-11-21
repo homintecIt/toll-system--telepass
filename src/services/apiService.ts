@@ -572,7 +572,7 @@ export const vacationService = {
   },
 
   async create(
-    data: Omit<Vacation, "id" | "createdAt" | "updatedAt">
+    data: any
   ): Promise<Vacation> {
     await delay(400);
    
@@ -612,7 +612,7 @@ export const vacationService = {
     return vacations[index];
   },
 
-  async getScheduled(): Promise<Vacation[]> {
+  async getScheduledss(): Promise<Vacation[]> {
     await delay(300);
     return vacations
       .filter((v) => v.status === "scheduled")
@@ -623,7 +623,34 @@ export const vacationService = {
         cashier: cashiers.find((c) => c.id === v.cashierId),
       }));
   },
+
+   async getScheduled(
+    page?: number,
+    limit?: number
+  ): Promise<{
+    data: Vacation[];
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  }> {
+    const tokens = localStorage.getItem("authToken");
+    const params = new URLSearchParams();
+    if (page !== undefined) params.append("page", page.toString());
+    if (limit !== undefined) params.append("limit", limit.toString());
+    const url = `http://localhost:8080/api/sessions/sessions-vacation${params.toString() ? "?" + params.toString() : ""}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
 };
+
 
 // Transaction Service
 export const transactionService = {

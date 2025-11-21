@@ -21,15 +21,20 @@ function ScheduledVacationsContent() {
   const router = useRouter();
   const [vacations, setVacations] = useState<Vacation[]>([]);
   const [loading, setLoading] = useState(true);
+const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 6;
 
   useEffect(() => {
     loadScheduledVacations();
   }, []);
 
-  const loadScheduledVacations = async () => {
+  const loadScheduledVacations= async (page: number = currentPage)=> {
     try {
-      const data = await vacationService.getScheduled();
-      setVacations(data);
+      const data = await vacationService.getScheduled(page, itemsPerPage);
+      setVacations(data.data);
+      setTotalPages(Math.ceil(data.total / itemsPerPage));
+      setCurrentPage(data.totalPages);
     } catch (error) {
       console.error("Error loading scheduled vacations:", error);
     } finally {
@@ -224,8 +229,8 @@ function ScheduledVacationsContent() {
                             Caissier
                           </p>
                           <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {vacation.cashier?.user?.firstName}{" "}
-                            {vacation.cashier?.user?.lastName}
+                            {vacation.cashier?.fullName}{" "}
+                            {vacation.cashier?.phone}
                           </p>
                         </div>
                       </div>
