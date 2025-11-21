@@ -43,6 +43,7 @@ let users = [...mockUsers];
 let vacations = [...mockVacations];
 let vacationTypes = [...mockVacationTypes];
 let transactions = [...mockTransactions];
+  const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
 
 // Lane Service
 export const laneService = {
@@ -118,8 +119,7 @@ export const laneService = {
 export const categoryService = {
   async getAll(): Promise<VehicleCategory[]> {
     const tokens = localStorage.getItem("authToken");
-    const response = await fetch(
-      "http://localhost:8080/api/vehicles/categories",
+    const response = await fetch(`${API_URL}/api/vehicles/categories`,
       {
         headers: {
           Authorization: `Bearer ${tokens}`,
@@ -560,14 +560,20 @@ export const vacationService = {
     data: Omit<Vacation, "id" | "createdAt" | "updatedAt">
   ): Promise<Vacation> {
     await delay(400);
-    const newVacation: Vacation = {
-      ...data,
-      id: `v${vacations.length + 1}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-    vacations.push(newVacation);
-    return newVacation;
+   
+      const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/sessions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
   },
 
   async close(

@@ -1,9 +1,13 @@
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
 
+  const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
+
 export const authService = {
+  
+
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
-      const response = await fetch("http://localhost:8080/auth/login", {
+      const response = await fetch(`${API_URL}auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
