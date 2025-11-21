@@ -99,7 +99,10 @@ function CashiersContent() {
       setLoading(false);
     }
   };
-
+  const handleLogout = () => {
+    logout();
+    router.push("/admin/login");
+  };
   const onSubmit = async (values: {
     fullName: string;
     email: string;
