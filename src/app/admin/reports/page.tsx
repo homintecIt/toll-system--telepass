@@ -112,7 +112,10 @@ function ReportsContent() {
 
   const loadVacationsOfSelectedDate = async () => {
   try {
-    const vacations = await vacationService.getByDate(filters.date);
+    const vacations = await vacationService.getActiveByDate(filters.date);
+    if(!vacations){
+      return
+    }
     setVacations(vacations);
   } catch (e) {
     console.error(e);

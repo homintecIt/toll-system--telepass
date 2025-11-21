@@ -671,7 +671,7 @@ export const vacationService = {
     throw new Error("Erreur de connexion");
   }
   },
- async getActiveByDate(date: Date): Promise<Vacation | undefined> {
+ async getActiveByDate(date: string): Promise<Vacation[] | undefined> {
      try {
     const token = localStorage.getItem("authToken");
     if (!token) {
