@@ -13,15 +13,15 @@ export interface Role {
 export interface User {
   id: string;
   email: string;
-  fullName: string;
-  role: Role;
+  fullName?: string;
+  role?: Role;
   active: boolean;
   createdAt: Date;
   updatedAt: Date;
-  loginAt: null;
-  logoutAt: null;
-  emailVerifiedAt: null;
-  verificationToken: null;
+  loginAt?: null;
+  logoutAt?: null;
+  emailVerifiedAt?: null;
+  verificationToken?: null;
 }
 
 // Cashier Entity
@@ -30,11 +30,11 @@ export interface Cashier {
   email: string;
   fullName: string;
   pseudo: string;
-  role: Role;
-  loginAt: null;
-  logoutAt: null;
-  emailVerifiedAt: null;
-  verificationToken: null;
+  role?: Role;
+  loginAt?: null;
+  logoutAt?: null;
+  emailVerifiedAt?: null;
+  verificationToken?: null;
   phone?: string;
   active: boolean;
   createdAt: Date;
@@ -43,14 +43,22 @@ export interface Cashier {
 
 // Lane Entity
 export interface Lane {
-  id: string;
+  id?: string;
   name: string;
-  laneNumber: number;
+  siteId?: string,
+  code: string;
   type: "manual" | "automatic" | "mixed";
   status: "active" | "inactive" | "maintenance" | "closed";
   direction?: "entry" | "exit";
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+// Site Entity
+export interface Site {
+  id: string;
+  name: string;
+  code: string;
+  status: string
 }
 
 // Vehicle Category Entity
@@ -295,7 +303,7 @@ export interface ApiLoginResponse {
   refreshToken: string;
   userId: string;
   username: string;
-  role: string;
+  role: Role;
 }
 
 // Menu Item for Role Permissions
