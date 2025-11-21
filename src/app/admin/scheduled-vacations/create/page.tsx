@@ -217,7 +217,7 @@ function CreateVacationContent() {
                     </SelectTrigger>
                     <SelectContent>
                       {getAvailableLanes().map((lane) => (
-                        <SelectItem key={lane.id} value={lane.id}>
+                        <SelectItem key={lane.id} value={String(lane.id)}>
                           {lane.name} -{" "}
                           {lane.direction === "entry" ? "Entrée" : "Sortie"}
                         </SelectItem>

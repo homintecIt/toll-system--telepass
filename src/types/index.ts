@@ -124,7 +124,7 @@ export interface Vacation {
   laneId: string;
   lane?: Lane;
   cashierId: string;
-  caissier?: Cashier;
+  cashier?: Cashier;
   startDatetime: Date;
   endTime?: Date;
   status: "active" | "closed" | "cancelled" | "scheduled";

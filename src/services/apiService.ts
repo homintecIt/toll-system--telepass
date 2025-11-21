@@ -50,7 +50,6 @@ export const laneService = {
   async getAll(): Promise<Lane[]> {
      try {
     const token = localStorage.getItem("authToken");
-   console.log(token)
     if (!token) {
       throw new Error("Utilisateur non authentifié");
     }
@@ -69,6 +68,7 @@ export const laneService = {
     }
 
     const apiData: Lane[] = await response.json();
+    console.log("apiidata",apiData)
     return apiData;
 
   } catch (error) {
@@ -290,7 +290,7 @@ export const cashierService = {
       throw new Error("Failed to fetch users");
     }
     const responseData = response.json();
-    console.log(responseData)
+    console.log("response",responseData)
     return responseData
   },
 
@@ -520,14 +520,18 @@ export const vacationTypeService = {
   async getAll(): Promise<VacationType[]> {
     const tokens = localStorage.getItem("authToken");
     const response = await fetch("http://localhost:8080/api/sessions/types", {
+      method: "GET",
       headers: {
+       "Content-Type": "application/json",
         Authorization: `Bearer ${tokens}`,
       },
     });
     if (!response.ok) {
       throw new Error("Failed to fetch vacation types");
     }
-    return response.json();
+    const responseData = response.json();
+    console.log("res type",responseData)
+    return  responseData
   },
 
   async create(
@@ -593,43 +597,97 @@ export const vacationTypeService = {
 // Vacation Service
 export const vacationService = {
   async getAll(): Promise<Vacation[]> {
-    await delay(300);
-    return vacations.map((v) => ({
-      ...v,
-      vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
-      lane: lanes.find((l) => l.id === v.laneId),
-      cashier: cashiers.find((c) => c.id === v.cashierId),
-    }));
+    try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+    const response = await fetch(`${API_URL}/api/sessions`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Vacation[] = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
   },
 
   async getActive(): Promise<Vacation[]> {
-    await delay(300);
-    return vacations
-      .filter((v) => v.status === "active")
-      .map((v) => ({
-        ...v,
-        vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
-        lane: lanes.find((l) => l.id === v.laneId),
-        cashier: cashiers.find((c) => c.id === v.cashierId),
-      }));
+    try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+    const response = await fetch(`${API_URL}/api/lanes`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Vacation[] = await response.json();
+    console.log("apiidata",apiData)
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
   },
 
   async getActiveByCashier(cashierId: string): Promise<Vacation | undefined> {
-    await delay(300);
-    const vacation = vacations.find(
-      (v) => v.cashierId === cashierId && v.status === "active"
-    );
-    if (vacation) {
-      return {
-        ...vacation,
-        vacationType: vacationTypes.find(
-          (vt) => vt.id === vacation.vacationTypeId
-        ),
-        lane: lanes.find((l) => l.id === vacation.laneId),
-        cashier: cashiers.find((c) => c.id === vacation.cashierId),
-      };
+     try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
     }
-    return undefined;
+  
+    const response = await fetch(`${API_URL}/api/sesssions`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Vacation = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
   },
 
   async create(data: any): Promise<Vacation> {
@@ -678,7 +736,7 @@ export const vacationService = {
       .map((v) => ({
         ...v,
         vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
-        lane: lanes.find((l) => l.id === v.laneId),
+      //  lane: lanes.find((l) => l.id === v.laneId),
         cashier: cashiers.find((c) => c.id === v.cashierId),
       }));
   },
@@ -905,6 +963,7 @@ export const dashboardService = {
 // Report Service
 export const reportService = {
   async getCashierReport(
+    date:string,
     cashierId: string,
     filters: ReportFilters
   ): Promise<CashierReport> {
@@ -1164,7 +1223,7 @@ async getAll(): Promise<Site[]> {
 
   async getById(id: string): Promise<Site | undefined> {
     await delay(200);
-    return sites.find((l) => l.id === id);
+    return ;
   },
 
   async create(data: Site): Promise<Site> {
