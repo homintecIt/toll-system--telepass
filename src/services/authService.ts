@@ -28,7 +28,7 @@ export const authService = {
         email: apiData.username, // Assuming username is email for now
         firstName: "", // API doesn't provide these, set defaults
         lastName: "",
-        role: apiData.role.toLowerCase() as "admin" | "supervisor" | "cashier",
+        role: apiData.role,
         active: true,
         createdAt: new Date(),
         updatedAt: new Date(),
@@ -50,6 +50,7 @@ export const authService = {
     await delay(300);
     return token.startsWith("mock_token_");
   },
+
 };
 
 // Simulate API delay
