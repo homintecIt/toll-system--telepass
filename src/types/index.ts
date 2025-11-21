@@ -27,12 +27,19 @@ export interface User {
 // Cashier Entity
 export interface Cashier {
   id: string;
-  userId: string;
-  user?: User;
-  employeeNumber: string;
+  email: string;
+  fullName: string;
+  pseudo: string;
+  role: Role;
+  loginAt: null;
+  logoutAt: null;
+  emailVerifiedAt: null;
+  verificationToken: null;
   phone?: string;
   active: boolean;
   createdAt: Date;
+  updatedAt: Date;
+
 }
 
 // Lane Entity

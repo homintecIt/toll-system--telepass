@@ -64,15 +64,20 @@ function CashiersContent() {
   const router = useRouter();
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+
+  const [totalUsers, setTotalUsers] = useState(0);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
   const itemsPerPage = 6;
 
   const form = useForm({
     defaultValues: {
-      userId: "",
-      employeeNumber: "",
+      fullName: "",
+      email: "",
+      pseudo: "",
       phone: "",
       active: true,
     },
@@ -80,34 +85,28 @@ function CashiersContent() {
 
   useEffect(() => {
     loadCashiers();
-    loadUsers();
   }, []);
 
-  const loadUsers = async () => {
-    try {
-      const data = await userService.getAll();
-      setUsers(data);
-    } catch (error) {
-      console.error("Error loading users:", error);
-    }
-  };
-
-  const loadCashiers = async () => {
+  const loadCashiers = async (page: number = currentPage) => {
     try {
       setLoading(true);
-      const data = await cashierService.getAll();
-      setCashiers(data);
+      const data = await cashierService.getAll(page, itemsPerPage);
+      setCashiers(data.data);
+      setTotalUsers(data.total);
+      setTotalPages(Math.ceil(data.total / itemsPerPage));
+      setCurrentPage(data.totalPages);
     } catch (error) {
-      console.error("Error loading cashiers:", error);
+      console.error("Error loading users:", error);
     } finally {
       setLoading(false);
     }
   };
 
   const onSubmit = async (values: {
-    userId: string;
-    employeeNumber: string;
+    fullName: string;
+    email: string;
     phone?: string;
+    pseudo?: string;
     active: boolean;
   }) => {
     try {
@@ -119,12 +118,6 @@ function CashiersContent() {
       console.error("Error creating cashier:", error);
     }
   };
-
-  const totalPages = Math.ceil(cashiers.length / itemsPerPage);
-  const paginatedCashiers = cashiers.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
 
   if (loading) {
     return (
@@ -220,40 +213,42 @@ function CashiersContent() {
                   >
                     <FormField
                       control={form.control}
-                      name="userId"
+                      name="fullName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Utilisateur</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Sélectionner un utilisateur" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              {users.map((user: User) => (
-                                <SelectItem key={user.id} value={user.id}>
-                                  {user.firstName} {user.lastName} ({user.email}
-                                  )
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <FormLabel>Nom d'utilisateur</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Ex: KOFFI BILL" {...field} />
+                          </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={form.control}
-                      name="employeeNumber"
+                      name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Numéro d'employé</FormLabel>
+                          <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input placeholder="EMP001" {...field} />
+                            <Input
+                              type="email"
+                              placeholder="Entrez l'email"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="pseudo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Pseudo</FormLabel>
+                          <FormControl>
+                            <Input placeholder="EBL" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -299,7 +294,7 @@ function CashiersContent() {
           </div>
 
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {paginatedCashiers.map((cashier: Cashier, index: number) => {
+            {cashiers.map((cashier: Cashier, index: number) => {
               const colors = [
                 "border-l-4 border-l-purple-500 bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800",
                 "border-l-4 border-l-violet-500 bg-gradient-to-r from-violet-50 to-white dark:from-violet-900/20 dark:to-gray-800",
@@ -320,11 +315,11 @@ function CashiersContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold">
-                            {cashier.user?.firstName[0]}
-                            {cashier.user?.lastName[0]}
+                            {cashier.fullName[0]}
+                            {cashier.pseudo[0]}
                           </div>
                           <span className="text-gray-900 dark:text-white">
-                            {cashier.user?.firstName} {cashier.user?.lastName}
+                            {cashier.fullName}
                           </span>
                           <Badge
                             variant={cashier.active ? "default" : "secondary"}
@@ -336,7 +331,7 @@ function CashiersContent() {
                           </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          #{cashier.employeeNumber}
+                          #{cashier.pseudo}
                         </CardDescription>
                       </div>
                     </div>
@@ -348,7 +343,7 @@ function CashiersContent() {
                           Email
                         </p>
                         <p className="font-medium text-gray-900 dark:text-white">
-                          {cashier.user?.email}
+                          {cashier.email}
                         </p>
                       </div>
                       {cashier.phone && (

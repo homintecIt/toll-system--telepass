@@ -199,12 +199,45 @@ export const categoryService = {
 
 // Cashier Service
 export const cashierService = {
-  async getAll(): Promise<Cashier[]> {
-    await delay(300);
-    return cashiers.map((c) => ({
-      ...c,
-      user: users.find((u) => u.id === c.userId),
-    }));
+ 
+  
+    async getAll(
+    page?: number,
+    limit?: number
+  ): Promise<{
+    data: Cashier[];
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  }> {
+    const tokens = localStorage.getItem("authToken");
+    const params = new URLSearchParams();
+    if (page !== undefined) params.append("page", page.toString());
+    if (limit !== undefined) params.append("limit", limit.toString());
+    const url = `http://localhost:8080/api/users/cashier/pagination${params.toString() ? "?" + params.toString() : ""}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
+  async getById(id: string): Promise<User | undefined> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      if (response.status === 404) return undefined;
+      throw new Error("Failed to fetch user");
+    }
+    return response.json();
   },
 
   async getById(id: string): Promise<Cashier | undefined> {
@@ -219,15 +252,20 @@ export const cashierService = {
     return undefined;
   },
 
-  async create(data: Omit<Cashier, "id" | "createdAt">): Promise<Cashier> {
-    await delay(400);
-    const newCashier: Cashier = {
-      ...data,
-      id: `c${cashiers.length + 1}`,
-      createdAt: new Date(),
-    };
-    cashiers.push(newCashier);
-    return newCashier;
+  async create(data: any): Promise<Cashier> {
+      const tokens = localStorage.getItem("authToken");
+    const response = await fetch("http://localhost:8080/api/users/cashier", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create user");
+    }
+    return response.json();
   },
 
   async update(id: string, data: Partial<Cashier>): Promise<Cashier> {
@@ -250,7 +288,7 @@ export const userService = {
     page?: number,
     limit?: number
   ): Promise<{
-    data: User[];
+    data: Cashier[];
     total: number;
     totalPages: number;
     currentPage: number;
@@ -272,19 +310,6 @@ export const userService = {
     return response.json();
   },
 
-  async getById(id: string): Promise<User | undefined> {
-    const tokens = localStorage.getItem("authToken");
-    const response = await fetch(`http://localhost:8080/api/users/${id}`, {
-      headers: {
-        Authorization: `Bearer ${tokens}`,
-      },
-    });
-    if (!response.ok) {
-      if (response.status === 404) return undefined;
-      throw new Error("Failed to fetch user");
-    }
-    return response.json();
-  },
 
   async create(
     data: any
