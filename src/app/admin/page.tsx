@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
-import { useAuth } from "@/contexts/AuthContext";
 import {
   Card,
   CardContent,
@@ -32,7 +31,7 @@ import {
 import { DashboardStats, LaneStatus } from "@/types";
 import { dashboardService, laneService } from "@/services/apiService";
 import { useRouter } from "next/navigation";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import {
   BarChart,
   Bar,
@@ -52,12 +51,10 @@ export default function AdminDashboard() {
 }
 
 function DashboardContent() {
-  const { user, logout } = useAuth();
   const router = useRouter();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentTime, setCurrentTime] = useState(new Date());
 
   // Mock data for chart
   const chartData = [
@@ -97,8 +94,7 @@ function DashboardContent() {
   useEffect(() => {
     loadData();
     const timer = setInterval(() => {
-      setCurrentTime(new Date());
-      loadData(); // Refresh data every second for real-time feel
+      loadData();
     }, 5000);
     return () => clearInterval(timer);
   }, []);
@@ -118,11 +114,6 @@ function DashboardContent() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    router.push("/admin/login");
-  };
-
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -133,48 +124,16 @@ function DashboardContent() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white dark:bg-gray-800 shadow">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <LayoutDashboard className="h-8 w-8 text-primary" />
-              <div>
-                <h1 className="text-2xl font-bold">Tableau de Bord Admin</h1>
-                <p className="text-sm text-muted-foreground">
-                  Supervision en temps réel
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">
-                  Connecté en tant que
-                </p>
-                <p className="font-semibold">
-                  {user?.firstName} {user?.lastName}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">Heure</p>
-                <p className="font-mono font-semibold">
-                  {currentTime.toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button variant="outline" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Tableau de Bord Admin"
+        subtitle="Supervision en temps réel"
+        icon={LayoutDashboard}
+      />
 
       <div className="p-6 space-y-8 pt-24">
         {/* Key Metrics */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Recette du Jour
@@ -189,7 +148,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Transactions
@@ -210,7 +169,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Voies Actives
@@ -227,7 +186,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Vacations Actives
@@ -246,7 +205,7 @@ function DashboardContent() {
         </div>
 
         {/* Charts Section */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
@@ -275,7 +234,7 @@ function DashboardContent() {
         </Card>
 
         {/* Lane Status Grid */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle>Statut des Voies</CardTitle>
             <CardDescription>
@@ -283,11 +242,11 @@ function DashboardContent() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
               {laneStatuses.map((laneStatus) => (
                 <Card
                   key={laneStatus.laneId}
-                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105"
+                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
@@ -352,7 +311,7 @@ function DashboardContent() {
         </Card>
 
         {/* Recent Activities */}
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle>Activités Récentes</CardTitle>
             <CardDescription>Événements récents du système</CardDescription>
@@ -392,7 +351,7 @@ function DashboardContent() {
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/lanes/realtime")}
           >
             <Route className="h-8 w-8 mb-2" />
@@ -400,7 +359,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/vacations")}
           >
             <Calendar className="h-8 w-8 mb-2" />
@@ -408,7 +367,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/reports")}
           >
             <FileText className="h-8 w-8 mb-2" />
@@ -416,7 +375,7 @@ function DashboardContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground"
+            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
             onClick={() => router.push("/admin/settings")}
           >
             <Settings className="h-8 w-8 mb-2" />

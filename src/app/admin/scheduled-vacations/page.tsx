@@ -22,15 +22,13 @@ import {
 } from "@/components/ui/select";
 import {
   ArrowLeft,
-  Calendar,
+  Calendar as CalendarIcon,
   Clock,
   User,
   Route,
-  LogOut,
   Edit,
   Trash2,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { useRouter } from "next/navigation";
 import {
   vacationService,
@@ -58,7 +56,18 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { VacationForm } from "@/components/VacationForm";
 import { toast } from "sonner";
+import { Calendar } from "@/components/ui/calendar";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
 function ScheduledVacationsContent() {
   const router = useRouter();
@@ -67,6 +76,17 @@ function ScheduledVacationsContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 6;
+
+  // Modal states
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [selectedVacation, setSelectedVacation] = useState<Vacation | null>(
+    null
+  );
+
+  // Calendar states
+  const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [isCalendarModalOpen, setIsCalendarModalOpen] = useState(false);
 
   // Filter states
   const [filters, setFilters] = useState({
@@ -146,8 +166,24 @@ function ScheduledVacationsContent() {
     setCurrentPage(1);
   };
 
-  const handleEdit = (vacationId: string) => {
-    router.push(`/admin/scheduled-vacations/${vacationId}/edit`);
+  const handleEdit = (vacation: Vacation) => {
+    setSelectedVacation(vacation);
+    setIsEditModalOpen(true);
+  };
+
+  const handleCreate = () => {
+    setIsCreateModalOpen(true);
+  };
+
+  const handleModalClose = () => {
+    setIsCreateModalOpen(false);
+    setIsEditModalOpen(false);
+    setSelectedVacation(null);
+  };
+
+  const handleModalSuccess = () => {
+    handleModalClose();
+    loadScheduledVacations(); // Reload the list
   };
 
   const handleDelete = async (vacationId: string) => {
@@ -176,6 +212,29 @@ function ScheduledVacationsContent() {
     }
   };
 
+  // Helper functions for calendar
+  const getVacationsForDate = (date: Date) => {
+    return vacations.filter((vacation) => {
+      const vacationDate = new Date(vacation.startDatetime);
+      return (
+        vacationDate.getFullYear() === date.getFullYear() &&
+        vacationDate.getMonth() === date.getMonth() &&
+        vacationDate.getDate() === date.getDate()
+      );
+    });
+  };
+
+  const datesWithVacations = vacations.map(
+    (vacation) => new Date(vacation.startDatetime)
+  );
+
+  const handleDateClick = (date: Date | undefined) => {
+    if (date && getVacationsForDate(date).length > 0) {
+      setSelectedDate(date);
+      setIsCalendarModalOpen(true);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 p-6">
@@ -195,68 +254,33 @@ function ScheduledVacationsContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-amber-600 via-yellow-600 to-orange-600 dark:from-amber-800 dark:via-yellow-800 dark:to-orange-800 shadow-xl">
-        <div className="px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
-              </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <Calendar className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-white">
-                  Vacations Programmées
-                </h1>
-                <p className="text-sm text-amber-100">
-                  Gestion des vacations programmées
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-6">
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-amber-100">Connecté en tant que</p>
-                <p className="font-semibold text-white">Administrateur</p>
-              </div>
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-amber-100">Heure</p>
-                <p className="font-mono font-semibold text-white">
-                  {new Date().toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button
-                variant="outline"
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Vacations Programmées"
+        subtitle="Gestion des vacations programmées"
+        icon={CalendarIcon}
+        showBackButton
+      />
 
-      <div className="p-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Vacations Programmées
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300">
-              Gestion et suivi des vacations programmées
-            </p>
-          </div>
+      <div className="p-8 pt-28">
+        <Tabs defaultValue="list" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-6">
+            <TabsTrigger value="list">Liste</TabsTrigger>
+            <TabsTrigger value="calendar">Calendrier</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="list">
+            <div className="max-w-7xl mx-auto">
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                  Vacations Programmées
+                </h2>
+                <p className="text-gray-600 dark:text-gray-300">
+                  Gestion et suivi des vacations programmées
+                </p>
+              </div>
 
           {/* Filters Section */}
-          <Card className="mb-6">
+          <Card className="mb-6 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader>
               <CardTitle className="text-lg">Filtres et Recherche</CardTitle>
             </CardHeader>
@@ -274,357 +298,500 @@ function ScheduledVacationsContent() {
                   />
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="status">Statut</Label>
-                  <Select
-                    value={filters.status === "" ? "all" : filters.status}
-                    onValueChange={(value) =>
-                      handleFilterChange("status", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Tous les statuts" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tous les statuts</SelectItem>
-                      <SelectItem value="scheduled">Programmée</SelectItem>
-                      <SelectItem value="active">Active</SelectItem>
-                      <SelectItem value="closed">Fermée</SelectItem>
-                      <SelectItem value="cancelled">Annulée</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="status">Statut</Label>
+                      <Select
+                        value={filters.status === "" ? "all" : filters.status}
+                        onValueChange={(value) =>
+                          handleFilterChange("status", value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Tous les statuts" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Tous les statuts</SelectItem>
+                          <SelectItem value="scheduled">Programmée</SelectItem>
+                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="closed">Fermée</SelectItem>
+                          <SelectItem value="cancelled">Annulée</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="lane">Voie</Label>
-                  <Select
-                    value={filters.laneId}
-                    onValueChange={(value) =>
-                      handleFilterChange("laneId", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Toutes les voies" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
-                      {lanes.map((lane) => (
-                        <SelectItem key={lane.id} value={lane.id}>
-                          {lane.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="lane">Voie</Label>
+                      <Select
+                        value={filters.laneId}
+                        onValueChange={(value) =>
+                          handleFilterChange("laneId", value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Toutes les voies" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">Toutes les voies</SelectItem>
+                          {lanes.map((lane) => (
+                            <SelectItem key={lane.id} value={lane.id}>
+                              {lane.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="cashier">Caissier</Label>
-                  <Select
-                    value={
-                      filters.caissierId === "" ? "all" : filters.caissierId
-                    }
-                    onValueChange={(value) =>
-                      handleFilterChange("caissierId", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Tous les caissiers" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Tous les caissiers</SelectItem>
-                      {cashiers.map((cashier) => (
-                        <SelectItem key={cashier.id} value={cashier.id}>
-                          {cashier.fullName} ({cashier.pseudo})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="cashier">Caissier</Label>
+                      <Select
+                        value={
+                          filters.caissierId === "" ? "all" : filters.caissierId
+                        }
+                        onValueChange={(value) =>
+                          handleFilterChange("caissierId", value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Tous les caissiers" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">
+                            Tous les caissiers
+                          </SelectItem>
+                          {cashiers.map((cashier) => (
+                            <SelectItem key={cashier.id} value={cashier.id}>
+                              {cashier.fullName} ({cashier.pseudo})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="vacationType">Type de Vacation</Label>
-                  <Select
-                    value={filters.vacationTypeId}
-                    onValueChange={(value) =>
-                      handleFilterChange("vacationTypeId", value)
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Tous les types" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {vacationTypes.map((type) => (
-                        <SelectItem key={type.id} value={type.id}>
-                          {type.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="vacationType">Type de Vacation</Label>
+                      <Select
+                        value={filters.vacationTypeId}
+                        onValueChange={(value) =>
+                          handleFilterChange("vacationTypeId", value)
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Tous les types" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {vacationTypes.map((type) => (
+                            <SelectItem key={type.id} value={type.id}>
+                              {type.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="startDate">Date de début</Label>
-                  <Input
-                    id="startDate"
-                    type="date"
-                    value={filters.startDate}
-                    onChange={(e) =>
-                      handleFilterChange("startDate", e.target.value)
-                    }
-                  />
-                </div>
-              </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="startDate">Date de début</Label>
+                      <Input
+                        id="startDate"
+                        type="date"
+                        value={filters.startDate}
+                        onChange={(e) =>
+                          handleFilterChange("startDate", e.target.value)
+                        }
+                      />
+                    </div>
+                  </div>
 
-              <div className="flex justify-between items-center mt-4">
-                <Button
-                  variant="outline"
-                  onClick={clearFilters}
-                  className="text-gray-600 hover:text-gray-800"
-                >
-                  Effacer les filtres
-                </Button>
-                <Button
-                  className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg"
-                  onClick={() =>
-                    router.push("/admin/scheduled-vacations/create")
-                  }
-                >
-                  Nouvelle Vacation
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+                  <div className="flex justify-between items-center mt-4">
+                    <Button
+                      variant="outline"
+                      onClick={clearFilters}
+                      className="text-gray-600 hover:text-gray-800"
+                    >
+                      Effacer les filtres
+                    </Button>
+                    <Button
+                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg"
+                      onClick={handleCreate}
+                    >
+                      Nouvelle Vacation
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {vacations.map((vacation, index) => {
-              const colors = [
-                "border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800",
-                "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
-                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800",
-                "border-l-4 border-l-lime-500 bg-gradient-to-r from-lime-50 to-white dark:from-lime-900/20 dark:to-gray-800",
-                "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
-                "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
-              ];
-              const colorClass = colors[index % colors.length];
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {vacations.map((vacation, index) => {
+                  const colors = [
+                    "border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-lime-500 bg-gradient-to-r from-lime-50 to-white dark:from-lime-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
+                  ];
+                  const colorClass = colors[index % colors.length];
 
-              return (
-                <Card
-                  key={vacation.id}
-                  className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
-                >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center space-x-3 text-lg">
-                          <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                            {vacation.caissier?.pseudo[0]}
+                  return (
+                    <Card
+                      key={vacation.id}
+                      className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
+                    >
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                            <CardTitle className="flex items-center space-x-3 text-lg">
+                              <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
+                                {vacation.caissier?.pseudo[0]}
+                              </div>
+                              <span className="text-gray-900 dark:text-white">
+                                Vacation {index + 1}
+                              </span>
+                              {getStatusBadge(vacation.status)}
+                            </CardTitle>
+                            <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
+                              {vacation.vacationType?.name}
+                            </CardDescription>
                           </div>
-                          <span className="text-gray-900 dark:text-white">
-                            Vacation {index + 1}
-                          </span>
-                          {getStatusBadge(vacation.status)}
-                        </CardTitle>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          {vacation.vacationType?.name}
-                        </CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-1 gap-4 mb-4">
-                      <div className="flex items-center space-x-3">
-                        <Calendar className="h-5 w-5 text-amber-500" />
-                        <div>
-                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                            Date
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {new Date(
-                              vacation.startDatetime
-                            ).toLocaleDateString("fr-FR")}
-                          </p>
                         </div>
-                      </div>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="grid grid-cols-1 gap-4 mb-4">
+                          <div className="flex items-center space-x-3">
+                            <CalendarIcon className="h-5 w-5 text-amber-500" />
+                            <div>
+                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                                Date
+                              </p>
+                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                                {new Date(
+                                  vacation.startDatetime
+                                ).toLocaleDateString("fr-FR")}
+                              </p>
+                            </div>
+                          </div>
 
-                      <div className="flex items-center space-x-3">
-                        <Clock className="h-5 w-5 text-orange-500" />
-                        <div>
-                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                            Horaires
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {vacation.vacationType?.startTime} -{" "}
-                            {vacation.vacationType?.endTime}
-                          </p>
-                        </div>
-                      </div>
+                          <div className="flex items-center space-x-3">
+                            <Clock className="h-5 w-5 text-orange-500" />
+                            <div>
+                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                                Horaires
+                              </p>
+                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                                {vacation.vacationType?.startTime} -{" "}
+                                {vacation.vacationType?.endTime}
+                              </p>
+                            </div>
+                          </div>
 
-                      <div className="flex items-center space-x-3">
-                        <Route className="h-5 w-5 text-yellow-500" />
-                        <div>
-                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                            Voie
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {vacation.lane?.name}
-                          </p>
-                        </div>
-                      </div>
+                          <div className="flex items-center space-x-3">
+                            <Route className="h-5 w-5 text-yellow-500" />
+                            <div>
+                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                                Voie
+                              </p>
+                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                                {vacation.lane?.name}
+                              </p>
+                            </div>
+                          </div>
 
-                      <div className="flex items-center space-x-3">
-                        <User className="h-5 w-5 text-lime-500" />
-                        <div>
-                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                            Caissier
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {vacation.caissier?.fullName}
-                            {vacation.caissier?.pseudo}
-                          </p>
+                          <div className="flex items-center space-x-3">
+                            <User className="h-5 w-5 text-lime-500" />
+                            <div>
+                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                                Caissier
+                              </p>
+                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
+                                {vacation.caissier?.fullName} (
+                                {vacation.caissier?.pseudo})
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                      <div className="flex justify-between items-center">
-                        <span className="text-gray-500 dark:text-gray-400 text-sm">
-                          Solde d'ouverture
-                        </span>
-                        <span className="font-bold text-gray-900 dark:text-white">
-                          {vacation.openingBalance.toFixed(2)} €
-                        </span>
-                      </div>
-                      {vacation.totalRevenue && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-500 dark:text-gray-400 text-sm">
-                            Revenus
-                          </span>
-                          <span className="font-bold text-green-600 dark:text-green-400">
-                            {vacation.totalRevenue.toFixed(2)} €
-                          </span>
-                        </div>
-                      )}
-                      {vacation.transactionCount && (
-                        <div className="flex justify-between items-center">
-                          <span className="text-gray-500 dark:text-gray-400 text-sm">
-                            Transactions
-                          </span>
-                          <span className="font-bold text-blue-600 dark:text-blue-400">
-                            {vacation.transactionCount}
-                          </span>
-                        </div>
-                      )}
+                        <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
+                          <div className="flex justify-between items-center">
+                            <span className="text-gray-500 dark:text-gray-400 text-sm">
+                              Solde d'ouverture
+                            </span>
+                            <span className="font-bold text-gray-900 dark:text-white">
+                              {vacation.openingBalance.toFixed(2)} €
+                            </span>
+                          </div>
+                          {vacation.totalRevenue && (
+                            <div className="flex justify-between items-center">
+                              <span className="text-gray-500 dark:text-gray-400 text-sm">
+                                Revenus
+                              </span>
+                              <span className="font-bold text-green-600 dark:text-green-400">
+                                {vacation.totalRevenue.toFixed(2)} €
+                              </span>
+                            </div>
+                          )}
+                          {vacation.transactionCount && (
+                            <div className="flex justify-between items-center">
+                              <span className="text-gray-500 dark:text-gray-400 text-sm">
+                                Transactions
+                              </span>
+                              <span className="font-bold text-blue-600 dark:text-blue-400">
+                                {vacation.transactionCount}
+                              </span>
+                            </div>
+                          )}
 
-                      {/* Action Buttons */}
-                      <div className="flex justify-end space-x-2 pt-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleEdit(vacation.id)}
-                          className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20"
-                        >
-                          <Edit className="h-4 w-4 mr-1" />
-                          Modifier
-                        </Button>
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
+                          {/* Action Buttons */}
+                          <div className="flex justify-end space-x-2 pt-2">
                             <Button
                               size="sm"
                               variant="outline"
-                              className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
+                              onClick={() => handleEdit(vacation)}
+                              className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20"
                             >
-                              <Trash2 className="h-4 w-4 mr-1" />
-                              Supprimer
+                              <Edit className="h-4 w-4 mr-1" />
+                              Modifier
                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>
-                                Confirmer la suppression
-                              </AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Êtes-vous sûr de vouloir supprimer cette
-                                vacation ? Cette action est irréversible.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Annuler</AlertDialogCancel>
-                              <AlertDialogAction
-                                onClick={() => handleDelete(vacation.id)}
-                                className="bg-red-600 hover:bg-red-700"
-                              >
-                                Supprimer
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Supprimer
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>
+                                    Confirmer la suppression
+                                  </AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Êtes-vous sûr de vouloir supprimer cette
+                                    vacation ? Cette action est irréversible.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                  <AlertDialogAction
+                                    onClick={() => handleDelete(vacation.id)}
+                                    className="bg-red-600 hover:bg-red-700"
+                                  >
+                                    Supprimer
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
 
-          {vacations.length === 0 && !loading && (
-            <div className="text-center py-12">
-              <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                Aucune vacation trouvée
-              </h3>
-              <p className="text-gray-500 dark:text-gray-400">
-                Aucune vacation ne correspond aux critères de recherche.
-              </p>
-            </div>
-          )}
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-8">
-              <Pagination>
-                <PaginationContent>
-                  <PaginationItem>
-                    <PaginationPrevious
-                      onClick={() =>
-                        setCurrentPage(Math.max(1, currentPage - 1))
-                      }
-                      className={
-                        currentPage === 1
-                          ? "pointer-events-none opacity-50"
-                          : "cursor-pointer"
-                      }
-                    />
-                  </PaginationItem>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map(
-                    (page) => (
-                      <PaginationItem key={page}>
-                        <PaginationLink
-                          onClick={() => setCurrentPage(page)}
-                          isActive={currentPage === page}
-                          className="cursor-pointer"
-                        >
-                          {page}
-                        </PaginationLink>
+              {vacations.length === 0 && !loading && (
+                <div className="text-center py-12">
+                  <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
+                    Aucune vacation trouvée
+                  </h3>
+                  <p className="text-gray-500 dark:text-gray-400">
+                    Aucune vacation ne correspond aux critères de recherche.
+                  </p>
+                </div>
+              )}
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="mt-8">
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious
+                          onClick={() =>
+                            setCurrentPage(Math.max(1, currentPage - 1))
+                          }
+                          className={
+                            currentPage === 1
+                              ? "pointer-events-none opacity-50"
+                              : "cursor-pointer"
+                          }
+                        />
                       </PaginationItem>
-                    )
-                  )}
-                  <PaginationItem>
-                    <PaginationNext
-                      onClick={() =>
-                        setCurrentPage(Math.min(totalPages, currentPage + 1))
-                      }
-                      className={
-                        currentPage === totalPages
-                          ? "pointer-events-none opacity-50"
-                          : "cursor-pointer"
-                      }
-                    />
-                  </PaginationItem>
-                </PaginationContent>
-              </Pagination>
+                      {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                        (page) => (
+                          <PaginationItem key={page}>
+                            <PaginationLink
+                              onClick={() => setCurrentPage(page)}
+                              isActive={currentPage === page}
+                              className="cursor-pointer"
+                            >
+                              {page}
+                            </PaginationLink>
+                          </PaginationItem>
+                        )
+                      )}
+                      <PaginationItem>
+                        <PaginationNext
+                          onClick={() =>
+                            setCurrentPage(
+                              Math.min(totalPages, currentPage + 1)
+                            )
+                          }
+                          className={
+                            currentPage === totalPages
+                              ? "pointer-events-none opacity-50"
+                              : "cursor-pointer"
+                          }
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </div>
-          )}
-        </div>
+          </TabsContent>
+
+          <TabsContent value="calendar">
+            <div className="max-w-4xl mx-auto">
+              <div className="mb-8">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                  Calendrier des Vacations
+                </h2>
+
+                <p className="text-gray-600 dark:text-gray-300">
+                  Cliquez sur une date pour voir les vacations programmées
+                </p>
+              </div>
+
+              <Card>
+                <CardContent className="p-6">
+                  <Calendar
+                    mode="single"
+                    selected={selectedDate}
+                    onSelect={handleDateClick}
+                    modifiers={{
+                      hasVacations: datesWithVacations,
+                    }}
+                    modifiersClassNames={{
+                      hasVacations:
+                        "bg-amber-100 text-amber-900 font-semibold dark:bg-amber-900/30 dark:text-amber-100",
+                    }}
+                    className="rounded-md border"
+                  />
+
+                  <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 bg-amber-100 border border-amber-300 rounded dark:bg-amber-900/30"></div>
+
+                      <span>Jours avec des vacations programmées</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
+
+      {/* Modals */}
+      <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Nouvelle Vacation</DialogTitle>
+            <DialogDescription>
+              Renseignez les informations pour programmer une nouvelle vacation
+            </DialogDescription>
+          </DialogHeader>
+          <VacationForm
+            onSuccess={handleModalSuccess}
+            onCancel={handleModalClose}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Modifier la Vacation</DialogTitle>
+            <DialogDescription>
+              Modifiez les informations de la vacation
+            </DialogDescription>
+          </DialogHeader>
+          <VacationForm
+            vacation={selectedVacation || undefined}
+            onSuccess={handleModalSuccess}
+            onCancel={handleModalClose}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={isCalendarModalOpen} onOpenChange={setIsCalendarModalOpen}>
+        <DialogContent className="max-w-4xl">
+          <DialogHeader>
+            <DialogTitle>
+              Vacations du {selectedDate?.toLocaleDateString("fr-FR")}
+            </DialogTitle>
+            <DialogDescription>
+              Liste des vacations programmées pour cette date
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {selectedDate &&
+              getVacationsForDate(selectedDate).map((vacation, index) => {
+                const colors = [
+                  "border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800",
+                  "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
+                  "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800",
+                  "border-l-4 border-l-lime-500 bg-gradient-to-r from-lime-50 to-white dark:from-lime-900/20 dark:to-gray-800",
+                  "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
+                  "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
+                ];
+                const colorClass = colors[index % colors.length];
+
+                return (
+                  <Card
+                    key={vacation.id}
+                    className={`${colorClass} border-0 shadow-sm`}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-4">
+                          <div className="h-8 w-8 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold text-sm">
+                            {vacation.caissier?.pseudo?.[0] || "?"}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-gray-900 dark:text-white">
+                              {vacation.caissier?.fullName ||
+                                "Caissier inconnu"}{" "}
+                              ({vacation.caissier?.pseudo || "Pseudo inconnu"})
+                            </p>
+                            <p className="text-sm text-gray-600 dark:text-gray-300">
+                              {vacation.vacationType?.name} •{" "}
+                              {vacation.lane?.name}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                            {vacation.vacationType?.startTime || "--:--"} -{" "}
+                            {vacation.vacationType?.endTime || "--:--"}
+                          </p>
+                          {getStatusBadge(vacation.status)}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            {selectedDate && getVacationsForDate(selectedDate).length === 0 && (
+              <p className="text-center text-gray-500 dark:text-gray-400 py-8">
+                Aucune vacation programmée pour cette date.
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

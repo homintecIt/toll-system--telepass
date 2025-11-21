@@ -26,6 +26,7 @@ export default function LaneLoginPage() {
 
     try {
       await login({ username, password });
+     // return;
       router.push('/lane/booth');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de connexion');
@@ -100,11 +101,8 @@ export default function LaneLoginPage() {
               )}
             </Button>
           </form>
-
-          <div className="mt-6 pt-6 border-t text-center text-sm text-muted-foreground">
-            <p>Comptes démo: cashier1 / cashier1</p>
-            <p className="mt-1">cashier2 / cashier2</p>
-          </div>
+              
+          
         </CardContent>
       </Card>
     </div>

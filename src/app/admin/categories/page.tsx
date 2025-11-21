@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,16 +31,8 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import {
-  ArrowLeft,
-  Plus,
-  Edit,
-  Trash2,
-  Car,
-  LogOut,
-  icons,
-} from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { Plus, Edit, Trash2, Car } from "lucide-react";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VehicleCategory } from "@/types";
 import { categoryService } from "@/services/apiService";
 import { toast } from "sonner";
@@ -55,7 +46,6 @@ export default function CategoriesPage() {
 }
 
 function CategoriesContent() {
-  const router = useRouter();
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -67,7 +57,7 @@ function CategoriesContent() {
     amount: 0,
     axle: 2,
     type: "",
-    icon: "", // Changé de File | null à string (base64 ou vide)
+    icon: "",
   });
 
   useEffect(() => {
@@ -89,7 +79,6 @@ function CategoriesContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      // formData.icon est maintenant une chaîne base64 (ou vide), prête à être envoyée
       if (editingCategory) {
         await categoryService.update(editingCategory.id, formData);
         toast.success("Catégorie mise à jour avec succès");
@@ -114,7 +103,7 @@ function CategoriesContent() {
       amount: category.amount,
       axle: category.axle || 2,
       type: category.type || "",
-      icon: category.icon || "", // Maintenant cohérent : chaîne
+      icon: category.icon || "",
     });
     setIsDialogOpen(true);
   };
@@ -140,7 +129,7 @@ function CategoriesContent() {
       amount: 0,
       axle: 2,
       type: "",
-      icon: "", // Chaîne vide
+      icon: "",
     });
   };
 
@@ -154,56 +143,14 @@ function CategoriesContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 dark:from-cyan-800 dark:via-blue-800 dark:to-indigo-800 shadow-xl">
-        <div className="px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
-              </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <Car className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-white">
-                  Catégories de Véhicules
-                </h1>
-                <p className="text-sm text-cyan-100">
-                  Configuration des catégories et tarifs
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-6">
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Connecté en tant que</p>
-                <p className="font-semibold text-white">Administrateur</p>
-              </div>
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Heure</p>
-                <p className="font-mono font-semibold text-white">
-                  {new Date().toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button
-                variant="outline"
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Catégories de Véhicules"
+        subtitle="Configuration des catégories et tarifs"
+        icon={Car}
+        showBackButton
+      />
 
-      <div className="p-8">
+      <div className="p-8 pt-28">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
