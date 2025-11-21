@@ -88,9 +88,9 @@ export interface VehicleDetection {
 // Transaction Entity
 export interface Transaction {
   id: string;
-  laneId: string;
+  laneId?: string;
   lane?: Lane;
-  cashierId: string;
+  cashierId?: string;
   cashier?: Cashier;
   vacationId: string;
   vacation?: Vacation;
@@ -125,7 +125,7 @@ export interface Vacation {
   vacationType?: VacationType;
   laneId: string;
   lane?: Lane;
-  cashierId: string;
+  caissierId: string;
   caissier?: Cashier;
   startDatetime: Date;
   endTime?: Date;

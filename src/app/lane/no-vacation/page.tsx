@@ -22,7 +22,7 @@ export default function NoVacationPage() {
         <CardHeader>
           <CardTitle className="text-2xl">Aucune Vacation Active</CardTitle>
           <CardDescription>
-            Bonjour {user?.firstName} {user?.lastName}
+            Bonjour {user?.fullName} {user?.fullName}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">

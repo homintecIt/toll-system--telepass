@@ -34,6 +34,7 @@ import {
   mockCashierDeclarations,
   mockSites,
 } from "./mockData";
+import { da } from "date-fns/locale";
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -555,7 +556,7 @@ export const vacationService = {
       ...v,
       vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
       lane: lanes.find((l) => l.id === v.laneId),
-      cashier: cashiers.find((c) => c.id === v.cashierId),
+      cashier: cashiers.find((c) => c.id === v.caissierId),
     }));
   },
 
@@ -567,26 +568,23 @@ export const vacationService = {
         ...v,
         vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
         lane: lanes.find((l) => l.id === v.laneId),
-        cashier: cashiers.find((c) => c.id === v.cashierId),
+        cashier: cashiers.find((c) => c.id === v.caissierId),
       }));
   },
 
   async getActiveByCashier(cashierId: string): Promise<Vacation | undefined> {
     await delay(300);
-    const vacation = vacations.find(
-      (v) => v.cashierId === cashierId && v.status === "active"
-    );
-    if (vacation) {
-      return {
-        ...vacation,
-        vacationType: vacationTypes.find(
-          (vt) => vt.id === vacation.vacationTypeId
-        ),
-        lane: lanes.find((l) => l.id === vacation.laneId),
-        cashier: cashiers.find((c) => c.id === vacation.cashierId),
-      };
+
+      const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/sessions/get-cashier/${cashierId}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch vacation types");
     }
-    return undefined;
+    return response.json();
   },
 
   async create(data: any): Promise<Vacation> {
@@ -636,7 +634,7 @@ export const vacationService = {
         ...v,
         vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
         lane: lanes.find((l) => l.id === v.laneId),
-        cashier: cashiers.find((c) => c.id === v.cashierId),
+        cashier: cashiers.find((c) => c.id === v.caissierId),
       }));
   },
 
@@ -763,24 +761,32 @@ export const transactionService = {
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
     await delay(400);
-    const newTransaction: Transaction = {
-      ...data,
-      id: `t${transactions.length + 1}`,
-      ticketNumber: `TKT${Date.now()}${transactions.length}`,
-      createdAt: new Date(),
+    const body ={
+    laneId :data.laneId,
+    sessionId:data.vacationId,
+    caissierId :data.cashierId,
+    categoryId:data.vehicleCategoryId,
+    amount:data.amount,
+    paymentMethod: data.paymentMethod,
+    plateNumber: data.paymentMethod,
+    imageUrl:"",
+    status: data.status
     };
-    transactions.unshift(newTransaction);
 
-    // Update vacation revenue
-    const vacationIndex = vacations.findIndex((v) => v.id === data.vacationId);
-    if (vacationIndex !== -1) {
-      vacations[vacationIndex].totalRevenue =
-        (vacations[vacationIndex].totalRevenue || 0) + data.amount;
-      vacations[vacationIndex].transactionCount =
-        (vacations[vacationIndex].transactionCount || 0) + 1;
+    const urlMode= data.mode =='automatic' ?'auto': 'manual'
+     const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/passages/${urlMode}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
     }
-
-    return newTransaction;
+    return response.json();
   },
 
   async getRecent(limit: number = 10): Promise<Transaction[]> {

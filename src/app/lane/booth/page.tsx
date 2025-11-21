@@ -56,7 +56,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function BoothPage() {
-  return <BoothContent />;
+  return (
+    <ProtectedRoute>
+      <BoothContent />
+    </ProtectedRoute>
+  );
 }
 
 function BoothContent() {
@@ -94,10 +98,13 @@ function BoothContent() {
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
 
   useEffect(() => {
-    loadData();
+    if (user) {
+      console.log("use",user)
+      loadData();
+    }
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [user]);
 
   // Voice recognition setup
   useEffect(() => {
@@ -128,7 +135,7 @@ function BoothContent() {
       const categoryIndex = parseInt(categoryMatch[1] || categoryMatch[2]) - 1;
       if (categories[categoryIndex]) {
         setSelectedCategory(categories[categoryIndex].id);
-        speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
+       // speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
       }
       return;
     }
@@ -137,9 +144,9 @@ function BoothContent() {
     if (command.includes("confirmer") || command.includes("valider")) {
       if (selectedCategory) {
         handleTransaction(selectedCategory);
-        speak("Transaction validée");
+        //speak("Transaction validée");
       } else {
-        speak("Veuillez d'abord sélectionner une catégorie");
+        //speak("Veuillez d'abord sélectionner une catégorie");
       }
       return;
     }
@@ -147,20 +154,20 @@ function BoothContent() {
     // Mode switching
     if (command.includes("automatique")) {
       setMode("automatic");
-      speak("Mode automatique activé");
+     // speak("Mode automatique activé");
       return;
     }
 
     if (command.includes("manuel")) {
       setMode("manual");
-      speak("Mode manuel activé");
+      //speak("Mode manuel activé");
       return;
     }
 
     // Emergency mode
     if (command.includes("urgence") || command.includes("emergency")) {
       setEmergencyMode(true);
-      speak("Mode urgence activé");
+     /// speak("Mode urgence activé");
       return;
     }
   };
@@ -230,12 +237,12 @@ function BoothContent() {
       setLoading(true);
 
       // Find cashier ID from user
-      const cashierId =
-        user?.id === "3" ? "c1" : user?.id === "4" ? "c2" : "c3";
+      const cashierId = user?.id;
 
       // Load active vacation
-      const activeVacation =
-        await vacationService.getActiveByCashier(cashierId);
+      const activeVacation = await vacationService.getActiveByCashier(
+        cashierId!
+      );
 
       if (!activeVacation) {
         // No active vacation - redirect to vacation start
@@ -266,10 +273,12 @@ function BoothContent() {
       const category = categories.find((c) => c.id === categoryId);
       if (!category) return;
 
+      console.log('okokokok+++++++',vacation);
+
       // Create transaction
       await transactionService.create({
-        laneId: vacation.laneId,
-        cashierId: vacation.cashierId,
+        laneId: vacation.lane?.id,
+        cashierId: vacation.caissier?.id,
         vacationId: vacation.id,
         vehicleCategoryId: category.id,
         amount: category.amount,
@@ -420,6 +429,8 @@ function BoothContent() {
     );
   }
 
+  const selectedCategoryObj = selectedCategory ? categories.find(c => c.id === selectedCategory) : null;
+
   return (
     <div
       className="min-h-screen bg-gray-100 dark:bg-gray-900"
@@ -439,10 +450,7 @@ function BoothContent() {
       >
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button variant="blue-night" onClick={() => router.back()}>
-              <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour
-            </Button>
+          
             <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
             <Badge
               variant={vacation?.status === "active" ? "default" : "secondary"}
@@ -483,11 +491,11 @@ function BoothContent() {
               onClick={() => {
                 setEmergencyMode(!emergencyMode);
                 if (!emergencyMode) {
-                  speak(
+                  //speak(
                     "Mode urgence activé. Boutons agrandis et messages vocaux disponibles."
-                  );
+                 // );
                 } else {
-                  speak("Mode urgence désactivé.");
+                  //speak("Mode urgence désactivé.");
                 }
               }}
               className="font-bold"
@@ -684,7 +692,7 @@ function BoothContent() {
               <CardHeader>
                 <CardTitle className="text-center">Image du Véhicule</CardTitle>
               </CardHeader>
-              <CardContent className="h-80 bg-gray-50 dark:bg-gray-800 rounded-lg">
+              <CardContent className="h-80 bg-gray-50 dark:bg-gray-800 rounded-lg ">
                 <div className="h-full flex flex-col">
                   {/* Vehicle Image Area - Takes most space */}
                   <div className="flex-1 flex items-center justify-center">
@@ -882,7 +890,7 @@ function BoothContent() {
                 variant={mode === "automatic" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("automatic");
-                  speak("Mode automatique activé");
+                  //speak("Mode automatique activé");
                 }}
                 className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
               >
@@ -896,7 +904,7 @@ function BoothContent() {
                 variant={mode === "manual" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("manual");
-                  speak("Mode manuel activé");
+                 // speak("Mode manuel activé");
                 }}
                 className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
               >
@@ -935,14 +943,14 @@ function BoothContent() {
                 {categories.map((category) => (
                   <Card
                     key={category.id}
-                    className={`cursor-pointer transition-all hover:shadow-lg ${
+                    className={`cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-700 border border-gray-200 dark:border-gray-800 ${
                       selectedCategory === category.id
                         ? "ring-2 ring-primary"
                         : ""
                     } ${emergencyMode ? "p-6" : "p-2"}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
-                      speak(`Catégorie ${category.label} sélectionnée`);
+                     // speak(`Catégorie ${category.label} sélectionnée`);
                     }}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -961,15 +969,7 @@ function BoothContent() {
                                   : "bg-red-100 dark:bg-red-900"
                         }`}
                       >
-                        {category.axle && category.axle <= 2 ? (
-                          <Car
-                            className={emergencyMode ? "h-8 w-8" : "h-3 w-3"}
-                          />
-                        ) : (
-                          <Truck
-                            className={emergencyMode ? "h-8 w-8" : "h-3 w-3"}
-                          />
-                        )}
+                        <img src={category.icon} alt="" />
                       </div>
                       <Badge
                         variant="secondary"
@@ -980,14 +980,14 @@ function BoothContent() {
                     </div>
                     <div>
                       <h4
-                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-xs"}`}
+                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-lg"}`}
                       >
                         {category.label}
                       </h4>
                       <p
-                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-sm"}`}
+                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-lg"}`}
                       >
-                        {category.amount.toFixed(2)} €
+                        {category.amount.toFixed(2)} FCFA
                       </p>
                       {category.axle && (
                         <p
@@ -1058,10 +1058,7 @@ function BoothContent() {
 
             {/* Quick Actions */}
             <div className="flex gap-4">
-              <Button variant="outline" size="lg" className="flex-1">
-                <Printer className="h-5 w-5 mr-2" />
-                Réimprimer Ticket
-              </Button>
+              
             </div>
           </div>
         </div>
@@ -1069,3 +1066,4 @@ function BoothContent() {
     </div>
   );
 }
+
