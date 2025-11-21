@@ -56,11 +56,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export default function BoothPage() {
-  return (
-    <ProtectedRoute allowedRoles={["cashier"]}>
-      <BoothContent />
-    </ProtectedRoute>
-  );
+  return <BoothContent />;
 }
 
 function BoothContent() {
@@ -132,7 +128,7 @@ function BoothContent() {
       const categoryIndex = parseInt(categoryMatch[1] || categoryMatch[2]) - 1;
       if (categories[categoryIndex]) {
         setSelectedCategory(categories[categoryIndex].id);
-        speak(`Catégorie ${categories[categoryIndex].name} sélectionnée`);
+        speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
       }
       return;
     }
@@ -212,7 +208,7 @@ function BoothContent() {
         const prevIndex =
           currentIndex > 0 ? currentIndex - 1 : categories.length - 1;
         setSelectedCategory(categories[prevIndex].id);
-        speak(`Catégorie ${categories[prevIndex].name}`);
+        speak(`Catégorie ${categories[prevIndex].label}`);
       } else {
         // Swipe left - next category
         const currentIndex = categories.findIndex(
@@ -221,7 +217,7 @@ function BoothContent() {
         const nextIndex =
           currentIndex < categories.length - 1 ? currentIndex + 1 : 0;
         setSelectedCategory(categories[nextIndex].id);
-        speak(`Catégorie ${categories[nextIndex].name}`);
+        speak(`Catégorie ${categories[nextIndex].label}`);
       }
     }
 
@@ -255,7 +251,7 @@ function BoothContent() {
 
       // Load categories
       const cats = await categoryService.getAll();
-      setCategories(cats.filter((c) => c.active));
+      setCategories(cats);
     } catch (error) {
       console.error("Error loading data:", error);
     } finally {
@@ -276,7 +272,7 @@ function BoothContent() {
         cashierId: vacation.cashierId,
         vacationId: vacation.id,
         vehicleCategoryId: category.id,
-        amount: category.basePrice,
+        amount: category.amount,
         paymentMethod: "cash",
         mode,
         status: "completed",
@@ -284,7 +280,7 @@ function BoothContent() {
       });
 
       // Update local state
-      setRevenue((prev) => prev + category.basePrice);
+      setRevenue((prev) => prev + category.amount);
       setTransactionCount((prev) => prev + 1);
       // Increment telepeage passages count for automatic mode
       if (mode === "automatic") {
@@ -295,7 +291,7 @@ function BoothContent() {
       // Store last validated transaction
       setLastValidatedTransaction({
         category,
-        amount: category.basePrice,
+        amount: category.amount,
         timestamp: new Date(),
       });
 
@@ -372,11 +368,11 @@ function BoothContent() {
           <div class="content">
             <div class="row">
               <span>Caissier:</span>
-              <span>${user?.firstName} ${user?.lastName}</span>
+              <span>${user?.fullName} ${user?.pseudo}</span>
             </div>
             <div class="row">
               <span>Catégorie:</span>
-              <span>${category.name}</span>
+              <span>${category.label}</span>
             </div>
             <div class="row">
               <span>Plaque:</span>
@@ -385,7 +381,7 @@ function BoothContent() {
             <div class="total">
               <div class="row">
                 <span>MONTANT:</span>
-                <span>${category.basePrice.toFixed(2)} €</span>
+                <span>${category.amount.toFixed(2)} €</span>
               </div>
             </div>
           </div>
@@ -426,7 +422,7 @@ function BoothContent() {
 
   return (
     <div
-      className={`min-h-screen bg-gray-100 dark:bg-gray-900 ${emergencyMode ? "bg-red-50 dark:bg-red-950" : ""}`}
+      className="min-h-screen bg-gray-100 dark:bg-gray-900"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -459,7 +455,7 @@ function BoothContent() {
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Caissier</p>
               <p className="font-semibold">
-                {user?.firstName} {user?.lastName}
+                {user?.fullName} {user?.pseudo}
               </p>
             </div>
             <div className="text-right">
@@ -713,7 +709,7 @@ function BoothContent() {
                                         : "bg-red-100 dark:bg-red-900"
                               }`}
                             >
-                              {category.axleCount && category.axleCount <= 2 ? (
+                              {category.axle && category.axle <= 2 ? (
                                 <Car className="h-12 w-12" />
                               ) : (
                                 <Truck className="h-12 w-12" />
@@ -724,7 +720,7 @@ function BoothContent() {
                         <p className="text-lg font-semibold">
                           {
                             categories.find((c) => c.id === selectedCategory)
-                              ?.name
+                              ?.label
                           }
                         </p>
                       </div>
@@ -790,15 +786,15 @@ function BoothContent() {
                                     : "bg-red-100 dark:bg-red-900"
                           }`}
                         >
-                          {lastValidatedTransaction.category.axleCount &&
-                          lastValidatedTransaction.category.axleCount <= 2 ? (
+                          {lastValidatedTransaction.category.axle &&
+                          lastValidatedTransaction.category.axle <= 2 ? (
                             <Car className="h-4 w-4" />
                           ) : (
                             <Truck className="h-4 w-4" />
                           )}
                         </div>
                         <span className="font-semibold">
-                          {lastValidatedTransaction.category.name}
+                          {lastValidatedTransaction.category.label}
                         </span>
                       </div>
                     ) : (
@@ -946,7 +942,7 @@ function BoothContent() {
                     } ${emergencyMode ? "p-6" : "p-2"}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
-                      speak(`Catégorie ${category.name} sélectionnée`);
+                      speak(`Catégorie ${category.label} sélectionnée`);
                     }}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -965,7 +961,7 @@ function BoothContent() {
                                   : "bg-red-100 dark:bg-red-900"
                         }`}
                       >
-                        {category.axleCount && category.axleCount <= 2 ? (
+                        {category.axle && category.axle <= 2 ? (
                           <Car
                             className={emergencyMode ? "h-8 w-8" : "h-3 w-3"}
                           />
@@ -986,18 +982,18 @@ function BoothContent() {
                       <h4
                         className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-xs"}`}
                       >
-                        {category.name}
+                        {category.label}
                       </h4>
                       <p
                         className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-sm"}`}
                       >
-                        {category.basePrice.toFixed(2)} €
+                        {category.amount.toFixed(2)} €
                       </p>
-                      {category.axleCount && (
+                      {category.axle && (
                         <p
                           className={`text-muted-foreground ${emergencyMode ? "text-base" : "text-xs"}`}
                         >
-                          {category.axleCount} essieux
+                          {category.axle} essieux
                         </p>
                       )}
                     </div>
@@ -1026,14 +1022,14 @@ function BoothContent() {
                         la catégorie{" "}
                         {
                           categories.find((c) => c.id === selectedCategory)
-                            ?.name
+                            ?.label
                         }{" "}
                         ?
                         <br />
                         Montant:{" "}
                         {categories
                           .find((c) => c.id === selectedCategory)
-                          ?.basePrice.toFixed(2)}{" "}
+                          ?.amount.toFixed(2)}{" "}
                         €
                       </AlertDialogDescription>
                     </AlertDialogHeader>
