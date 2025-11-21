@@ -84,9 +84,9 @@ function CreateVacationContent() {
 
       await vacationService.create({
         vacationTypeId: formData.vacationTypeId,
-        laneId: formData.laneId,
-        cashierId: formData.cashierId,
-        startTime,
+        laneId: "2300ffc2-bafa-49cb-9b7a-cae4a55f816b",
+        caissierId: formData.cashierId,
+        startDatetime: startTime,
         status: "scheduled",
         openingBalance: formData.openingBalance,
       });
