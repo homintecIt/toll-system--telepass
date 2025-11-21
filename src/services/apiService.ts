@@ -616,7 +616,7 @@ export const vacationService = {
       throw new Error("Utilisateur non authentifié");
     }
   
-    const response = await fetch(`${API_URL}/api/lanes`, {
+    const response = await fetch(`${API_URL}/api/sessions`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -671,7 +671,36 @@ export const vacationService = {
     throw new Error("Erreur de connexion");
   }
   },
+ async getActiveByDate(date: Date): Promise<Vacation | undefined> {
+     try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+    const response = await fetch(`${API_URL}/api/sesssions`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Vacation = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+  },
   async create(data: any): Promise<Vacation> {
     await delay(400);
 

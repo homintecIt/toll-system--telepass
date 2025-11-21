@@ -49,6 +49,7 @@ import {
   vacationTypeService,
 } from "@/services/apiService";
 import { toast } from "sonner";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
 export default function ReportsPage() {
   return (
@@ -108,6 +109,16 @@ function ReportsContent() {
       setLoading(false);
     }
   };
+
+  const loadVacationsOfSelectedDate = async () => {
+  try {
+    const vacations = await vacationService.getByDate(filters.date);
+    setVacations(vacations);
+  } catch (e) {
+    console.error(e);
+  }
+};
+
 
   const loadTransactions = async () => {
     try {
@@ -261,6 +272,28 @@ function ReportsContent() {
                   </Select>
                  </div>
                      <div className="space-y-2">
+                  <Label htmlFor="lane">Voie</Label>
+                  <Select
+                    value={filters.laneId}
+                    onValueChange={(value) =>
+                      setFilters({ ...filters, laneId: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Toutes les voies" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      {lanes.map((lane) => (
+                        <SelectItem key={lane.id} value={String(lane.id)}> 
+                        {lane.name}
+                      </SelectItem>
+
+                      ))}
+                    </SelectContent>
+                  </Select>
+                 </div>
+                     <div className="space-y-2">
                   <Label htmlFor="cashier">Caissier</Label>
                   <Select
                     value={filters.cashierId}
@@ -282,28 +315,7 @@ function ReportsContent() {
                   </Select>
                  </div>
 
-                 <div className="space-y-2">
-                  <Label htmlFor="lane">Voie (optionnel)</Label>
-                  <Select
-                    value={filters.laneId}
-                    onValueChange={(value) =>
-                      setFilters({ ...filters, laneId: value })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Toutes les voies" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
-                      {lanes.map((lane) => (
-                        <SelectItem key={lane.id} value={String(lane.id)}> 
-                        {lane.name}
-                      </SelectItem>
-
-                      ))}
-                    </SelectContent>
-                  </Select>
-                 </div>
+             
                
               {/*    <div className="space-y-2">
                   <Label htmlFor="category">Catégorie (optionnel)</Label>
