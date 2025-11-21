@@ -1,9 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import {
   Card,
   CardContent,
@@ -32,6 +41,9 @@ function RolePermissionsContent() {
   const [rolePermissions, setRolePermissions] = useState<RolePermissions[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [isAddRoleDialogOpen, setIsAddRoleDialogOpen] = useState(false);
+  const [newRoleName, setNewRoleName] = useState("");
+  const [creatingRole, setCreatingRole] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -53,22 +65,65 @@ function RolePermissionsContent() {
     }
   };
 
-  const handlePermissionChange = (
+  const handleAddRole = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const value = newRoleName.trim();
+    if (!value) return;
+
+    try {
+      setCreatingRole(true);
+      await rolePermissionsService.createRole(value);
+      await loadData();
+      setIsAddRoleDialogOpen(false);
+      setNewRoleName("");
+    } catch (error) {
+      console.error("Error creating role:", error);
+    } finally {
+      setCreatingRole(false);
+    }
+  };
+
+  const handlePermissionChange = async (
     role: UserRole,
     menuId: string,
     allowed: boolean
   ) => {
+    // Mise à jour optimiste de l'UI
     setRolePermissions((prev) =>
       prev.map((rp) => {
         if (rp.role === role) {
+          const exists = rp.allowedMenus.includes(menuId);
           const allowedMenus = allowed
-            ? [...rp.allowedMenus, menuId]
+            ? exists
+              ? rp.allowedMenus
+              : [...rp.allowedMenus, menuId]
             : rp.allowedMenus.filter((id) => id !== menuId);
           return { ...rp, allowedMenus };
         }
         return rp;
       })
     );
+
+    try {
+      const current = rolePermissions.find((rp) => rp.role === role);
+      if (!current) return;
+
+      const exists = current.allowedMenus.includes(menuId);
+      const updated: RolePermissions = {
+        ...current,
+        allowedMenus: allowed
+          ? exists
+            ? current.allowedMenus
+            : [...current.allowedMenus, menuId]
+          : current.allowedMenus.filter((id) => id !== menuId),
+      };
+
+      await rolePermissionsService.update(role, updated);
+    } catch (error) {
+      console.error("Error updating permission:", error);
+      // En cas d'erreur, on pourrait recharger depuis le backend
+      // await loadData();
+    }
   };
 
   const savePermissions = async () => {
@@ -181,7 +236,14 @@ function RolePermissionsContent() {
             </p>
           </div>
 
-          <div className="mb-6">
+          <div className="mb-6 flex items-center gap-4">
+            <Button
+              onClick={() => setIsAddRoleDialogOpen(true)}
+              className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-lg"
+            >
+              <Users className="h-4 w-4 mr-2" />
+              Ajouter un Rôle
+            </Button>
             <Button
               onClick={savePermissions}
               disabled={saving}
@@ -252,6 +314,47 @@ function RolePermissionsContent() {
               </Card>
             ))}
           </div>
+          <Dialog
+            open={isAddRoleDialogOpen}
+            onOpenChange={setIsAddRoleDialogOpen}
+          >
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Ajouter un Rôle</DialogTitle>
+                <DialogDescription>
+                  Créez un nouveau rôle. Vous pourrez ensuite lui associer des
+                  menus via les interrupteurs ci-dessus.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleAddRole} className="space-y-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700 dark:text-gray-200">
+                    Nom du rôle
+                  </label>
+                  <Input
+                    value={newRoleName}
+                    onChange={(e) => setNewRoleName(e.target.value)}
+                    placeholder="Ex: SUPERVISOR, CASHIER, etc."
+                  />
+                </div>
+                <DialogFooter>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsAddRoleDialogOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={creatingRole || !newRoleName.trim()}
+                  >
+                    {creatingRole ? "Création..." : "Créer le rôle"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
     </div>

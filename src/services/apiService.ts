@@ -200,13 +200,11 @@ export const laneService = {
 export const categoryService = {
   async getAll(): Promise<VehicleCategory[]> {
     const tokens = localStorage.getItem("authToken");
-    const response = await fetch(`${API_URL}/api/vehicles/categories`,
-      {
-        headers: {
-          Authorization: `Bearer ${tokens}`,
-        },
-      }
-    );
+    const response = await fetch(`${API_URL}/api/vehicles/categories`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
     if (!response.ok) {
       throw new Error("Failed to fetch categories");
     }
@@ -280,10 +278,7 @@ export const categoryService = {
 
 // Cashier Service
 export const cashierService = {
- 
-  
-    async getAll(
-  ): Promise<Cashier[]> {
+  async getAll(): Promise<Cashier[]> {
     const tokens = localStorage.getItem("authToken");
     const url = `http://localhost:8080/api/users/cashier`;
     const response = await fetch(url, {
@@ -299,7 +294,7 @@ export const cashierService = {
     return responseData
   },
 
-    async getAllPaginate(
+  async getAllPaginate(
     page?: number,
     limit?: number
   ): Promise<{
@@ -340,7 +335,7 @@ export const cashierService = {
 
 
   async create(data: any): Promise<Cashier> {
-      const tokens = localStorage.getItem("authToken");
+    const tokens = localStorage.getItem("authToken");
     const response = await fetch("http://localhost:8080/api/users/cashier", {
       method: "POST",
       headers: {
@@ -397,10 +392,7 @@ export const userService = {
     return response.json();
   },
 
-
-  async create(
-    data: any
-  ): Promise<User> {
+  async create(data: any): Promise<User> {
     const tokens = localStorage.getItem("authToken");
     const response = await fetch("http://localhost:8080/api/users", {
       method: "POST",
@@ -445,7 +437,6 @@ export const userService = {
     }
   },
 };
-
 
 export const roleService = {
   async getAll(): Promise<Role[]> {
@@ -523,8 +514,6 @@ export const roleService = {
     }
   },
 };
-
-
 
 // Vacation Type Service
 export const vacationTypeService = {
@@ -643,12 +632,10 @@ export const vacationService = {
     return undefined;
   },
 
-  async create(
-    data: any
-  ): Promise<Vacation> {
+  async create(data: any): Promise<Vacation> {
     await delay(400);
-   
-      const tokens = localStorage.getItem("authToken");
+
+    const tokens = localStorage.getItem("authToken");
     const response = await fetch("http://localhost:8080/api/sessions", {
       method: "POST",
       headers: {
@@ -696,9 +683,15 @@ export const vacationService = {
       }));
   },
 
-   async getScheduled(
+  async getScheduled(
     page?: number,
-    limit?: number
+    limit?: number,
+    status?: string,
+    laneId?: string,
+    caissierId?: string,
+    vacationTypeId?: string,
+    startDate?: string,
+    search?: string
   ): Promise<{
     data: Vacation[];
     total: number;
@@ -710,6 +703,13 @@ export const vacationService = {
     const params = new URLSearchParams();
     if (page !== undefined) params.append("page", page.toString());
     if (limit !== undefined) params.append("limit", limit.toString());
+    if (status !== undefined) params.append("status", status);
+    if (laneId !== undefined) params.append("laneId", laneId);
+    if (caissierId !== undefined) params.append("caissierId", caissierId);
+    if (vacationTypeId !== undefined)
+      params.append("vacationTypeId", vacationTypeId);
+    if (startDate !== undefined) params.append("startDate", startDate);
+    if (search !== undefined) params.append("search", search);
     const url = `http://localhost:8080/api/sessions/sessions-vacation${params.toString() ? "?" + params.toString() : ""}`;
     const response = await fetch(url, {
       headers: {
@@ -717,12 +717,53 @@ export const vacationService = {
       },
     });
     if (!response.ok) {
-      throw new Error("Failed to fetch users");
+      throw new Error("Failed to fetch scheduled vacations");
     }
     return response.json();
   },
-};
 
+  async getById(id: string): Promise<Vacation> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/sessions/${id}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch vacation");
+    }
+    return response.json();
+  },
+
+  async update(id: string, data: Partial<Vacation>): Promise<Vacation> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/sessions/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to update vacation");
+    }
+    return response.json();
+  },
+
+  async delete(id: string): Promise<void> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`http://localhost:8080/api/sessions/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to delete vacation");
+    }
+  },
+};
 
 // Transaction Service
 export const transactionService = {
