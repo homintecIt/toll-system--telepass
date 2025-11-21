@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,16 +28,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import {
-  ArrowLeft,
-  Download,
-  FileText,
-  Printer,
-  LogOut,
-  Search,
-  Eye,
-} from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { Download, FileText, Printer, Search, Eye } from "lucide-react";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Cashier, Lane, VehicleCategory, Vacation, Transaction } from "@/types";
 import {
   cashierService,
@@ -59,7 +50,6 @@ export default function ReportsPage() {
 }
 
 function ReportsContent() {
-  const router = useRouter();
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
@@ -191,56 +181,14 @@ function ReportsContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 dark:from-violet-800 dark:via-purple-800 dark:to-indigo-800 shadow-xl">
-        <div className="px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
-              </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <FileText className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-white">
-                  Rapports et Statistiques
-                </h1>
-                <p className="text-sm text-violet-100">
-                  Génération de rapports et analyses
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-6">
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-violet-100">Connecté en tant que</p>
-                <p className="font-semibold text-white">Administrateur</p>
-              </div>
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-violet-100">Heure</p>
-                <p className="font-mono font-semibold text-white">
-                  {new Date().toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button
-                variant="outline"
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Rapports et Statistiques"
+        subtitle="Génération de rapports et analyses"
+        icon={FileText}
+        showBackButton
+      />
 
-      <div className="p-8">
+      <div className="p-8 pt-28">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">

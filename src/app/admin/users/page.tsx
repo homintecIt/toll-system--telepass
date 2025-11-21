@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -57,8 +56,8 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { ArrowLeft, Plus, Edit, Trash2, Users, LogOut } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { Plus, Edit, Trash2, Users } from "lucide-react";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { User, UserRole } from "@/types";
 import { roleService, userService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
@@ -72,7 +71,6 @@ export default function UsersPage() {
 }
 
 function UsersContent() {
-  const router = useRouter();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -136,7 +134,7 @@ function UsersContent() {
     }
   };
 
-    const loadRoles = async () => {
+  const loadRoles = async () => {
     try {
       setLoading(true);
       const data = await roleService.getAll();
@@ -231,54 +229,14 @@ function UsersContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-rose-600 via-pink-600 to-fuchsia-600 dark:from-rose-800 dark:via-pink-800 dark:to-fuchsia-800 shadow-xl">
-        <div className="px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
-              </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <Users className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-white">Utilisateurs</h1>
-                <p className="text-sm text-rose-100">
-                  Gestion des utilisateurs et permissions
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-6">
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-rose-100">Connecté en tant que</p>
-                <p className="font-semibold text-white">Administrateur</p>
-              </div>
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-rose-100">Heure</p>
-                <p className="font-mono font-semibold text-white">
-                  {new Date().toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button
-                variant="outline"
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Utilisateurs"
+        subtitle="Gestion des utilisateurs et permissions"
+        icon={Users}
+        showBackButton
+      />
 
-      <div className="p-8">
+      <div className="p-8 pt-28">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">

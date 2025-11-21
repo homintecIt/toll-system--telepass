@@ -26,11 +26,9 @@ import {
   Clock,
   User,
   Route,
-  LogOut,
   Edit,
   Trash2,
 } from "lucide-react";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { useRouter } from "next/navigation";
 import {
   vacationService,
@@ -69,6 +67,7 @@ import { VacationForm } from "@/components/VacationForm";
 import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
 function ScheduledVacationsContent() {
   const router = useRouter();
@@ -255,56 +254,14 @@ function ScheduledVacationsContent() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      {/* Header */}
-      <header className="bg-gradient-to-r from-amber-600 via-yellow-600 to-orange-600 dark:from-amber-800 dark:via-yellow-800 dark:to-orange-800 shadow-xl">
-        <div className="px-6 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                onClick={() => router.back()}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
-              </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <CalendarIcon className="h-8 w-8 text-white" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold text-white">
-                  Vacations Programmées
-                </h1>
-                <p className="text-sm text-amber-100">
-                  Gestion des vacations programmées
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-6">
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-amber-100">Connecté en tant que</p>
-                <p className="font-semibold text-white">Administrateur</p>
-              </div>
-              <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-amber-100">Heure</p>
-                <p className="font-mono font-semibold text-white">
-                  {new Date().toLocaleTimeString("fr-FR")}
-                </p>
-              </div>
-              <ThemeToggle />
-              <Button
-                variant="outline"
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
-              >
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+      <AdminTopBar
+        title="Vacations Programmées"
+        subtitle="Gestion des vacations programmées"
+        icon={CalendarIcon}
+        showBackButton
+      />
 
-      <div className="p-8">
+      <div className="p-8 pt-28">
         <Tabs defaultValue="list" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="list">Liste</TabsTrigger>
