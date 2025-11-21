@@ -56,7 +56,6 @@ export const laneService = {
   async getAll(): Promise<Lane[]> {
      try {
     const token = localStorage.getItem("authToken");
-   console.log(token)
     if (!token) {
       throw new Error("Utilisateur non authentifié");
     }
