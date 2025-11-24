@@ -60,43 +60,7 @@ export const mockCashiers: Cashier[] = [
   },
 ];
 
-// Mock Lanes
-export const mockLanes: Lane[] = [
-  {
-    id: "l1",
-    name: "Voie 1",
-    code: "1",
-    type: "automatic",
-    status: "active",
-    direction: "entry",
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-01"),
-  },
-  {
-    id: "l2",
-    name: "Voie 2",
-    code: "2",
-    type: "mixed",
-    status: "active",
-    direction: "entry",
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-01"),
-  },
-  
-];
-// Mock Sites
-export const mockSites: Site[] = [
-  {
-    id: "l1",
-    name: "Site 1",
-    code: "",
-  },
-  {
-    id: "l1",
-    name: "Site 1",
-    code: '',
-  },
-];
+
 
 // Mock Vehicle Categories
 export const mockVehicleCategories: VehicleCategory[] = [
@@ -160,7 +124,6 @@ export const mockVacations: Vacation[] = [
     vacationTypeId: "vt1",
     vacationType: mockVacationTypes[0],
     laneId: "l1",
-    lane: mockLanes[0],
     cashierId: "c1",
     cashier: mockCashiers[0],
     startTime: new Date(),
@@ -176,7 +139,6 @@ export const mockVacations: Vacation[] = [
     vacationTypeId: "vt1",
     vacationType: mockVacationTypes[0],
     laneId: "l2",
-    lane: mockLanes[1],
     cashierId: "c2",
     cashier: mockCashiers[1],
     startTime: new Date(),
@@ -206,7 +168,6 @@ export function generateMockTransactions(count: number = 50): Transaction[] {
     const randomHoursAgo = Math.floor(Math.random() * 24);
     const timestamp = new Date(now.getTime() - randomHoursAgo * 60 * 60 * 1000);
 
-    const lane = mockLanes[Math.floor(Math.random() * mockLanes.length)];
     const cashier =
       mockCashiers[Math.floor(Math.random() * mockCashiers.length)];
     const category =
@@ -218,8 +179,7 @@ export function generateMockTransactions(count: number = 50): Transaction[] {
 
     transactions.push({
       id: `t${i + 1}`,
-      laneId: lane.id,
-      lane,
+      laneId: "",
       cashierId: cashier.id,
       cashier,
       vacationId: vacation.id,

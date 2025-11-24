@@ -22,7 +22,6 @@ import {
   VacationSessionResponseLogDTO,
 } from "@/types";
 import {
-  mockLanes,
   mockVehicleCategories,
   mockCashiers,
   mockUsers,
@@ -33,16 +32,11 @@ import {
   mockSettlements,
   mockCashCounts,
   mockCashierDeclarations,
-  mockSites,
 } from "./mockData";
 import { da } from "date-fns/locale";
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// In-memory storage for mock data
-let lanes = [...mockLanes];
-let sites = [...mockSites];
 
 let categories = [...mockVehicleCategories];
 let cashiers = [...mockCashiers];
@@ -58,7 +52,7 @@ export const laneService = {
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-      ///  throw new Error("Utilisateur non authentifié");
+        throw new Error("Utilisateur non authentifié");
       }
 
       const response = await fetch(`${API_URL}/api/lanes`, {
@@ -76,24 +70,52 @@ export const laneService = {
         );
       }
 
-      const apiData: Lane[] = await response.json();
-      return apiData;
-    } catch (error) {
-      if (error instanceof Error) {
-        throw error;
-      }
-      throw new Error("Erreur de connexion");
+    const apiData: Lane[] = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
     }
+    throw new Error("Erreur de connexion");
+  }
   },
 
   async getById(id: string): Promise<Lane | undefined> {
-    await delay(200);
-    return lanes.find((l) => l.id === id);
+     try {
+    const token = localStorage.getItem("authToken");
+   console.log(token)
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+    const response = await fetch(`${API_URL}/api/lanes/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
+    }
+
+    const apiData: Lane = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+   
   },
 
   async create(data: Lane): Promise<Lane> {
-    console.log(data);
-    try {
+ try {
       const token = localStorage.getItem("authToken");
       console.log(token);
       const response = await fetch(`${API_URL}/api/lanes`, {
@@ -130,46 +152,46 @@ export const laneService = {
   },
 
   async update(id: string, data: Partial<Lane>): Promise<Lane> {
-    await delay(400);
-    const index = lanes.findIndex((l) => l.id === id);
-    if (index === -1) throw new Error("Lane not found");
-    lanes[index] = { ...lanes[index], ...data, updatedAt: new Date() };
-    return lanes[index];
+    try{
+
+    const tokens = localStorage.getItem("authToken");
+      const response = await fetch(`${API_URL}/api/lanes/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+           Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Lane = await response.json();
+
+      const site = {
+        id: apiData.id,
+        name: apiData.name,
+        code: apiData.code,
+      };
+
+      return apiData;
+      
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
   },
 
   async delete(id: string): Promise<void> {
-    await delay(300);
-    lanes = lanes.filter((l) => l.id !== id);
+   
   },
 
-  async getLaneStatus(): Promise<LaneStatus[]> {
-    await delay(400);
-    return lanes.map((lane) => {
-      const laneVacation = vacations.find(
-        (v) => v.laneId === lane.id && v.status === "active"
-      );
-      const laneTransactions = transactions.filter((t) => t.laneId === lane.id);
-      const todayTransactions = laneTransactions.filter((t) => {
-        const today = new Date();
-        return t.timestamp.toDateString() === today.toDateString();
-      });
+  async getLaneStatus() {
 
-      return {
-        laneId: lane.id,
-        lane,
-        status:
-          lane.status === "active"
-            ? laneVacation
-              ? "operational"
-              : "idle"
-            : "closed",
-        currentCashier: laneVacation?.cashier,
-        currentVacation: laneVacation,
-        todayRevenue: todayTransactions.reduce((sum, t) => sum + t.amount, 0),
-        todayTransactions: todayTransactions.length,
-        lastTransaction: todayTransactions[0]?.timestamp,
-      };
-    });
   },
 };
 
@@ -257,7 +279,9 @@ export const cashierService = {
     if (!response.ok) {
       throw new Error("Failed to fetch users");
     }
-    return response.json();
+    const responseData = response.json();
+    console.log("response",responseData)
+    return responseData
   },
 
   async getAllPaginate(
@@ -485,14 +509,18 @@ export const vacationTypeService = {
   async getAll(): Promise<VacationType[]> {
     const tokens = localStorage.getItem("authToken");
     const response = await fetch(`${API_URL}/api/sessions/types`, {
+      method: "GET",
       headers: {
+       "Content-Type": "application/json",
         Authorization: `Bearer ${tokens}`,
       },
     });
     if (!response.ok) {
       throw new Error("Failed to fetch vacation types");
     }
-    return response.json();
+    const responseData = response.json();
+    console.log("res type",responseData)
+    return  responseData
   },
 
   async create(
@@ -564,7 +592,7 @@ export const vacationService = {
   async getActive(): Promise<Vacation[]> {
     await delay(300);
     return vacations
-      .filter((v) => v.status === "active")
+      .filter((v) => v.status === "open")
       .map((v) => ({
         ...v,
         vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
@@ -575,35 +603,21 @@ export const vacationService = {
 
   async getActiveByCashier(cashierId: string): Promise<Vacation | undefined> {
     await delay(300);
-
-      const tokens = localStorage.getItem("authToken");
-    const response = await fetch(`${API_URL}/api/sessions/get-cashier-id/${cashierId}`, {
-      headers: {
-        Authorization: `Bearer ${tokens}`,
-      },
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch vacation types");
+    const vacation = vacations.find(
+      (v) => v.caissierId === cashierId && v.status === "open"
+    );
+    if (vacation) {
+      return {
+        ...vacation,
+        vacationType: vacationTypes.find(
+          (vt) => vt.id === vacation.vacationTypeId
+        ),
+        lane: lanes.find((l) => l.id === vacation.laneId),
+        cashier: cashiers.find((c) => c.id === vacation.caissierId),
+      };
     }
-    return response.json();
+    return undefined;
   },
-
-  async getSessionVacationByLane(laneId:string):Promise<VacationSessionResponseLogDTO>{
-
-    const response = await fetch(`${API_URL}/api/sessions/get-lane/${laneId}`, {
-        headers: {
-          "Content-Type": "application/json",
-        }
-      })
-
-      if (!response.ok) {
-        throw new Error(`Erreur API: ${response.status}`)
-      }
-
-      return await response.json()
-  },
-
-
 
   async create(data: any): Promise<Vacation> {
     await delay(400);
@@ -830,7 +844,7 @@ export const dashboardService = {
     const totalTransactions = todayTransactions.length;
     const activeLanes = lanes.filter((l) => l.status === "active").length;
     const activeVacations = vacations.filter(
-      (v) => v.status === "active"
+      (v) => v.status === "open"
     ).length;
 
     // Revenue by category
@@ -886,6 +900,7 @@ export const dashboardService = {
 // Report Service
 export const reportService = {
   async getCashierReport(
+    date:string,
     cashierId: string,
     filters: ReportFilters
   ): Promise<CashierReport> {
@@ -898,7 +913,7 @@ export const reportService = {
       ...filters,
       cashierId,
     });
-    const cashierVacations = vacations.filter((v) => v.cashierId === cashierId);
+    const cashierVacations = vacations.filter((v) => v.caissierId === cashierId);
 
     const totalRevenue = cashierTransactions.reduce(
       (sum, t) => sum + t.amount,
@@ -1061,8 +1076,8 @@ export const settlementService = {
       id: `s${mockSettlements.length + 1}`,
       vacationId: data.vacationId,
       vacation,
-      cashierId: vacation.cashierId,
-      cashier: cashiers.find((c) => c.id === vacation.cashierId),
+      cashierId: vacation.caissierId,
+      cashier: cashiers.find((c) => c.id === vacation.caissierId),
       systemRevenue,
       declaredRevenue,
       difference: declaredRevenue - systemRevenue,
@@ -1145,7 +1160,7 @@ export const siteService = {
 
   async getById(id: string): Promise<Site | undefined> {
     await delay(200);
-    return sites.find((l) => l.id === id);
+    return ;
   },
 
   async create(data: Site): Promise<Site> {
@@ -1215,9 +1230,10 @@ export const siteService = {
   },
 
   async delete(id: string): Promise<void> {
-    await delay(300);
-    sites = sites.filter((l) => l.id !== id);
+   
   },
+
+
 };
 
 function getEmptyCashCount(): CashCount {

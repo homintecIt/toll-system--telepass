@@ -28,9 +28,17 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Download, FileText, Printer, Search, Eye } from "lucide-react";
-import { AdminTopBar } from "@/components/admin/AdminTopBar";
-import { Cashier, Lane, VehicleCategory, Vacation, Transaction } from "@/types";
+import {
+  ArrowLeft,
+  Download,
+  FileText,
+  Printer,
+  LogOut,
+  Search,
+  Eye,
+} from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { Cashier, Lane, VehicleCategory, Vacation, Transaction, VacationType } from "@/types";
 import {
   cashierService,
   laneService,
@@ -38,8 +46,10 @@ import {
   reportService,
   vacationService,
   transactionService,
+  vacationTypeService,
 } from "@/services/apiService";
 import { toast } from "sonner";
+import { AdminTopBar } from "@/components/admin/AdminTopBar";
 
 export default function ReportsPage() {
   return (
@@ -53,13 +63,14 @@ function ReportsContent() {
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
+  const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
   const [vacations, setVacations] = useState<Vacation[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [filters, setFilters] = useState({
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().split("T")[0],
+    vacationType: "",
     cashierId: "",
     laneId: "all",
     categoryId: "all",
@@ -78,13 +89,16 @@ function ReportsContent() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [cashiersData, lanesData, categoriesData, vacationsData] =
+      const [vacationTypesData,cashiersData, lanesData, categoriesData, vacationsData] =
         await Promise.all([
+          vacationTypeService.getAll(),
           cashierService.getAll(),
           laneService.getAll(),
           categoryService.getAll(),
           vacationService.getAll(),
+         
         ]);
+      setVacationTypes(vacationTypesData);
       setCashiers(cashiersData);
       setLanes(lanesData);
       setCategories(categoriesData);
@@ -96,12 +110,25 @@ function ReportsContent() {
     }
   };
 
+  const loadVacationsOfSelectedDate = async () => {
+  try {
+    const vacations = await vacationService.getActiveByDate(filters.date);
+    if(!vacations){
+      return
+    }
+    setVacations(vacations);
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+
   const loadTransactions = async () => {
     try {
       setLoadingTransactions(true);
       const apiFilters = {
-        startDate: new Date(filters.startDate),
-        endDate: new Date(filters.endDate),
+        date: new Date(filters.date),
+        //endDate: new Date(filters.endDate),
         cashierId: filters.cashierId || undefined,
         laneId: filters.laneId !== "all" ? filters.laneId : undefined,
         vehicleCategoryId:
@@ -154,9 +181,8 @@ function ReportsContent() {
         return;
       }
 
-      const report = await reportService.getCashierReport(filters.cashierId, {
-        startDate: new Date(filters.startDate),
-        endDate: new Date(filters.endDate),
+      const report = await reportService.getCashierReport(filters.date,filters.cashierId, {
+        
         laneId: filters.laneId !== "all" ? filters.laneId : undefined,
         vehicleCategoryId:
           filters.categoryId !== "all" ? filters.categoryId : undefined,
@@ -215,32 +241,62 @@ function ReportsContent() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-4 gap-2">
                   <div className="space-y-2">
-                    <Label htmlFor="startDate">Date de début</Label>
+                    <Label htmlFor="date">Date</Label>
                     <Input
-                      id="startDate"
+                      id="date"
                       type="date"
-                      value={filters.startDate}
+                      value={filters.date}
                       onChange={(e) =>
-                        setFilters({ ...filters, startDate: e.target.value })
+                        setFilters({ ...filters, date: e.target.value })
                       }
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="endDate">Date de fin</Label>
-                    <Input
-                      id="endDate"
-                      type="date"
-                      value={filters.endDate}
-                      onChange={(e) =>
-                        setFilters({ ...filters, endDate: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
+                  <Label htmlFor="vacationType">Type de vacation</Label>
+                  <Select
+                    value={filters.vacationType}
+                    onValueChange={(value) =>
+                      setFilters({ ...filters, vacationType: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Type vacation" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Choisir le type de vacation</SelectItem>
+                      {vacationTypes.map((vacationType) => (
+                        <SelectItem key={vacationType.id} value={String(vacationType.id)}>
+                          {vacationType.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                 </div>
+                     <div className="space-y-2">
+                  <Label htmlFor="lane">Voie</Label>
+                  <Select
+                    value={filters.laneId}
+                    onValueChange={(value) =>
+                      setFilters({ ...filters, laneId: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Toutes les voies" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      {lanes.map((lane) => (
+                        <SelectItem key={lane.id} value={String(lane.id)}> 
+                        {lane.name}
+                      </SelectItem>
 
-                <div className="space-y-2">
+                      ))}
+                    </SelectContent>
+                  </Select>
+                 </div>
+                     <div className="space-y-2">
                   <Label htmlFor="cashier">Caissier</Label>
                   <Select
                     value={filters.cashierId}
@@ -254,37 +310,17 @@ function ReportsContent() {
                     <SelectContent>
                       {cashiers.map((cashier) => (
                         <SelectItem key={cashier.id} value={cashier.id}>
-                          {cashier.user?.firstName} {cashier.user?.lastName} (
-                          {cashier.employeeNumber})
+                          {cashier?.fullName} (
+                          {cashier.pseudo})
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="lane">Voie (optionnel)</Label>
-                  <Select
-                    value={filters.laneId}
-                    onValueChange={(value) =>
-                      setFilters({ ...filters, laneId: value })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Toutes les voies" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
-                      {lanes.map((lane) => (
-                        <SelectItem key={lane.id} value={lane.id}>
-                          {lane.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
+             
+               
+              {/*    <div className="space-y-2">
                   <Label htmlFor="category">Catégorie (optionnel)</Label>
                   <Select
                     value={filters.categoryId}
@@ -298,15 +334,16 @@ function ReportsContent() {
                     <SelectContent>
                       <SelectItem value="all">Toutes les catégories</SelectItem>
                       {categories.map((category) => (
-                        <SelectItem key={category.id} value={category.id}>
-                          {category.name}
+                        <SelectItem key={category.id} value={String(category.id)}>
+                          {category.label}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
-                </div>
+                 </div> */}
+                 </div>
 
-                <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                 <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
                   <Button
                     onClick={generateReport}
                     className="flex-1 bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white shadow-lg"
@@ -323,8 +360,8 @@ function ReportsContent() {
                     Télécharger PDF
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+               </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
               <Card className="border-l-4 border-l-purple-500 bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 border-0 shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
@@ -416,8 +453,8 @@ function ReportsContent() {
                         {vacations.map((vacation) => (
                           <SelectItem key={vacation.id} value={vacation.id}>
                             {vacation.vacationType?.name} -{" "}
-                            {vacation.cashier?.user?.firstName}{" "}
-                            {vacation.cashier?.user?.lastName}
+                            {vacation.cashier?.fullName}{" "}
+                            {vacation.cashier?.pseudo}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -534,7 +571,7 @@ function ReportsContent() {
                                 </Badge>
                               </TableCell>
                               <TableCell>
-                                {transaction.vehicleCategory?.name}
+                                {transaction.vehicleCategory?.label}
                               </TableCell>
                               <TableCell>{transaction.plate || "-"}</TableCell>
                               <TableCell>
