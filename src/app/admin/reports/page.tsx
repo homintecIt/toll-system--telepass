@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
+import { debounce } from "lodash";
 import {
   Card,
   CardContent,
@@ -70,8 +71,8 @@ function ReportsContent() {
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [filters, setFilters] = useState({
     date: new Date().toISOString().split("T")[0],
-    vacationType: "",
-    cashierId: "",
+    vacationTypeId: "all",
+    cashierId: "all",
     laneId: "all",
     categoryId: "all",
   });
@@ -82,35 +83,48 @@ function ReportsContent() {
     priceMax: "",
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [vacationTypesData,cashiersData, lanesData, categoriesData, vacationsData] =
-        await Promise.all([
-          vacationTypeService.getAll(),
-          cashierService.getAll(),
-          laneService.getAll(),
-          categoryService.getAll(),
-          vacationService.getAll(),
-         
-        ]);
-      setVacationTypes(vacationTypesData);
-      setCashiers(cashiersData);
-      setLanes(lanesData);
-      setCategories(categoriesData);
-      setVacations(vacationsData);
-    } catch (error) {
-      console.error("Error loading data:", error);
-    } finally {
-      setLoading(false);
-    }
+
+const loadData = useCallback(async () => {
+  const apiFilters = {
+    date: filters.date,
+    cashierId: filters.cashierId !== "all" ? filters.cashierId : undefined,
+    laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+    vacationTypeId: filters.vacationTypeId !== "all" ? filters.vacationTypeId : undefined,
   };
+  try {
+    setLoading(true);
+    const [vacationTypesData, lanesData, cashiersData, categoriesData, vacationsData] =
+      await Promise.all([
+        vacationTypeService.getAll(),
+        laneService.getAllLaneByFilters(apiFilters),
+        cashierService.getAllCashierByFilter(apiFilters),
+        categoryService.getAll(),
+        vacationService.getAll(),
+      ]);
+    setVacationTypes(vacationTypesData);
+    setLanes(lanesData);
+    setCashiers(cashiersData);
+    setCategories(categoriesData);
+    setVacations(vacationsData);
+  } catch (error) {
+    console.error("Error loading data:", error);
+  } finally {
+    setLoading(false);
+  }
+}, [filters]);
 
-  const loadVacationsOfSelectedDate = async () => {
+// Debounce une seule fois à la création du composant
+const debouncedLoadData = useMemo(() => debounce(loadData, 300), [loadData]);
+
+useEffect(() => {
+  debouncedLoadData();
+  return () => {
+    debouncedLoadData.cancel();
+  };
+}, [debouncedLoadData]);
+
+  const loadVacationsOfSelectedDateAndVacationType = async () => {
   try {
     const vacations = await vacationService.getActiveByDate(filters.date);
     if(!vacations){
@@ -254,11 +268,11 @@ function ReportsContent() {
                     />
                   </div>
                   <div className="space-y-2">
-                  <Label htmlFor="vacationType">Type de vacation</Label>
+                  <Label htmlFor="vacationTypeId">Type de vacation</Label>
                   <Select
-                    value={filters.vacationType}
+                    value={filters.vacationTypeId}
                     onValueChange={(value) =>
-                      setFilters({ ...filters, vacationType: value })
+                      setFilters({ ...filters, vacationTypeId: value })
                     }
                   >
                     <SelectTrigger>
@@ -286,7 +300,7 @@ function ReportsContent() {
                       <SelectValue placeholder="Toutes les voies" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      <SelectItem value="all">Choisir la voie</SelectItem>
                       {lanes.map((lane) => (
                         <SelectItem key={lane.id} value={String(lane.id)}> 
                         {lane.name}
@@ -308,6 +322,7 @@ function ReportsContent() {
                       <SelectValue placeholder="Sélectionner un caissier" />
                     </SelectTrigger>
                     <SelectContent>
+                    <SelectItem value="all">Selectionner le caissier</SelectItem>
                       {cashiers.map((cashier) => (
                         <SelectItem key={cashier.id} value={cashier.id}>
                           {cashier?.fullName} (

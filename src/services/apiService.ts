@@ -49,7 +49,6 @@ export const laneService = {
   async getAll(): Promise<Lane[]> {
      try {
     const token = localStorage.getItem("authToken");
-   console.log(token)
     if (!token) {
       throw new Error("Utilisateur non authentifié");
     }
@@ -80,6 +79,45 @@ export const laneService = {
   }
   },
 
+    async getAllLaneByFilters(apiFilters: {
+    date?: string;
+    cashierId?: string;
+    laneId?: string;
+    vacationTypeId?: string;
+  }): Promise<Lane[]> {
+    console.log(apiFilters)
+     try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+   const response = await fetch(`${API_URL}/api/lanes/active`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(apiFilters),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des voies actives"
+        );
+      }
+
+    const apiData: Lane[] = await response.json();
+    return apiData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+  },
   async getById(id: string): Promise<Lane | undefined> {
      try {
     const token = localStorage.getItem("authToken");
@@ -280,6 +318,28 @@ export const cashierService = {
     }
     const responseData = response.json();
     console.log("response",responseData)
+    return responseData
+  },
+  
+  async getAllCashierByFilter(apiFilters: {
+    date?: string;
+    laneId?: string;
+    vacationTypeId?: string;
+  }): Promise<Cashier[]> {
+    const tokens = localStorage.getItem("authToken");
+    const url = `${API_URL}/api/users/cashier/active`;
+    const response = await fetch(url, {
+      method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${tokens}`,
+        },
+        body: JSON.stringify(apiFilters),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    const responseData = response.json();
     return responseData
   },
 
@@ -691,7 +751,7 @@ export const vacationService = {
       throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
     }
 
-    const apiData: Vacation = await response.json();
+    const apiData: Vacation[] = await response.json();
     return apiData;
 
   } catch (error) {
