@@ -25,6 +25,8 @@ import {
   Mic,
   Volume2,
   ArrowLeft,
+  Wifi,
+  WifiOff,
 } from "lucide-react";
 import { Vacation, VehicleCategory } from "@/types";
 import {
@@ -96,10 +98,11 @@ function BoothContent() {
   const [isListening, setIsListening] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
+  const [isOnline, setIsOnline] = useState(true);
+  const [serverConnected, setServerConnected] = useState(true);
 
   useEffect(() => {
     if (user) {
-      console.log("use",user)
       loadData();
     }
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -135,7 +138,7 @@ function BoothContent() {
       const categoryIndex = parseInt(categoryMatch[1] || categoryMatch[2]) - 1;
       if (categories[categoryIndex]) {
         setSelectedCategory(categories[categoryIndex].id);
-       // speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
+        // speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
       }
       return;
     }
@@ -154,7 +157,7 @@ function BoothContent() {
     // Mode switching
     if (command.includes("automatique")) {
       setMode("automatic");
-     // speak("Mode automatique activé");
+      // speak("Mode automatique activé");
       return;
     }
 
@@ -167,7 +170,7 @@ function BoothContent() {
     // Emergency mode
     if (command.includes("urgence") || command.includes("emergency")) {
       setEmergencyMode(true);
-     /// speak("Mode urgence activé");
+      /// speak("Mode urgence activé");
       return;
     }
   };
@@ -236,19 +239,28 @@ function BoothContent() {
     try {
       setLoading(true);
 
-      // Find cashier ID from user
-      const cashierId = user?.id;
+    // Find cashier ID from user
+    const cashierId = user?.id;
+    const sessionData = localStorage.getItem("session");
+    const sessions = sessionData ? JSON.parse(sessionData) : null;
 
-      // Load active vacation
-      const activeVacation = await vacationService.getActiveByCashier(
-        cashierId!
-      );
+    if (!sessions?.id) {
+      router.push("/lane/login");
+      return;
+    } 
+
+    // Load active vacation
+    const activeVacation = await vacationService.getActiveByCashier(
+      sessions.id
+    );
 
       if (!activeVacation) {
         // No active vacation - redirect to vacation start
         router.push("/lane/no-vacation");
         return;
       }
+
+      console.log("cativation",activeVacation)
 
       setVacation(activeVacation);
       setRevenue(activeVacation.totalRevenue || 0);
@@ -273,7 +285,7 @@ function BoothContent() {
       const category = categories.find((c) => c.id === categoryId);
       if (!category) return;
 
-      console.log('okokokok+++++++',vacation);
+      console.log("okokokok+++++++", vacation);
 
       // Create transaction
       await transactionService.create({
@@ -390,7 +402,7 @@ function BoothContent() {
             <div class="total">
               <div class="row">
                 <span>MONTANT:</span>
-                <span>${category.amount.toFixed(2)} €</span>
+                <span>${category.amount.toFixed(2)} FCFA</span>
               </div>
             </div>
           </div>
@@ -429,7 +441,9 @@ function BoothContent() {
     );
   }
 
-  const selectedCategoryObj = selectedCategory ? categories.find(c => c.id === selectedCategory) : null;
+  const selectedCategoryObj = selectedCategory
+    ? categories.find((c) => c.id === selectedCategory)
+    : null;
 
   return (
     <div
@@ -450,21 +464,18 @@ function BoothContent() {
       >
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
-          
             <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
             <Badge
-              variant={vacation?.status === "active" ? "default" : "secondary"}
+              variant={vacation?.lane?.status === "open" ? "default" : "secondary"}
             >
-              {vacation?.status === "active" ? "Actif" : "Fermé"}
+              {vacation?.lane?.status === "open" ? "Actif" : "Fermé"}
             </Badge>
           </div>
 
           <div className="flex items-center space-x-4">
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Caissier</p>
-              <p className="font-semibold">
-                {user?.fullName} {user?.pseudo}
-              </p>
+              <p className="font-semibold">{vacation?.caissier?.fullName}</p>
             </div>
             <div className="text-right">
               <p className="text-sm text-muted-foreground">Heure</p>
@@ -474,26 +485,40 @@ function BoothContent() {
             </div>
             <ThemeToggle />
 
+            {/* Network Status Indicator */}
+            <div className="flex items-center space-x-2">
+              {isOnline ? (
+                <Wifi className="h-5 w-5 text-green-500" />
+              ) : (
+                <WifiOff className="h-5 w-5 text-red-500" />
+              )}
+              <span
+                className={`text-sm font-medium ${isOnline ? "text-green-600" : "text-red-600"}`}
+              >
+                {isOnline ? "Connecté" : "Hors ligne"}
+              </span>
+            </div>
+
             {/* Voice Command Button */}
-            <Button
+           {/*  <Button
               variant={isListening ? "destructive" : "outline"}
               size="sm"
               onClick={startVoiceRecognition}
               className={isListening ? "animate-pulse" : ""}
             >
               <Mic className="h-4 w-4" />
-            </Button>
+            </Button> */}
 
             {/* Emergency Button */}
-            <Button
+            {/*   <Button
               variant="destructive"
               size={emergencyMode ? "lg" : "sm"}
               onClick={() => {
                 setEmergencyMode(!emergencyMode);
                 if (!emergencyMode) {
                   //speak(
-                    "Mode urgence activé. Boutons agrandis et messages vocaux disponibles."
-                 // );
+                  ("Mode urgence activé. Boutons agrandis et messages vocaux disponibles.");
+                  // );
                 } else {
                   //speak("Mode urgence désactivé.");
                 }
@@ -501,7 +526,7 @@ function BoothContent() {
               className="font-bold"
             >
               🚨 URGENCE
-            </Button>
+            </Button> */}
 
             <Button
               variant="outline"
@@ -717,11 +742,7 @@ function BoothContent() {
                                         : "bg-red-100 dark:bg-red-900"
                               }`}
                             >
-                              {category.axle && category.axle <= 2 ? (
-                                <Car className="h-12 w-12" />
-                              ) : (
-                                <Truck className="h-12 w-12" />
-                              )}
+                              <img src={category.icon} alt="" />
                             </div>
                           );
                         })()}
@@ -815,7 +836,7 @@ function BoothContent() {
                     </p>
                     {lastValidatedTransaction ? (
                       <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                        {lastValidatedTransaction.amount.toFixed(2)} €
+                        {lastValidatedTransaction.amount.toFixed(2)} FCFA
                       </p>
                     ) : (
                       <p className="text-4xl font-bold text-red-500">!</p>
@@ -904,7 +925,7 @@ function BoothContent() {
                 variant={mode === "manual" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("manual");
-                 // speak("Mode manuel activé");
+                  // speak("Mode manuel activé");
                 }}
                 className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
               >
@@ -950,7 +971,7 @@ function BoothContent() {
                     } ${emergencyMode ? "p-6" : "p-2"}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
-                     // speak(`Catégorie ${category.label} sélectionnée`);
+                      // speak(`Catégorie ${category.label} sélectionnée`);
                     }}
                   >
                     <div className="flex items-center justify-between mb-1">
@@ -1057,13 +1078,10 @@ function BoothContent() {
             )}
 
             {/* Quick Actions */}
-            <div className="flex gap-4">
-              
-            </div>
+            <div className="flex gap-4"></div>
           </div>
         </div>
       </div>
     </div>
   );
 }
-

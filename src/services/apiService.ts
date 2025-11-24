@@ -19,6 +19,7 @@ import {
   Role,
   ApiLoginResponse,
   Site,
+  VacationSessionResponseLogDTO,
 } from "@/types";
 import {
   mockLanes,
@@ -57,7 +58,7 @@ export const laneService = {
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-        throw new Error("Utilisateur non authentifié");
+      ///  throw new Error("Utilisateur non authentifié");
       }
 
       const response = await fetch(`${API_URL}/api/lanes`, {
@@ -576,7 +577,7 @@ export const vacationService = {
     await delay(300);
 
       const tokens = localStorage.getItem("authToken");
-    const response = await fetch(`${API_URL}/api/sessions/get-cashier/${cashierId}`, {
+    const response = await fetch(`${API_URL}/api/sessions/get-cashier-id/${cashierId}`, {
       headers: {
         Authorization: `Bearer ${tokens}`,
       },
@@ -586,6 +587,23 @@ export const vacationService = {
     }
     return response.json();
   },
+
+  async getSessionVacationByLane(laneId:string):Promise<VacationSessionResponseLogDTO>{
+
+    const response = await fetch(`${API_URL}/api/sessions/get-lane/${laneId}`, {
+        headers: {
+          "Content-Type": "application/json",
+        }
+      })
+
+      if (!response.ok) {
+        throw new Error(`Erreur API: ${response.status}`)
+      }
+
+      return await response.json()
+  },
+
+
 
   async create(data: any): Promise<Vacation> {
     await delay(400);
