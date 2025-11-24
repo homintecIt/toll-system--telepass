@@ -51,7 +51,7 @@ export interface Lane {
   siteId?: string;
   code: string;
   type: "manual" | "automatic" | "mixed";
-  status: "open" | "inactive" | "maintenance" | "closed";
+  status: "open" | "inactive" | "maintenance" | "closed" | "active";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
@@ -131,7 +131,7 @@ export interface Vacation {
   date: Date;
   startDatetime: Date;
   endTime?: Date;
-  status: "open" | "closed" | "cancelled" | "scheduled";
+  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
