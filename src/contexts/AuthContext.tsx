@@ -6,8 +6,9 @@ import { authService } from '@/services/authService';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType extends AuthState {
-  login: (credentials: LoginCredentials) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<LoginResponse>;
   logout: () => void;
+  logoutCaissier: (sessionId: string) => Promise<void>;
   hasRole: (roles: UserRole | UserRole[]) => boolean;
   checkPermission: (permission: string) => boolean;
 }
@@ -47,7 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const login = async (credentials: LoginCredentials) => {
+  const login = async (credentials: LoginCredentials):Promise<LoginResponse> => {
     try {
       const response: LoginResponse = await authService.login(credentials);
       // Store auth data
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: true,
         isLoading: false,
       });
+      return response;
     } catch (error) {
       console.error('Login error:', error);
       throw error;
@@ -75,6 +77,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: false,
       isLoading: false,
     });
+  };
+
+
+  const logoutCaissier = async (sessionId: string) => {
+    try {
+      await authService.logoutCaissier(sessionId);
+      localStorage.removeItem('authToken');
+      localStorage.removeItem('authUser');
+      setAuthState({
+        user: null,
+        token: null,
+        isAuthenticated: false,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error('Logout error:', error);
+      throw error;
+    }
   };
 
   const hasRole = (roles: UserRole | UserRole[] ): boolean => {
@@ -111,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, logout, hasRole, checkPermission }}>
+    <AuthContext.Provider value={{ ...authState, login, logout,logoutCaissier, hasRole, checkPermission }}>
       {children}
     </AuthContext.Provider>
   );

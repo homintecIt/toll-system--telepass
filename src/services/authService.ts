@@ -1,10 +1,8 @@
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
 
-  const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
+const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
 
 export const authService = {
-  
-
   async login(credentials: LoginCredentials): Promise<LoginResponse> {
     try {
       const response = await fetch(`${API_URL}/auth/login`, {
@@ -46,11 +44,38 @@ export const authService = {
     }
   },
 
+  async logoutCaissier(sessionId: string): Promise<any> {
+    const tokens = localStorage.getItem("authToken");
+
+    try {
+      const response = await fetch(`${API_URL}/api/sessions/${sessionId}/end`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tokens}`,
+        },
+      });
+      console.log("okooko",response)
+
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData = await response.json();
+
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      console.log("okooko",error)
+      throw new Error("Erreur de connexion");
+    }
+  },
   async validateToken(token: string): Promise<boolean> {
     await delay(300);
     return token.startsWith("mock_token_");
   },
-
 };
 
 // Simulate API delay
