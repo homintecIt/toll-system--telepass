@@ -124,7 +124,7 @@ useEffect(() => {
   };
 }, [debouncedLoadData]);
 
-  const loadVacationsOfSelectedDateAndVacationType = async () => {
+/*   const loadVacationsOfSelectedDateAndVacationType = async () => {
   try {
     const vacations = await vacationService.getActiveByDate(filters.date);
     if(!vacations){
@@ -134,7 +134,7 @@ useEffect(() => {
   } catch (e) {
     console.error(e);
   }
-};
+}; */
 
 
   const loadTransactions = async () => {

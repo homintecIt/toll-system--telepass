@@ -712,20 +712,6 @@ export const vacationService = {
 
 
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => null);
-      throw new Error(errorData?.message || "Erreur lors de la récupération des sites");
-    }
-
-    const apiData: Vacation = await response.json();
-    return apiData;
-
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
-    }
-    throw new Error("Erreur de connexion");
-  },
   async create(data: any): Promise<Vacation> {
     await delay(400);
 

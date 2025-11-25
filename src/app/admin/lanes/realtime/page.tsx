@@ -307,9 +307,9 @@ function RealtimeLanesContent() {
                                 Caissier:{" "}
                               </span>
                               <span className="font-medium">
-                                {laneStatus.currentCashier.user?.firstName}{" "}
-                                {laneStatus.currentCashier.user?.lastName}
-                              </span>
+                                {laneStatus.currentCashier?.fullName}{" "}
+{/*                                 {laneStatus.currentCashier.user?.lastName}
+ */}                              </span>
                             </div>
                           </div>
                         )}

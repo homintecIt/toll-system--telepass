@@ -110,13 +110,14 @@ function LanesContent() {
 
   const handleEdit = (lane: Lane) => {
     setEditingLane(lane);
+    console.log(lane)
     setFormData({
       name: lane.name,
       code: lane.code,
       type: lane.type,
       status: lane.status,
       direction: lane.direction || "entry",
-      siteId: lane.siteId ?? "",
+      siteId: lane.toll?.id ?? "",
     });
     setIsDialogOpen(true);
   };
