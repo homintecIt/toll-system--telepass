@@ -26,8 +26,8 @@ export function ProtectedRoute({
       } else if (allowedRoles && !hasRole(allowedRoles)) {
         // User is authenticated but doesn't have required role
         // Redirect based on their role
-        if (user?.role === 'cashier') {
-          router.push('/lane');
+        if (user?.role?.name === 'PERCEPTEUR') {
+          router.push('/lane/booth');
         } else {
           router.push('/admin');
         }

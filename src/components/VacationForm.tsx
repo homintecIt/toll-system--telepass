@@ -99,7 +99,7 @@ export function VacationForm({
           vacationTypeId: formData.vacationTypeId,
           laneId: formData.laneId,
           caissierId: formData.cashierId,
-          startDatetime: startTime,
+          date: startTime,
           status: vacation.status,
           openingBalance: formData.openingBalance,
         });
@@ -109,7 +109,7 @@ export function VacationForm({
           vacationTypeId: formData.vacationTypeId,
           laneId: formData.laneId,
           caissierId: formData.cashierId,
-          startDatetime: startTime,
+          date: startTime,
           status: "scheduled",
           openingBalance: formData.openingBalance,
         });
@@ -207,10 +207,10 @@ export function VacationForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="startTime">Date et Heure de Début *</Label>
+        <Label htmlFor="startTime">Date *</Label>
         <Input
           id="startTime"
-          type="datetime-local"
+          type="date"
           value={formData.startTime}
           onChange={(e) =>
             setFormData({ ...formData, startTime: e.target.value })

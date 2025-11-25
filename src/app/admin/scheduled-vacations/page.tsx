@@ -329,13 +329,15 @@ function ScheduledVacationsContent() {
                       >
                         <SelectTrigger>
                           <SelectValue placeholder="Toutes les voies" />
-                        </SelectTrigger>
+                        </SelectTrigger>  
                         <SelectContent>
                           <SelectItem value="all">Toutes les voies</SelectItem>
                           {lanes.map((lane) => (
-                            <SelectItem key={lane.id} value={lane.id}>
-                              {lane.name}
-                            </SelectItem>
+                            lane.id && (
+                              <SelectItem key={lane.id} value={lane.id}>
+                                {lane.name}
+                              </SelectItem>
+                            )
                           ))}
                         </SelectContent>
                       </Select>
@@ -464,7 +466,7 @@ function ScheduledVacationsContent() {
                               </p>
                               <p className="text-lg font-semibold text-gray-900 dark:text-white">
                                 {new Date(
-                                  vacation.startDatetime
+                                  vacation.date
                                 ).toLocaleDateString("fr-FR")}
                               </p>
                             </div>

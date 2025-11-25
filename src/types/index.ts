@@ -1,3 +1,4 @@
+import { VacationType } from "./index";
 // User Roles
 export type UserRole = "admin" | "supervisor" | "cashier";
 
@@ -47,10 +48,10 @@ export interface Cashier {
 export interface Lane {
   id?: string;
   name: string;
-  siteId?: string,
+  siteId?: string;
   code: string;
   type: "manual" | "automatic" | "mixed";
-  status: "active" | "inactive" | "maintenance" | "closed";
+  status: "open" | "inactive" | "maintenance" | "closed" | "active";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
@@ -60,7 +61,7 @@ export interface Site {
   id: string;
   name: string;
   code: string;
-  status: string
+  status: string;
 }
 
 // Vehicle Category Entity
@@ -88,9 +89,9 @@ export interface VehicleDetection {
 // Transaction Entity
 export interface Transaction {
   id: string;
-  laneId: string;
+  laneId?: string;
   lane?: Lane;
-  cashierId: string;
+  cashierId?: string;
   cashier?: Cashier;
   vacationId: string;
   vacation?: Vacation;
@@ -125,11 +126,12 @@ export interface Vacation {
   vacationType?: VacationType;
   laneId: string;
   lane?: Lane;
-  cashierId: string;
-  cashier?: Cashier;
+  caissierId: string;
+  caissier?: Cashier;
+  date: Date;
   startDatetime: Date;
   endTime?: Date;
-  status: "active" | "closed" | "cancelled" | "scheduled";
+  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -323,4 +325,22 @@ export interface RolePermissions {
   role: UserRole;
   allowedMenus: string[]; // Array of menu IDs
   permissions: string[]; // Array of permission strings
+}
+
+export interface VacationSessionResponseLogDTO {
+  id: string;
+  vacationType: VacationType;
+
+  laneId: string;
+  laneName: string;
+
+  caissierId: string;
+  caissierName: string;
+  caissierEmail: string;
+
+  startDatetime: string | null;
+  endDatetime: string | null;
+
+  date: string; // ex: "2025-11-24"
+  status: string; // ex: "scheduled"
 }
