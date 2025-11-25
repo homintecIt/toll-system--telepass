@@ -29,6 +29,7 @@ import {
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LaneStatus } from "@/types";
 import { laneService } from "@/services/apiService";
+import { useLaneStatus } from "@/hooks/useLaneStatus";
 
 export default function RealtimeLanesPage() {
   return (
@@ -40,31 +41,29 @@ export default function RealtimeLanesPage() {
 
 function RealtimeLanesContent() {
   const router = useRouter();
-  const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
+  const { statuses: laneStatuses, refresh } = useLaneStatus();
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [lastUpdate, setLastUpdate] = useState(new Date());
 
+ /// console.log("statuses",statuses)
+  // Mise à jour de l'heure actuelle toutes les secondes
   useEffect(() => {
-    loadData();
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-      loadData(); // Refresh data every 3 seconds for real-time feel
-    }, 3000);
+    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const loadData = async () => {
-    try {
-      const data = await laneService.getLaneStatus();
-      setLaneStatuses(data);
-      setLastUpdate(new Date());
-    } catch (error) {
-      console.error("Error loading lane statuses:", error);
-    } finally {
+  // Mise à jour de la dernière mise à jour à chaque changement de données
+  useEffect(() => {
+    setLastUpdate(new Date());
+  }, [laneStatuses]);
+
+  // Gestion du chargement : définir loading à false une fois les données chargées
+  useEffect(() => {
+    if (laneStatuses && laneStatuses.length >= 0) {
       setLoading(false);
     }
-  };
+  }, [laneStatuses]);
 
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -120,7 +119,7 @@ function RealtimeLanesContent() {
             <div className="flex items-center space-x-4">
               <Button
                 variant="outline"
-                onClick={() => router.push("/admin/lanes")}
+                onClick={() => router.push("/admin")}
                 className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
@@ -259,7 +258,7 @@ function RealtimeLanesContent() {
                 </div>
                 <Button
                   variant="outline"
-                  onClick={loadData}
+                  onClick={refresh}
                   className="flex items-center gap-2"
                 >
                   <RefreshCw className="h-4 w-4" />
@@ -307,9 +306,8 @@ function RealtimeLanesContent() {
                                 Caissier:{" "}
                               </span>
                               <span className="font-medium">
-                                {laneStatus.currentCashier?.fullName}{" "}
-{/*                                 {laneStatus.currentCashier.user?.lastName}
- */}                              </span>
+                                {laneStatus.currentCashier.fullName}{" "}
+                              </span>
                             </div>
                           </div>
                         )}
@@ -322,7 +320,7 @@ function RealtimeLanesContent() {
                                 Recette
                               </p>
                               <p className="font-semibold text-green-600">
-                                {laneStatus.todayRevenue.toFixed(2)} €
+                                {laneStatus.todayRevenue.toFixed(2)} FCFA
                               </p>
                             </div>
                           </div>
@@ -346,10 +344,10 @@ function RealtimeLanesContent() {
                         <div>
                           <div className="flex justify-between text-xs text-muted-foreground mb-1">
                             <span>Activité</span>
-                            <span>{laneStatus.todayTransactions}/100</span>
+                            <span>{laneStatus.todayTransactions}/1000</span>
                           </div>
                           <Progress
-                            value={(laneStatus.todayTransactions / 100) * 100}
+                            value={laneStatus.todayTransactions}
                             className="h-2"
                           />
                         </div>
@@ -370,3 +368,4 @@ function RealtimeLanesContent() {
     </div>
   );
 }
+

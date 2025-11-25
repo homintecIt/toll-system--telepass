@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useServerStatus } from "@/hooks/useServerStatus";
 
 export default function BoothPage() {
   return (
@@ -75,7 +76,7 @@ function BoothContent() {
     "automatic"
   );
 
-   const [type, setType] = useState<"automatic" | "manual" | "mixed">(
+  const [type, setType] = useState<"automatic" | "manual" | "mixed">(
     "automatic"
   );
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
@@ -107,6 +108,15 @@ function BoothContent() {
   const [isOnline, setIsOnline] = useState(true);
   const [serverConnected, setServerConnected] = useState(true);
 
+  const config = {
+    urlServer: "http://localhost:8080"  // ou récupéré du storage etc.
+  };
+
+
+  const isUp = useServerStatus(config);
+
+
+  ////console.log("isUp",isUp);
   useEffect(() => {
     if (user) {
       loadData();
@@ -271,13 +281,19 @@ function BoothContent() {
       setVacation(activeVacation);
       if (activeVacation.lane?.type === "automatic") {
         setType("automatic");
+        setMode('automatic');
       }
       if (activeVacation.lane?.type === "manual") {
         setType("manual");
+        setMode('manual');
+
       }
 
       if (activeVacation.lane?.type === "mixed") {
+        setMode('automatic');
         setType("mixed");
+        setMode('mixed');
+
       }
 
       setRevenue(activeVacation.totalRevenue || 0);
@@ -302,8 +318,6 @@ function BoothContent() {
       const category = categories.find((c) => c.id === categoryId);
       if (!category) return;
 
-      console.log("okokokok+++++++", vacation);
-
       // Create transaction
       await transactionService.create({
         laneId: vacation.lane?.id,
@@ -312,7 +326,7 @@ function BoothContent() {
         vehicleCategoryId: category.id,
         amount: category.amount,
         paymentMethod: "cash",
-        mode,
+        mode: mode === "mixed" ? "manual" : mode,
         status: "completed",
         timestamp: new Date(),
       });
@@ -484,13 +498,13 @@ function BoothContent() {
             <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
             <Badge
               variant={
-                vacation?.status === "open" || vacation?.status === "ACTIVE"
+                vacation?.status === "open" || vacation?.status === "active"
                   ? "default"
                   : "secondary"
               }
             >
               {vacation?.lane?.status === "open" ||
-              vacation?.status === "ACTIVE"
+              vacation?.status === "active"
                 ? "Actif"
                 : "Fermé"}
             </Badge>
@@ -511,19 +525,19 @@ function BoothContent() {
 
             {/* Network Status Indicator */}
             <div className="flex items-center space-x-2">
-              {isOnline ? (
+              {isUp ? (
                 <Wifi className="h-5 w-5 text-green-500" />
               ) : (
                 <WifiOff className="h-5 w-5 text-red-500" />
               )}
               <span
-                className={`text-sm font-medium ${isOnline ? "text-green-600" : "text-red-600"}`}
+                className={`text-sm font-medium ${isUp ? "text-green-600" : "text-red-600"}`}
               >
-                {isOnline ? "Connecté" : "Hors ligne"}
+                {isUp ? "Connecté" : "Hors ligne"}
               </span>
             </div>
 
-            {/* Voice Command Button */}
+            {/* Voice Command Button 
             <Button
               variant={isListening ? "destructive" : "outline"}
               size="sm"
@@ -531,7 +545,8 @@ function BoothContent() {
               className={isListening ? "animate-pulse" : ""}
             >
               <Mic className="h-4 w-4" />
-            </Button>
+            </Button> 
+            */}
 
             {/* Emergency Button */}
             {/*   <Button
@@ -931,9 +946,9 @@ function BoothContent() {
             {/* Mode Selection */}
             <div className="flex gap-4">
               <Button
-                disabled={type === "manual" && type !== "mixed"}
+                disabled={type === "manual" && type !== 'mixed'}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "automatic" ? "blue-night" : "outline"}
+                variant={mode === "automatic" || type==="automatic"? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("automatic");
                   //speak("Mode automatique activé");
@@ -948,7 +963,7 @@ function BoothContent() {
               <Button
                 disabled={type === "automatic" && type !== "mixed"}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "manual" ? "blue-night" : "outline"}
+                variant={mode === "manual"|| type==="manual"? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("manual");
                   // speak("Mode manuel activé");
