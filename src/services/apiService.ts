@@ -56,7 +56,7 @@ export const laneService = {
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-      ///  throw new Error("Utilisateur non authentifié");
+        ///  throw new Error("Utilisateur non authentifié");
       }
 
       const response = await fetch(`${API_URL}/api/lanes`, {
@@ -126,7 +126,7 @@ export const laneService = {
     }
   },
 
-   async update(id: string,data: Lane): Promise<Lane> {
+  async update(id: string, data: Lane): Promise<Lane> {
     try {
       const token = localStorage.getItem("authToken");
       const response = await fetch(`${API_URL}/api/lanes/${id}`, {
@@ -168,33 +168,21 @@ export const laneService = {
   },
 
   async getLaneStatus(): Promise<LaneStatus[]> {
-    await delay(400);
-    return lanes.map((lane) => {
-      const laneVacation = vacations.find(
-        (v) => v.laneId === lane.id && v.status === "active"
-      );
-      const laneTransactions = transactions.filter((t) => t.laneId === lane.id);
-      const todayTransactions = laneTransactions.filter((t) => {
-        const today = new Date();
-        return t.timestamp.toDateString() === today.toDateString();
-      });
+      const token = localStorage.getItem("authToken");
 
-      return {
-        laneId: lane.id,
-        lane,
-        status:
-          lane.status === "active"
-            ? laneVacation
-              ? "operational"
-              : "idle"
-            : "closed",
-        currentCashier: laneVacation?.cashier,
-        currentVacation: laneVacation,
-        todayRevenue: todayTransactions.reduce((sum, t) => sum + t.amount, 0),
-        todayTransactions: todayTransactions.length,
-        lastTransaction: todayTransactions[0]?.timestamp,
-      };
+    const response = await fetch(`${API_URL}/api/lane-status`,{
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
     });
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch lane status");
+    }
+
+    const data: LaneStatus[] = await response.json();
+    return data;
   },
 };
 
@@ -601,34 +589,36 @@ export const vacationService = {
   async getActiveByCashier(cashierId: string): Promise<Vacation | undefined> {
     await delay(300);
 
-      const tokens = localStorage.getItem("authToken");
-    const response = await fetch(`${API_URL}/api/sessions/get-cashier-id/${cashierId}`, {
-      headers: {
-        Authorization: `Bearer ${tokens}`,
-      },
-    });
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(
+      `${API_URL}/api/sessions/get-cashier-id/${cashierId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${tokens}`,
+        },
+      }
+    );
     if (!response.ok) {
       throw new Error("Failed to fetch vacation types");
     }
     return response.json();
   },
 
-  async getSessionVacationByLane(laneId:string):Promise<VacationSessionResponseLogDTO>{
-
+  async getSessionVacationByLane(
+    laneId: string
+  ): Promise<VacationSessionResponseLogDTO> {
     const response = await fetch(`${API_URL}/api/sessions/get-lane/${laneId}`, {
-        headers: {
-          "Content-Type": "application/json",
-        }
-      })
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
 
-      if (!response.ok) {
-        throw new Error(`Erreur API: ${response.status}`)
-      }
+    if (!response.ok) {
+      throw new Error(`Erreur API: ${response.status}`);
+    }
 
-      return await response.json()
+    return await response.json();
   },
-
-
 
   async create(data: any): Promise<Vacation> {
     await delay(400);
@@ -804,20 +794,21 @@ export const transactionService = {
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
     await delay(400);
-    const body ={
-    laneId :data.laneId,
-    sessionId:data.vacationId,
-    caissierId :data.cashierId,
-    categoryId:data.vehicleCategoryId,
-    amount:data.amount,
-    paymentMethod: data.paymentMethod,
-    plateNumber: data.paymentMethod,
-    imageUrl:"",
-    status: data.status
+    const body = {
+      laneId: data.laneId,
+      sessionId: data.vacationId,
+      caissierId: data.cashierId,
+      categoryId: data.vehicleCategoryId,
+      amount: data.amount,
+      paymentMethod: data.paymentMethod,
+      plateNumber: data.paymentMethod,
+      imageUrl: "",
+      status: data.status,
+      timestamp: data.timestamp,
     };
 
-    const urlMode= data.mode =='automatic' ?'auto': 'manual'
-     const tokens = localStorage.getItem("authToken");
+    const urlMode = data.mode == "automatic" ? "auto" : "manual";
+    const tokens = localStorage.getItem("authToken");
     const response = await fetch(`${API_URL}/api/passages/${urlMode}`, {
       method: "POST",
       headers: {
