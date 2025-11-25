@@ -55,6 +55,7 @@ export interface Lane {
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
+  toll: Site
 }
 // Site Entity
 export interface Site {

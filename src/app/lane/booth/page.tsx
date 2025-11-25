@@ -67,11 +67,13 @@ export default function BoothPage() {
 }
 
 function BoothContent() {
-  const { user, logout } = useAuth();
+  const { user, logout,logoutCaissier } = useAuth();
   const router = useRouter();
   const [vacation, setVacation] = useState<Vacation | null>(null);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
   const [mode, setMode] = useState<"automatic" | "manual" | "mixed">(
     "automatic"
   );
@@ -109,12 +111,10 @@ function BoothContent() {
   const [serverConnected, setServerConnected] = useState(true);
 
   const config = {
-    urlServer: "http://localhost:8080"  // ou récupéré du storage etc.
+    urlServer: "http://localhost:8080", // ou récupéré du storage etc.
   };
 
-
   const isUp = useServerStatus(config);
-
 
   ////console.log("isUp",isUp);
   useEffect(() => {
@@ -276,24 +276,22 @@ function BoothContent() {
         return;
       }
 
-      console.log("cativation", activeVacation);
+      ///console.log("cativation", activeVacation);
 
       setVacation(activeVacation);
       if (activeVacation.lane?.type === "automatic") {
         setType("automatic");
-        setMode('automatic');
+        setMode("automatic");
       }
       if (activeVacation.lane?.type === "manual") {
         setType("manual");
-        setMode('manual');
-
+        setMode("manual");
       }
 
       if (activeVacation.lane?.type === "mixed") {
-        setMode('automatic');
+        setMode("automatic");
         setType("mixed");
-        setMode('mixed');
-
+        setMode("mixed");
       }
 
       setRevenue(activeVacation.totalRevenue || 0);
@@ -354,9 +352,18 @@ function BoothContent() {
     }
   };
 
-  const handleLogout = () => {
-    logout();
-    router.push("/lane/login");
+  const handleLogout  = async (e: React.FormEvent)=> {
+    try {
+
+      console.log("okoko",vacation);
+    await logoutCaissier(vacation?.id!);
+
+      router.push("/lane/login");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const handleSaveConfig = () => {
@@ -414,7 +421,7 @@ function BoothContent() {
         </head>
         <body>
           <div class="header">
-            <h1>SYSTÈME DE PÉAGE</h1>
+            <h1>${vacation?.lane?.toll.name}</h1>
             <p>Poste ${vacation?.lane?.name}</p>
           </div>
           <div class="content">
@@ -495,7 +502,9 @@ function BoothContent() {
       >
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <h1 className="text-2xl font-bold">Poste {vacation?.lane?.name}</h1>
+            <h1 className="text-2xl font-bold">
+              {vacation?.lane?.toll.name}/ {vacation?.lane?.name}
+            </h1>
             <Badge
               variant={
                 vacation?.status === "open" || vacation?.status === "active"
@@ -946,9 +955,13 @@ function BoothContent() {
             {/* Mode Selection */}
             <div className="flex gap-4">
               <Button
-                disabled={type === "manual" && type !== 'mixed'}
+                disabled={type === "manual" && type !== "mixed"}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "automatic" || type==="automatic"? "blue-night" : "outline"}
+                variant={
+                  mode === "automatic" || type === "automatic"
+                    ? "blue-night"
+                    : "outline"
+                }
                 onClick={() => {
                   setMode("automatic");
                   //speak("Mode automatique activé");
@@ -963,7 +976,11 @@ function BoothContent() {
               <Button
                 disabled={type === "automatic" && type !== "mixed"}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={mode === "manual"|| type==="manual"? "blue-night" : "outline"}
+                variant={
+                  mode === "manual" || type === "manual"
+                    ? "blue-night"
+                    : "outline"
+                }
                 onClick={() => {
                   setMode("manual");
                   // speak("Mode manuel activé");
@@ -1126,3 +1143,4 @@ function BoothContent() {
     </div>
   );
 }
+ 

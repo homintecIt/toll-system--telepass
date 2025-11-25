@@ -25,8 +25,12 @@ export default function AdminLoginPage() {
     setLoading(true);
 
     try {
-      await login({ username, password });
+    const response =  await login({ username, password });
+
+      if (response && response.user.role?.name !='PERCEPTEUR') {
       router.push('/admin');
+        
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de connexion');
     } finally {
