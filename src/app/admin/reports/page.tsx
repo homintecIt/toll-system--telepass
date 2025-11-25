@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
+import { debounce } from "lodash";
 import {
   Card,
   CardContent,
@@ -69,82 +70,87 @@ function ReportsContent() {
   const [loading, setLoading] = useState(true);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [filters, setFilters] = useState({
-    date: new Date().toISOString().split("T")[0],
-    vacationType: "",
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: new Date().toISOString().split("T")[0],
+    vacationTypeId: "",
     cashierId: "",
-    laneId: "all",
-    categoryId: "all",
+    laneId: "",
+    categoryId: "",
   });
   const [transactionFilters, setTransactionFilters] = useState({
-    vacationId: "all",
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: new Date().toISOString().split("T")[0],
+    vacationId: "",
     mode: "all",
     priceMin: "",
     priceMax: "",
+    page: 1,
+    size: 100
   });
 
-  useEffect(() => {
-    loadData();
-  }, []);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [vacationTypesData,cashiersData, lanesData, categoriesData, vacationsData] =
-        await Promise.all([
-          vacationTypeService.getAll(),
-          cashierService.getAll(),
-          laneService.getAll(),
-          categoryService.getAll(),
-          vacationService.getAll(),
-         
-        ]);
-      setVacationTypes(vacationTypesData);
-      setCashiers(cashiersData);
-      setLanes(lanesData);
-      setCategories(categoriesData);
-      setVacations(vacationsData);
-    } catch (error) {
-      console.error("Error loading data:", error);
-    } finally {
-      setLoading(false);
-    }
+
+const loadData = useCallback(async () => {
+  const apiFilters = {
+    startDate: filters.startDate,
+    endDate: filters.endDate,
+    cashierId: filters.cashierId !== "" ? filters.cashierId : undefined,
+    laneId: filters.laneId !== "" ? filters.laneId : undefined,
+    vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
   };
-
-  const loadVacationsOfSelectedDate = async () => {
   try {
-    const vacations = await vacationService.getActiveByDate(filters.date);
-    if(!vacations){
-      return
-    }
-    setVacations(vacations);
-  } catch (e) {
-    console.error(e);
+    setLoading(true);
+    const [vacationTypesData, lanesData, cashiersData, categoriesData, vacationsData] =
+      await Promise.all([
+        vacationTypeService.getAll(),
+        laneService.getAllLaneByFilters(apiFilters),
+        cashierService.getAllCashierByFilter(apiFilters),
+        categoryService.getAll(),
+        vacationService.getAll(),
+      ]);
+    setVacationTypes(vacationTypesData);
+    setLanes(lanesData);
+    setCashiers(cashiersData);
+    setCategories(categoriesData);
+    setVacations(vacationsData);
+  } catch (error) {
+    console.error("Error loading data:", error);
+  } finally {
+    setLoading(false);
   }
-};
+}, [filters]);
+
+// Debounce une seule fois à la création du composant
+const debouncedLoadData = useMemo(() => debounce(loadData, 300), [loadData]);
+
+useEffect(() => {
+  debouncedLoadData();
+  return () => {
+    debouncedLoadData.cancel();
+  };
+}, [debouncedLoadData]);
+
 
 
   const loadTransactions = async () => {
     try {
       setLoadingTransactions(true);
-      const apiFilters = {
-        date: new Date(filters.date),
-        //endDate: new Date(filters.endDate),
+      const dataFIlters = {
+        startDate: transactionFilters.startDate,
+        endDate: transactionFilters.endDate,
         cashierId: filters.cashierId || undefined,
-        laneId: filters.laneId !== "all" ? filters.laneId : undefined,
-        vehicleCategoryId:
-          filters.categoryId !== "all" ? filters.categoryId : undefined,
-        vacationId:
-          transactionFilters.vacationId !== "all"
-            ? transactionFilters.vacationId
-            : undefined,
+        laneId: filters.laneId !== "" ? filters.laneId : undefined,
+        vehicleCategoryId: filters.categoryId !== "" ? filters.categoryId : undefined,
+        page : transactionFilters.page !== null ? transactionFilters.page: 1,
+        size : transactionFilters.size !== null ? transactionFilters.size: 100
       };
 
-      const allTransactions = await transactionService.getAll(apiFilters);
+      const allTransactions = await transactionService.getAllTransactionByFilters(dataFIlters);
 
-      // Apply client-side filters for mode and price
       let filteredTransactions = allTransactions;
+      console.log(allTransactions)
 
-      if (transactionFilters.mode !== "all") {
+       /* if (transactionFilters.mode !== "") {
         filteredTransactions = filteredTransactions.filter(
           (t) => t.mode === transactionFilters.mode
         );
@@ -162,10 +168,8 @@ function ReportsContent() {
         filteredTransactions = filteredTransactions.filter(
           (t) => t.amount <= maxPrice
         );
-      }
-
-      // Limit to 100 results for performance
-      setTransactions(filteredTransactions.slice(0, 100));
+      }  */
+      setTransactions(filteredTransactions);
     } catch (error) {
       console.error("Error loading transactions:", error);
       toast.error("Erreur lors du chargement des transactions");
@@ -181,16 +185,14 @@ function ReportsContent() {
         return;
       }
 
-      const report = await reportService.getCashierReport(filters.date,filters.cashierId, {
+  /*     const report = await reportService.getCashierReport(filters.date,filters.cashierId, {
         
-        laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+        laneId: filters.laneId !== "" ? filters.laneId : undefined,
         vehicleCategoryId:
-          filters.categoryId !== "all" ? filters.categoryId : undefined,
-      });
+          filters.categoryId !== "" ? filters.categoryId : undefined,
+      }); */
 
       toast.success("Rapport généré avec succès");
-      console.log("Report:", report);
-      // In real app, would download PDF or show report
     } catch (error) {
       toast.error("Erreur lors de la génération du rapport");
       console.error("Error generating report:", error);
@@ -241,24 +243,35 @@ function ReportsContent() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-5 gap-2">
                   <div className="space-y-2">
-                    <Label htmlFor="date">Date</Label>
+                    <Label htmlFor="startDate">Date debut</Label>
                     <Input
-                      id="date"
+                      id="startDate"
                       type="date"
-                      value={filters.date}
+                      value={filters.startDate}
                       onChange={(e) =>
-                        setFilters({ ...filters, date: e.target.value })
+                        setFilters({ ...filters, startDate: e.target.value })
+                      }
+                    />
+                  </div>
+                    <div className="space-y-2">
+                    <Label htmlFor="endDate">Date fin</Label>
+                    <Input
+                      id="endDate"
+                      type="date"
+                      value={filters.endDate}
+                      onChange={(e) =>
+                        setFilters({ ...filters, endDate: e.target.value })
                       }
                     />
                   </div>
                   <div className="space-y-2">
-                  <Label htmlFor="vacationType">Type de vacation</Label>
+                  <Label htmlFor="vacationTypeId">Type de vacation</Label>
                   <Select
-                    value={filters.vacationType}
+                    value={filters.vacationTypeId}
                     onValueChange={(value) =>
-                      setFilters({ ...filters, vacationType: value })
+                      setFilters({ ...filters, vacationTypeId: value })
                     }
                   >
                     <SelectTrigger>
@@ -286,7 +299,7 @@ function ReportsContent() {
                       <SelectValue placeholder="Toutes les voies" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      <SelectItem value="all">Choisir la voie</SelectItem>
                       {lanes.map((lane) => (
                         <SelectItem key={lane.id} value={String(lane.id)}> 
                         {lane.name}
@@ -308,6 +321,7 @@ function ReportsContent() {
                       <SelectValue placeholder="Sélectionner un caissier" />
                     </SelectTrigger>
                     <SelectContent>
+                    <SelectItem value="all">Selectionner le caissier</SelectItem>
                       {cashiers.map((cashier) => (
                         <SelectItem key={cashier.id} value={cashier.id}>
                           {cashier?.fullName} (
@@ -332,7 +346,7 @@ function ReportsContent() {
                       <SelectValue placeholder="Toutes les catégories" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Toutes les catégories</SelectItem>
+                      <SelectItem value="">Toutes les catégories</SelectItem>
                       {categories.map((category) => (
                         <SelectItem key={category.id} value={String(category.id)}>
                           {category.label}
@@ -346,18 +360,10 @@ function ReportsContent() {
                  <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
                   <Button
                     onClick={generateReport}
-                    className="flex-1 bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white shadow-lg"
+                    className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300 hover:to-purple-600 text-white shadow-lg"
                   >
                     <FileText className="h-4 w-4 mr-2" />
                     Générer Rapport
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={generateReport}
-                    className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
-                  >
-                    <Download className="h-4 w-4 mr-2" />
-                    Télécharger PDF
                   </Button>
                 </div>
                 </CardContent>
@@ -453,8 +459,8 @@ function ReportsContent() {
                         {vacations.map((vacation) => (
                           <SelectItem key={vacation.id} value={vacation.id}>
                             {vacation.vacationType?.name} -{" "}
-                            {vacation.cashier?.fullName}{" "}
-                            {vacation.cashier?.pseudo}
+                            {vacation.caissier?.fullName}{" "}
+                            {vacation.caissier?.pseudo}
                           </SelectItem>
                         ))}
                       </SelectContent>

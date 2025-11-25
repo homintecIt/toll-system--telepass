@@ -1,4 +1,3 @@
-import { VacationType } from "./index";
 // User Roles
 export type UserRole = "admin" | "supervisor" | "cashier";
 
@@ -49,6 +48,7 @@ export interface Lane {
   id?: string;
   name: string;
   siteId?: string;
+  toll?: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
   status: "open" | "inactive" | "maintenance" | "closed" | "active";
@@ -177,8 +177,8 @@ export interface DashboardStats {
 
 // Report Filters
 export interface ReportFilters {
-  startDate?: Date;
-  endDate?: Date;
+  startDate?: string;
+  endDate?: string;
   laneId?: string;
   cashierId?: string;
   vacationId?: string;
