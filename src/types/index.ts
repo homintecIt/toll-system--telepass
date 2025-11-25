@@ -16,7 +16,7 @@ export interface User {
   email: string;
   fullName?: string;
   pseudo: string;
-  role?: Role;
+  role?: any;
   phone?: string;
   active: boolean;
   createdAt: Date;
