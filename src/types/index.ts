@@ -176,8 +176,8 @@ export interface DashboardStats {
 
 // Report Filters
 export interface ReportFilters {
-  startDate?: Date;
-  endDate?: Date;
+  startDate?: string;
+  endDate?: string;
   laneId?: string;
   cashierId?: string;
   vacationId?: string;

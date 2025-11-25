@@ -85,12 +85,12 @@ export const laneService = {
   },
 
     async getAllLaneByFilters(apiFilters: {
-    date?: string;
+    startDate?: string;
+    endDate?: string;
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
   }): Promise<Lane[]> {
-    console.log(apiFilters)
      try {
     const token = localStorage.getItem("authToken");
     if (!token) {
@@ -325,7 +325,8 @@ export const cashierService = {
   },
   
   async getAllCashierByFilter(apiFilters: {
-    date?: string;
+    startDate?: string;
+    endDate?: string;
     laneId?: string;
     vacationTypeId?: string;
   }): Promise<Cashier[]> {
@@ -343,28 +344,6 @@ export const cashierService = {
       throw new Error("Failed to fetch users");
     }
     return response.json();
-  },
-  
-  async getAllCashierByFilter(apiFilters: {
-    date?: string;
-    laneId?: string;
-    vacationTypeId?: string;
-  }): Promise<Cashier[]> {
-    const tokens = localStorage.getItem("authToken");
-    const url = `${API_URL}/api/users/cashier/active`;
-    const response = await fetch(url, {
-      method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${tokens}`,
-        },
-        body: JSON.stringify(apiFilters),
-    });
-    if (!response.ok) {
-      throw new Error("Failed to fetch users");
-    }
-    const responseData = response.json();
-    return responseData
   },
 
   async getAllPaginate(
@@ -852,12 +831,7 @@ export const transactionService = {
     let filtered = [...transactions];
 
     if (filters) {
-      if (filters.startDate) {
-        filtered = filtered.filter((t) => t.timestamp >= filters.startDate!);
-      }
-      if (filters.endDate) {
-        filtered = filtered.filter((t) => t.timestamp <= filters.endDate!);
-      }
+     
       if (filters.laneId) {
         filtered = filtered.filter((t) => t.laneId === filters.laneId);
       }
@@ -882,6 +856,48 @@ export const transactionService = {
     return filtered;
   },
 
+   async getAllTransactionByFilters(transactionFilters: {
+    startDate?: string;
+    endDate?: string;
+    cashierId?: string;
+    laneId?: string;
+    vacationTypeId?: string;
+    page?: number,
+    size?: number,
+  }): Promise<Transaction[]> {
+    console.log(transactionFilters)
+     try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+   const response = await fetch(`${API_URL}/api/passages/report`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(transactionFilters),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des voies actives"
+        );
+      }
+
+    const transactionData: Transaction[] = await response.json();
+    return transactionData;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+  },
   async create(
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
