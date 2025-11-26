@@ -69,6 +69,27 @@ function RolePermissionsContent() {
     }
   };
 
+  const handleToggleAll = async (role: UserRole, allowed: boolean) => {
+    const allIds = menuItems.map((m) => m.id);
+    setRolePermissions((prev) =>
+      prev.map((rp) =>
+        rp.role === role ? { ...rp, allowedMenus: allowed ? allIds : [] } : rp
+      )
+    );
+
+    try {
+      const current = rolePermissions.find((rp) => rp.role === role);
+      if (!current) return;
+      const updated: RolePermissions = {
+        ...current,
+        allowedMenus: allowed ? allIds : [],
+      };
+      await rolePermissionsService.update(role, updated);
+    } catch (error) {
+      console.error("Error toggling all permissions:", error);
+    }
+  };
+
   const handleAddRole = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = newRoleName.trim();
@@ -277,9 +298,25 @@ function RolePermissionsContent() {
                         </CardDescription>
                       </div>
                     </div>
-                    <Badge className={getRoleColor(rolePerm.role)}>
-                      {rolePerm.allowedMenus.length} menu(s) autorisé(s)
-                    </Badge>
+                    <div className="flex items-center gap-3">
+                      <Badge className={getRoleColor(rolePerm.role)}>
+                        {rolePerm.allowedMenus.length} menu(s) autorisé(s)
+                      </Badge>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs text-gray-600 dark:text-gray-300">Tout</span>
+                        <Switch
+                          checked={
+                            menuItems.length > 0 &&
+                            menuItems.every((m) =>
+                              rolePerm.allowedMenus.includes(m.id)
+                            )
+                          }
+                          onCheckedChange={(checked) =>
+                            handleToggleAll(rolePerm.role, checked)
+                          }
+                        />
+                      </div>
+                    </div>
                   </div>
                 </CardHeader>
                 <CardContent>

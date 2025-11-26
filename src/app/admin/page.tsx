@@ -41,6 +41,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import { useAuth } from "@/contexts/AuthContext";
 
 export default function AdminDashboard() {
   return (
@@ -52,9 +53,17 @@ export default function AdminDashboard() {
 
 function DashboardContent() {
   const router = useRouter();
+  const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const menus = user?.role?.menus ?? [];
+
+  const hasMenuPath = (path: string) => menus.some((m) => m.path === path);
+  const hasVacationFeature = menus.some((m) =>
+    m.path.startsWith("/admin/vacation") || m.path === "/admin/scheduled-vacations"
+  );
 
   // Mock data for chart
   const chartData = [
@@ -349,38 +358,46 @@ function DashboardContent() {
 
         {/* Quick Actions */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Button
-            variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-            onClick={() => router.push("/admin/lanes/realtime")}
-          >
-            <Route className="h-8 w-8 mb-2" />
-            <span>Statut Voies Temps Réel</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-            onClick={() => router.push("/admin/vacations")}
-          >
-            <Calendar className="h-8 w-8 mb-2" />
-            <span>Vacations</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-            onClick={() => router.push("/admin/reports")}
-          >
-            <FileText className="h-8 w-8 mb-2" />
-            <span>Rapports</span>
-          </Button>
-          <Button
-            variant="outline"
-            className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-            onClick={() => router.push("/admin/settings")}
-          >
-            <Settings className="h-8 w-8 mb-2" />
-            <span>Paramètres</span>
-          </Button>
+          {hasMenuPath("/admin/lanes") && (
+            <Button
+              variant="outline"
+              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+              onClick={() => router.push("/admin/lanes/realtime")}
+            >
+              <Route className="h-8 w-8 mb-2" />
+              <span>Statut Voies Temps Réel</span>
+            </Button>
+          )}
+          {hasVacationFeature && (
+            <Button
+              variant="outline"
+              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+              onClick={() => router.push("/admin/vacations")}
+            >
+              <Calendar className="h-8 w-8 mb-2" />
+              <span>Vacations</span>
+            </Button>
+          )}
+          {hasMenuPath("/admin/reports") && (
+            <Button
+              variant="outline"
+              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+              onClick={() => router.push("/admin/reports")}
+            >
+              <FileText className="h-8 w-8 mb-2" />
+              <span>Rapports</span>
+            </Button>
+          )}
+          {hasMenuPath("/admin/settings") && (
+            <Button
+              variant="outline"
+              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+              onClick={() => router.push("/admin/settings")}
+            >
+              <Settings className="h-8 w-8 mb-2" />
+              <span>Paramètres</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
