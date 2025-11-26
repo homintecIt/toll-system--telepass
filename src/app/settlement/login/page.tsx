@@ -25,18 +25,16 @@ export default function SettlementLoginPage() {
     setLoading(true);
 
     try {
-      await login({ username, password });
+      const response = await login({ username, password });
+      
+      // Assuming login returns the user object directly, not {user: user}
       
       // Check if user is supervisor or admin
-      const storedUser = localStorage.getItem('authUser');
-      if (storedUser) {
-        const user = JSON.parse(storedUser);
-        if (user.role === 'supervisor' || user.role === 'admin') {
-          router.push('/settlement');
-        } else {
-          setError('Accès réservé aux percepteurs et administrateurs');
-          setLoading(false);
-        }
+      if (response.user.role?.name === 'SUPERVISOR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
+        ///router.push('/settlement');
+      } else {
+        setError('Accès réservé aux percepteurs et administrateurs');
+        setLoading(false);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de connexion');
@@ -113,11 +111,6 @@ export default function SettlementLoginPage() {
               )}
             </Button>
           </form>
-
-          <div className="mt-6 pt-6 border-t text-center text-sm text-muted-foreground">
-            <p>Compte percepteur: supervisor1 / supervisor1</p>
-            <p className="mt-1">Compte admin: admin / admin</p>
-          </div>
         </CardContent>
       </Card>
     </div>

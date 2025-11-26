@@ -1,17 +1,30 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Loader2, FileCheck, Clock, CheckCircle, AlertCircle, ArrowRight } from 'lucide-react';
-import { vacationService, settlementService } from '@/services/apiService';
-import { Vacation, Settlement } from '@/types';
-import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/contexts/AuthContext";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Loader2,
+  FileCheck,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  ArrowRight,
+} from "lucide-react";
+import { vacationService, settlementService } from "@/services/apiService";
+import { Vacation, Settlement } from "@/types";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
 
 export default function SettlementDashboardPage() {
   const { user, isAuthenticated } = useAuth();
@@ -19,16 +32,16 @@ export default function SettlementDashboardPage() {
   const [vacations, setVacations] = useState<Vacation[]>([]);
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isAuthenticated) {
-      router.push('/settlement/login');
+      router.push("/settlement/login");
       return;
     }
 
-    if (user?.role !== 'supervisor' && user?.role !== 'admin') {
-      setError('Accès réservé aux percepteurs et administrateurs');
+    if (user?.role?.name !== "supervisor" && user?.role?.name !== "admin") {
+      setError("Accès réservé aux percepteurs et administrateurs");
       return;
     }
 
@@ -42,21 +55,20 @@ export default function SettlementDashboardPage() {
         vacationService.getAll(),
         settlementService.getAll(),
       ]);
-      
+
       // Filter closed vacations from today
       const today = new Date();
       today.setHours(0, 0, 0, 0);
-      
-      const closedToday = vacationsData.filter(v => 
-        v.status === 'closed' && 
-        v.endTime && 
-        new Date(v.endTime) >= today
+
+      const closedToday = vacationsData.filter(
+        (v) =>
+          v.status === "closed" && v.endTime && new Date(v.endTime) >= today
       );
-      
+
       setVacations(closedToday);
       setSettlements(settlementsData);
     } catch (err) {
-      setError('Erreur lors du chargement des données');
+      setError("Erreur lors du chargement des données");
       console.error(err);
     } finally {
       setLoading(false);
@@ -64,18 +76,42 @@ export default function SettlementDashboardPage() {
   };
 
   const getSettlementStatus = (vacationId: string) => {
-    const settlement = settlements.find(s => s.vacationId === vacationId);
-    return settlement?.status || 'pending';
+    const settlement = settlements.find((s) => s.vacationId === vacationId);
+    return settlement?.status || "pending";
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'pending':
-        return <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200"><Clock className="h-3 w-3 mr-1" />En attente</Badge>;
-      case 'approved':
-        return <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200"><CheckCircle className="h-3 w-3 mr-1" />Validée</Badge>;
-      case 'disputed':
-        return <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200"><AlertCircle className="h-3 w-3 mr-1" />En révision</Badge>;
+      case "pending":
+        return (
+          <Badge
+            variant="outline"
+            className="bg-yellow-50 text-yellow-700 border-yellow-200"
+          >
+            <Clock className="h-3 w-3 mr-1" />
+            En attente
+          </Badge>
+        );
+      case "approved":
+        return (
+          <Badge
+            variant="outline"
+            className="bg-green-50 text-green-700 border-green-200"
+          >
+            <CheckCircle className="h-3 w-3 mr-1" />
+            Validée
+          </Badge>
+        );
+      case "disputed":
+        return (
+          <Badge
+            variant="outline"
+            className="bg-red-50 text-red-700 border-red-200"
+          >
+            <AlertCircle className="h-3 w-3 mr-1" />
+            En révision
+          </Badge>
+        );
       default:
         return null;
     }
@@ -98,9 +134,15 @@ export default function SettlementDashboardPage() {
     );
   }
 
-  const pendingVacations = vacations.filter(v => getSettlementStatus(v.id) === 'pending');
-  const approvedCount = vacations.filter(v => getSettlementStatus(v.id) === 'approved').length;
-  const disputedCount = vacations.filter(v => getSettlementStatus(v.id) === 'disputed').length;
+  const pendingVacations = vacations.filter(
+    (v) => getSettlementStatus(v.id) === "pending"
+  );
+  const approvedCount = vacations.filter(
+    (v) => getSettlementStatus(v.id) === "approved"
+  ).length;
+  const disputedCount = vacations.filter(
+    (v) => getSettlementStatus(v.id) === "disputed"
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -109,12 +151,13 @@ export default function SettlementDashboardPage() {
         <Card>
           <CardHeader className="pb-3">
             <CardDescription>En attente de reddition</CardDescription>
-            <CardTitle className="text-3xl">{pendingVacations.length}</CardTitle>
+            <CardTitle className="text-3xl">
+              {pendingVacations.length}
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />
-              À traiter
+              <Clock className="h-4 w-4" />À traiter
             </div>
           </CardContent>
         </Card>
@@ -139,8 +182,7 @@ export default function SettlementDashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <AlertCircle className="h-4 w-4" />
-              À vérifier
+              <AlertCircle className="h-4 w-4" />À vérifier
             </div>
           </CardContent>
         </Card>
@@ -175,26 +217,29 @@ export default function SettlementDashboardPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-semibold">
-                          {vacation.vacationType?.name || 'Vacation'}
+                          {vacation.vacationType?.name || "Vacation"}
                         </h3>
                         {getStatusBadge(status)}
                       </div>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-muted-foreground">
                         <div>
-                          <span className="font-medium">Caissier:</span>{' '}
-                          {vacation.cashier?.user?.firstName} {vacation.cashier?.user?.lastName}
+                          <span className="font-medium">Caissier:</span>{" "}
+                          {vacation.caissier?.fullName}
                         </div>
                         <div>
-                          <span className="font-medium">Voie:</span>{' '}
+                          <span className="font-medium">Voie:</span>{" "}
                           {vacation.lane?.name}
                         </div>
                         <div>
-                          <span className="font-medium">Période:</span>{' '}
-                          {format(new Date(vacation.startTime), 'HH:mm', { locale: fr })}
-                          {vacation.endTime && ` - ${format(new Date(vacation.endTime), 'HH:mm', { locale: fr })}`}
+                          <span className="font-medium">Période:</span>{" "}
+                          {format(new Date(vacation.startDatetime), "HH:mm", {
+                            locale: fr,
+                          })}
+                          {vacation.endTime &&
+                            ` - ${format(new Date(vacation.endTime), "HH:mm", { locale: fr })}`}
                         </div>
                         <div>
-                          <span className="font-medium">Recette système:</span>{' '}
+                          <span className="font-medium">Recette système:</span>{" "}
                           <span className="font-bold text-foreground">
                             {(vacation.totalRevenue || 0).toFixed(2)} €
                           </span>
@@ -202,10 +247,14 @@ export default function SettlementDashboardPage() {
                       </div>
                     </div>
                     <Button
-                      onClick={() => router.push(`/settlement/create/${vacation.id}`)}
-                      variant={status === 'pending' ? 'default' : 'outline'}
+                      onClick={() =>
+                        router.push(`/settlement/create/${vacation.id}`)
+                      }
+                      variant={status === "pending" ? "default" : "outline"}
                     >
-                      {status === 'pending' ? 'Créer reddition' : 'Voir détails'}
+                      {status === "pending"
+                        ? "Créer reddition"
+                        : "Voir détails"}
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   </div>

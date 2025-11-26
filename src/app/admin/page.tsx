@@ -143,7 +143,7 @@ function DashboardContent() {
       <div className="p-6 space-y-8 pt-24">
         {/* Key Metrics */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Recette du Jour
@@ -160,7 +160,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Transactions
@@ -183,7 +183,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Voies Actives
@@ -200,7 +200,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Vacations Actives
@@ -221,7 +221,7 @@ function DashboardContent() {
         {/* Charts Section and Quick Actions in the same row */}
         <div className="grid gap-6 md:grid-cols-2">
           {/* Charts Section */}
-          <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <BarChart3 className="h-5 w-5" />
@@ -322,7 +322,7 @@ function DashboardContent() {
               {laneStatuses.map((laneStatus) => (
                 <Card
                   key={laneStatus.laneId}
-                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-900"
+                  className="border-2 transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800"
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
