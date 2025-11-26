@@ -1,4 +1,3 @@
-
 import { Lane } from "@/types";
 import { useEffect, useState, useRef } from "react";
 
@@ -13,8 +12,8 @@ export interface LaneStatus {
 }
 
 export function useDashboardChart() {
-    const [data, setData] = useState([]);
-  
+  const [data, setData] = useState([]);
+
   const socketRef = useRef<WebSocket | null>(null);
   const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
 
@@ -23,7 +22,9 @@ export function useDashboardChart() {
     let reconnectTimer: NodeJS.Timeout;
 
     const connect = () => {
-      ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/realtime-dashboard`);
+      ws = new WebSocket(
+        `${API_URL.replace(/^http/, "ws")}/ws/realtime-dashboard`
+      );
       socketRef.current = ws;
 
       ws.onopen = () => {
@@ -36,10 +37,8 @@ export function useDashboardChart() {
           const data = JSON.parse(event.data); // Peut être un tableau ou un objet
 
           setData(data);
-         
-              return data;
 
-          
+          return data;
         } catch (err) {
           console.error("Erreur JSON WebSocket:", err);
         }

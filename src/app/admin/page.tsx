@@ -42,6 +42,8 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { useAuth } from "@/contexts/AuthContext";
+import { useDashboardChart } from "@/hooks/useDashboardChart";
+import { useLaneStatus } from "@/hooks/useLaneStatus";
 
 export default function AdminDashboard() {
   return (
@@ -55,11 +57,11 @@ function DashboardContent() {
   const router = useRouter();
   const { user } = useAuth();
   const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState([]);
-  const menus = user?.role?.menus ?? [];
+  const { statuses: laneStatuses, refresh } = useLaneStatus();
 
+  const [loading, setLoading] = useState(true);
+  const menus = user?.role?.menus ?? [];
+  const { data } = useDashboardChart();
   const hasMenuPath = (path: string) => menus.some((m) => m.path === path);
   const hasVacationFeature = menus.some(
     (m) =>
@@ -67,15 +69,13 @@ function DashboardContent() {
       m.path === "/admin/scheduled-vacations"
   );
 
+      useEffect(() => {
+      if (data && data.length >= 0) {
+        setLoading(false);
+      }
+    }, [data]);
   // Mock data for chart
-  const chartData = [
-    { name: "08h", revenue: 1200, transactions: 45 },
-    { name: "10h", revenue: 1800, transactions: 67 },
-    { name: "12h", revenue: 2400, transactions: 89 },
-    { name: "14h", revenue: 2100, transactions: 78 },
-    { name: "16h", revenue: 2800, transactions: 102 },
-    { name: "18h", revenue: 3200, transactions: 115 },
-  ];
+  const chartData = data;
 
   // Mock recent activities
   const recentActivities = [
@@ -102,27 +102,12 @@ function DashboardContent() {
     },
   ];
 
-   useEffect(() => {
-    const ws = new WebSocket("ws://localhost:8080/ws/realtime");
-
-    ws.onmessage = (event) => {
-      const payload = JSON.parse(event.data);
-      setData(payload);
-    };
-
-    ws.onerror = (err) => console.error("WebSocket error:", err);
-
-    return () => ws.close();
-  }, []);
   
-
-  useEffect(() => {
-    loadData();
-    const timer = setInterval(() => {
-      loadData();
-    }, 5000);
-    return () => clearInterval(timer);
-  }, []);
+    useEffect(() => {
+      if (laneStatuses && laneStatuses.length >= 0) {
+        setLoading(false);
+      }
+    }, [laneStatuses]);
 
   const loadData = async () => {
     try {
@@ -131,7 +116,7 @@ function DashboardContent() {
         laneService.getLaneStatus(),
       ]);
       setStats(statsData);
-      setLaneStatuses(lanesData);
+      ///setLaneStatuses(lanesData);
     } catch (error) {
       console.error("Error loading dashboard data:", error);
     } finally {
@@ -167,9 +152,9 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                  {laneStatuses
-                    .reduce((sum, l) => sum + l.todayRevenue, 0)
-                    .toFixed(2)}{" "}
+                {laneStatuses
+                  .reduce((sum, l) => sum + l.todayRevenue, 0)
+                  .toFixed(2)}{" "}
               </div>
               <p className="text-xs text-muted-foreground">+12.5% vs hier</p>
             </CardContent>
@@ -184,10 +169,9 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-blue-600">
-               {laneStatuses
-                    .reduce((sum, l) => sum + l.todayTransactions, 0)
-                    .toFixed(0)}{" "}
-                
+                {laneStatuses
+                  .reduce((sum, l) => sum + l.todayTransactions, 0)
+                  .toFixed(0)}{" "}
               </div>
               <p className="text-xs text-muted-foreground">
                 Moyenne:{" "}
@@ -234,34 +218,96 @@ function DashboardContent() {
           </Card>
         </div>
 
-        {/* Charts Section */}
-        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="h-5 w-5" />
-              Évolution Horaire
-            </CardTitle>
-            <CardDescription>
-              Recettes et transactions des dernières heures
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="revenue" fill="#10b981" name="Recette (€)" />
-                <Bar
-                  dataKey="transactions"
-                  fill="#3b82f6"
-                  name="Transactions"
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
+        {/* Charts Section and Quick Actions in the same row */}
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* Charts Section */}
+          <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <BarChart3 className="h-5 w-5" />
+                Évolution Horaire
+              </CardTitle>
+              <CardDescription>
+                Recettes et transactions des dernières heures
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={300}>
+                <BarChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" />
+                  <XAxis dataKey="name" />
+                  <YAxis />
+                  <Tooltip />
+                  <Bar dataKey="revenue" fill="#10b981" name="Recette (FCFA)" />
+                  <Bar
+                    dataKey="transactions"
+                    fill="#3b82f6"
+                    name="Transactions"
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+
+          {/* Quick Actions */}
+          <div className="space-y-4">
+            <h3 className="text-lg font-semibold">Actions Rapides</h3>
+            <div className="grid gap-4 md:grid-cols-2">
+              {hasMenuPath("/admin/lanes") && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/lanes/realtime")}
+                >
+                  <Route className="h-8 w-8 mb-2" />
+                  <span>Statut Voies Temps Réel</span>
+                </Button>
+              )}
+              {/*     {hasVacationFeature && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/vacations")}
+                >
+                  <Calendar className="h-8 w-8 mb-2" />
+                  <span>Vacations</span>
+                </Button>
+              )} */}
+              {hasMenuPath("/admin/reports") && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/reports")}
+                >
+                  <FileText className="h-8 w-8 mb-2" />
+                  <span>Rapports</span>
+                </Button>
+              )}
+              {hasMenuPath("/admin/settings") && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/settings")}
+                >
+                  <Settings className="h-8 w-8 mb-2" />
+                  <span>Paramètres</span>
+                </Button>
+              )}
+                {hasMenuPath("/admin/scheduled-vacations") && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/scheduled-vacations")}
+                >
+                  <Calendar className="h-8 w-8 mb-2" />
+                  <span>Calendrier des Vacations</span>
+                </Button>
+              )}
+
+               
+            </div>
+          </div>
+        </div>
 
         {/* Lane Status Grid */}
         <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
@@ -340,7 +386,7 @@ function DashboardContent() {
         </Card>
 
         {/* Recent Activities */}
-        <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+   {/*      <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
           <CardHeader>
             <CardTitle>Activités Récentes</CardTitle>
             <CardDescription>Événements récents du système</CardDescription>
@@ -374,51 +420,7 @@ function DashboardContent() {
               })}
             </div>
           </CardContent>
-        </Card>
-
-        {/* Quick Actions */}
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {hasMenuPath("/admin/lanes") && (
-            <Button
-              variant="outline"
-              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-              onClick={() => router.push("/admin/lanes/realtime")}
-            >
-              <Route className="h-8 w-8 mb-2" />
-              <span>Statut Voies Temps Réel</span>
-            </Button>
-          )}
-          {hasVacationFeature && (
-            <Button
-              variant="outline"
-              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-              onClick={() => router.push("/admin/vacations")}
-            >
-              <Calendar className="h-8 w-8 mb-2" />
-              <span>Vacations</span>
-            </Button>
-          )}
-          {hasMenuPath("/admin/reports") && (
-            <Button
-              variant="outline"
-              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-              onClick={() => router.push("/admin/reports")}
-            >
-              <FileText className="h-8 w-8 mb-2" />
-              <span>Rapports</span>
-            </Button>
-          )}
-          {hasMenuPath("/admin/settings") && (
-            <Button
-              variant="outline"
-              className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
-              onClick={() => router.push("/admin/settings")}
-            >
-              <Settings className="h-8 w-8 mb-2" />
-              <span>Paramètres</span>
-            </Button>
-          )}
-        </div>
+        </Card> */}
       </div>
     </div>
   );
