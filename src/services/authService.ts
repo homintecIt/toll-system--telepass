@@ -1,3 +1,4 @@
+import { any } from 'zod';
 import { data } from './../../node_modules/convex/src/cli/data';
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
 
@@ -31,6 +32,7 @@ export const authService = {
         pseudo: "",
         active: true,
         emailVerifiedAt:  apiData.emailVerifiedAt,
+        firstLogin: apiData.firstLogin,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -79,10 +81,8 @@ export const authService = {
     await delay(300);
     return token.startsWith("mock_token_");
   },
-};
 
-
-  const restePassword = async (email:string,newPassword:string)=>{
+  async resetPassword(email:string,newPassword:string):Promise<any>{
 
     try {
       const response = await fetch(`${API_URL}/auth/password/update`, {
@@ -102,11 +102,14 @@ export const authService = {
       if (error instanceof Error) {
         throw error;
       }
-      console.log("okooko",error)
       throw new Error("Erreur de connexion");
     }
 
   }
+};
+
+
+  
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

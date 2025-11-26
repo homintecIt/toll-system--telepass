@@ -24,13 +24,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { toast } from "sonner";
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, resetPassword } = useAuth();
   const router = useRouter();
   const [isFirstLogin, setIsFirstLogin] = useState(true); // Assume true for first login
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -46,8 +47,7 @@ export default function AdminLoginPage() {
     try {
       const response = await login({ username, password });
 
-      if (response && response.user.emailVerifiedAt == null) {
-        ///setShowChangePassword(true);
+      if (response && response.user.firstLogin === false || response.user.firstLogin ==null ) {
         setPasswordModalOpen(true);
         return;
       }
@@ -58,8 +58,6 @@ export default function AdminLoginPage() {
         setError("Vous n'êtes pas autorisé à vous connecter.");
         return;
       }
-
-      console.log("okokok", response);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {
@@ -67,7 +65,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  const handleChangePassword = (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
 
@@ -80,45 +78,23 @@ export default function AdminLoginPage() {
       setError("Les nouveaux mots de passe ne correspondent pas.");
       return;
     }
+    try {
+      const response = await resetPassword(username, newPassword);
+      // Here you would call backend API to update password
+      toast.success("Mot de passe changé avec succès !");
 
-    // Here you would call backend API to update password
-    alert("Mot de passe changé avec succès !");
-    setIsFirstLogin(false);
-    setShowChangePassword(false);
-    setPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+      setIsFirstLogin(true);
+      setPasswordModalOpen(false);
+      setPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+      toast.success("Erreur de changment de mot de passe.");
+    } finally {
+      setLoading(false);
+    }
   };
-
-  if (showChangePassword) {
-    return (
-      <div style={{ maxWidth: 400, margin: "auto", padding: 20 }}>
-        <h2>Changement de mot de passe obligatoire</h2>
-        <form onSubmit={handleChangePassword}>
-          <div>
-            <label>Nouveau mot de passe</label>
-            <input
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div>
-            <label>Confirmer le nouveau mot de passe</label>
-            <input
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
-          </div>
-          {error && <p style={{ color: "red" }}>{error}</p>}
-          <button type="submit">Changer le mot de passe</button>
-        </form>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">

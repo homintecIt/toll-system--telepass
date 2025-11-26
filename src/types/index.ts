@@ -23,6 +23,7 @@ export interface User {
   loginAt?: null;
   logoutAt?: null;
   emailVerifiedAt?: null;
+  firstLogin: boolean;
   verificationToken?: null;
 }
 
@@ -309,6 +310,7 @@ export interface ApiLoginResponse {
   username: string;
   role: any;
   emailVerifiedAt: null;
+  firstLogin: boolean
 }
 
 // Menu Item for Role Permissions
