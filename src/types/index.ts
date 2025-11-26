@@ -143,7 +143,7 @@ export interface Vacation {
   date: Date;
   startDatetime: Date;
   endDatetime?: Date;
-  status: "open" | "close" | "cancelled" | "scheduled" | "active" |"ACTIVE";
+  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -188,30 +188,39 @@ export interface DashboardStats {
 
 // Report Filters
 export interface ReportFilters {
-  startDate?: string;
-  endDate?: string;
+   date?: string;
+  //startDate?: string;
+  //endDate?: string;
   laneId?: string;
   cashierId?: string;
   vacationId?: string;
   vehicleCategoryId?: string;
   paymentMethod?: Transaction["paymentMethod"];
+  page?: number,
+  size?: number,
 }
 
 // Cashier Report
 export interface CashierReport {
-  cashier: Cashier;
-  period: { start: Date; end: Date };
-  totalRevenue: number;
-  totalTransactions: number;
-  vacations: {
-    vacation: Vacation;
-    revenue: number;
-    transactions: number;
-    byCategory: { category: VehicleCategory; amount: number; count: number }[];
-  }[];
-  byCategory: { category: VehicleCategory; amount: number; count: number }[];
-  byPaymentMethod: { method: string; amount: number; count: number }[];
+  sessionId: string;
+  session: Vacation;
+  totalPassages: number;
+  totalAmount :  number;
+  categories: Category[]; 
+  /* cashier : User,
+  reddition: Settlement,
+  lane: Lane,
+  toll: Site 
+  vacationType: VacationType,*/
+    
 }
+
+export interface Category {
+  categoryName: string,
+  count: number,
+  totalAmount :number
+}
+
 
 // Settlement (Reddition Percepteur)
 export interface Settlement {

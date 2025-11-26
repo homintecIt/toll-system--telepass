@@ -86,8 +86,9 @@ export const laneService = {
   },
 
     async getAllLaneByFilters(apiFilters: {
-    startDate?: string;
-    endDate?: string;
+    date?: string;
+    //startDate?: string;
+    //endDate?: string;
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
@@ -314,8 +315,7 @@ export const cashierService = {
   },
   
   async getAllCashierByFilter(apiFilters: {
-    startDate?: string;
-    endDate?: string;
+    date?: string;
     laneId?: string;
     vacationTypeId?: string;
   }): Promise<Cashier[]> {
@@ -715,7 +715,7 @@ export const vacationService = {
     vacations[index] = {
       ...vacations[index],
       status: "closed",
-      endTime: new Date(),
+      endDatetime: new Date(),
       closingBalance,
       notes,
       updatedAt: new Date(),
@@ -853,8 +853,9 @@ export const transactionService = {
   },
 
    async getAllTransactionByFilters(transactionFilters: {
-    startDate?: string;
-    endDate?: string;
+    date? : string,
+    //startDate?: string;
+    //endDate?: string;
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
@@ -868,7 +869,7 @@ export const transactionService = {
       throw new Error("Utilisateur non authentifié");
     }
   
-   const response = await fetch(`${API_URL}/api/passages/report`, {
+   const response = await fetch(`${API_URL}/api/reports/passages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1005,69 +1006,49 @@ export const dashboardService = {
 
 // Report Service
 export const reportService = {
-  async getCashierReport(
-    cashierId: string,
-    filters: ReportFilters
+
+
+  async getSessionCoupon(filters: {
+    date? : string,
+    cashierId?: string;
+    laneId?: string;
+    vacationTypeId?: string;
+  }
   ): Promise<CashierReport> {
-    await delay(600);
+ try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+   const response = await fetch(`${API_URL}/api/reports/coupons`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(filters),
+      });
 
-    const cashier = cashiers.find((c) => c.id === cashierId);
-    if (!cashier) throw new Error("Cashier not found");
-
-    const cashierTransactions = await transactionService.getAll({
-      ...filters,
-      cashierId,
-    });
-    const cashierVacations = vacations.filter((v) => v.cashierId === cashierId);
-
-    const totalRevenue = cashierTransactions.reduce(
-      (sum, t) => sum + t.amount,
-      0
-    );
-    const totalTransactions = cashierTransactions.length;
-
-    // By category
-    const byCategory = categories
-      .map((cat) => ({
-        category: cat,
-        amount: cashierTransactions
-          .filter((t) => t.vehicleCategoryId === cat.id)
-          .reduce((sum, t) => sum + t.amount, 0),
-        count: cashierTransactions.filter((t) => t.vehicleCategoryId === cat.id)
-          .length,
-      }))
-      .filter((item) => item.count > 0);
-
-    // By payment method
-    const byPaymentMethod = [
-      { method: "cash", amount: 0, count: 0 },
-      { method: "card", amount: 0, count: 0 },
-      { method: "electronic", amount: 0, count: 0 },
-      { method: "subscription", amount: 0, count: 0 },
-    ];
-
-    cashierTransactions.forEach((t) => {
-      const methodIndex = byPaymentMethod.findIndex(
-        (pm) => pm.method === t.paymentMethod
-      );
-      if (methodIndex !== -1) {
-        byPaymentMethod[methodIndex].amount += t.amount;
-        byPaymentMethod[methodIndex].count += 1;
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des voies actives"
+        );
       }
-    });
 
-    return {
-      cashier,
-      period: {
-        start: filters.startDate || new Date(),
-        end: filters.endDate || new Date(),
-      },
-      totalRevenue,
-      totalTransactions,
-      vacations: [],
-      byCategory,
-      byPaymentMethod: byPaymentMethod.filter((pm) => pm.count > 0),
-    };
+    const report: CashierReport = await response.json();
+    console.log(report)
+    return report;
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+
+    
   },
 };
 
