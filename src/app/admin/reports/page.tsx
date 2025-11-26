@@ -39,7 +39,8 @@ import {
   Eye,
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Cashier, Lane, VehicleCategory, Vacation, Transaction, VacationType } from "@/types";
+import { Cashier, Lane, VehicleCategory, Vacation, Transaction, VacationType,CashierReport,
+ } from "@/types";
 import {
   cashierService,
   laneService,
@@ -70,16 +71,15 @@ function ReportsContent() {
   const [loading, setLoading] = useState(true);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
   const [filters, setFilters] = useState({
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date().toISOString().split("T")[0],
+    date: new Date().toISOString().split("T")[0],
+    //startDate: new Date().toISOString().split("T")[0],
+    //endDate: new Date().toISOString().split("T")[0],
     vacationTypeId: "",
     cashierId: "",
     laneId: "",
     categoryId: "",
   });
   const [transactionFilters, setTransactionFilters] = useState({
-    startDate: new Date().toISOString().split("T")[0],
-    endDate: new Date().toISOString().split("T")[0],
     vacationId: "",
     mode: "all",
     priceMin: "",
@@ -87,59 +87,50 @@ function ReportsContent() {
     page: 1,
     size: 100
   });
+const [report, setReport] = useState<CashierReport | null>(null);
 
-
-
-const loadData = useCallback(async () => {
+const loadData = async () => {
   const apiFilters = {
-    startDate: filters.startDate,
-    endDate: filters.endDate,
+    date: filters.date,
     cashierId: filters.cashierId !== "" ? filters.cashierId : undefined,
     laneId: filters.laneId !== "" ? filters.laneId : undefined,
     vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
   };
   try {
     setLoading(true);
-    const [vacationTypesData, lanesData, cashiersData, categoriesData, vacationsData] =
+    const [vacationTypesData, lanesData, cashiersData, /* categoriesData, vacationsData */] =
       await Promise.all([
         vacationTypeService.getAll(),
         laneService.getAllLaneByFilters(apiFilters),
         cashierService.getAllCashierByFilter(apiFilters),
-        categoryService.getAll(),
-        vacationService.getAll(),
+        //categoryService.getAll(),
+        //vacationService.getAll(),
       ]);
     setVacationTypes(vacationTypesData);
     setLanes(lanesData);
     setCashiers(cashiersData);
-    setCategories(categoriesData);
-    setVacations(vacationsData);
+    //setCategories(categoriesData);
+   // setVacations(vacationsData);
   } catch (error) {
     console.error("Error loading data:", error);
   } finally {
     setLoading(false);
   }
-}, [filters]);
+};
 
-// Debounce une seule fois à la création du composant
-const debouncedLoadData = useMemo(() => debounce(loadData, 300), [loadData]);
-
-useEffect(() => {
-  debouncedLoadData();
-  return () => {
-    debouncedLoadData.cancel();
-  };
-}, [debouncedLoadData]);
-
+  useEffect(() => {
+    loadData();
+  }, [filters]);
 
 
   const loadTransactions = async () => {
     try {
       setLoadingTransactions(true);
       const dataFIlters = {
-        startDate: transactionFilters.startDate,
-        endDate: transactionFilters.endDate,
+        date: filters.date,
         cashierId: filters.cashierId || undefined,
         laneId: filters.laneId !== "" ? filters.laneId : undefined,
+        vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
         vehicleCategoryId: filters.categoryId !== "" ? filters.categoryId : undefined,
         page : transactionFilters.page !== null ? transactionFilters.page: 1,
         size : transactionFilters.size !== null ? transactionFilters.size: 100
@@ -178,26 +169,141 @@ useEffect(() => {
     }
   };
 
-  const generateReport = async () => {
+  const generateCoupon = async () => {
+     const dataFIlters = {
+        date: filters.date,
+        cashierId: filters.cashierId || undefined,
+        laneId: filters.laneId !== "" ? filters.laneId : undefined,
+        vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
+      };
+
     try {
       if (!filters.cashierId) {
         toast.error("Veuillez sélectionner un caissier");
         return;
       }
 
-  /*     const report = await reportService.getCashierReport(filters.date,filters.cashierId, {
-        
-        laneId: filters.laneId !== "" ? filters.laneId : undefined,
-        vehicleCategoryId:
-          filters.categoryId !== "" ? filters.categoryId : undefined,
-      }); */
+    const reportData = await reportService.getSessionCoupon(dataFIlters);
+    setReport(reportData);
 
-      toast.success("Rapport généré avec succès");
+    toast.success("Rapport généré avec succès");
+    printTicket(reportData);
+
     } catch (error) {
       toast.error("Erreur lors de la génération du rapport");
       console.error("Error generating report:", error);
     }
   };
+
+  
+
+  const printTicket = (report: CashierReport) => {
+  if (!report) {
+    console.error("Aucun rapport fourni pour l'impression.");
+    return;
+  }
+
+  // Vérifie que categories existe et est un tableau
+  const categories = Array.isArray(report.categories) ? report.categories : [];
+
+  const categoriesTableRows = categories.length
+    ? categories
+        .map(
+          (cat) => `
+      <tr>
+        <td>${cat.categoryName}</td>
+        <td style="text-align:center;">${cat.count}</td>
+        <td style="text-align:right;">${cat.totalAmount.toFixed(2)} FCFA</td>
+      </tr>
+    `
+        )
+        .join("")
+    : `<tr><td colspan="3" style="text-align:center;">Aucune catégorie</td></tr>`;
+
+  const formatDate = (isoString: string | undefined | Date) => {
+    if (!isoString) return "";
+    const d = new Date(isoString);
+    return d.toLocaleString("fr-FR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const ticketHtml = `
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Rapport de vacation</title>
+  <style>
+    @page { margin: 0; size: auto; }
+    @media print { body { margin: 0; } .no-print { display: none; } }
+    body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+    .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+    .row { display: flex; justify-content: space-between; margin: 10px 0; }
+    .total { font-size: 18px; font-weight: bold; border-top: 1px solid #000; padding-top: 10px; margin-top: 20px; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; }
+    th, td { padding: 5px 0; }
+    th { border-bottom:1px solid #000; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h2>RAPPORT DE VACATION</h2>
+    <h3>${report?.session?.lane?.toll?.name || "-"} / ${report?.session?.lane?.name || "-"}</h3>
+    <p>Vacation ${report?.session?.vacationType?.name || "-"}</p>
+  </div>
+
+  <div class="content">
+    <div class="row"><span>Caissier :</span><span>${report?.session?.caissier?.fullName || "-"} (${report?.session?.caissier?.email || "-"})</span></div>
+    <div class="row"><span>Date de debut :</span><span>${report?.session?.date || "-"}</span></div>
+    <div class="row"><span>Fin de vacation :</span><span>${formatDate(report?.session?.endDatetime)}</span></div>
+    <div class="row"><span>Nombre de passages :</span><span>${report.totalPassages}</span></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Catégorie</th>
+          <th style="text-align:center;">Nombre</th>
+          <th style="text-align:right;">Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${categoriesTableRows}
+      </tbody>
+    </table>
+
+    <div class="total">
+      <div class="row">
+        <span>MONTANT TOTAL :</span>
+        <span>${report.totalAmount.toFixed(2)} FCFA</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+`;
+
+  const iframe = document.createElement("iframe");
+  iframe.style.display = "none";
+  document.body.appendChild(iframe);
+
+  const iframeDoc = iframe.contentWindow?.document;
+  if (iframeDoc) {
+    iframeDoc.open();
+    iframeDoc.write(ticketHtml);
+    iframeDoc.close();
+
+    iframe.contentWindow?.focus();
+    iframe.contentWindow?.print();
+
+    setTimeout(() => {
+      document.body.removeChild(iframe);
+    }, 1000);
+  }
+};
 
   if (loading) {
     return (
@@ -206,6 +312,17 @@ useEffect(() => {
       </div>
     );
   }
+const formatDate = (isoString: Date | undefined) => {
+  if (!isoString) return "";
+  const d = new Date(isoString);
+  return d.toLocaleString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
@@ -243,8 +360,19 @@ useEffect(() => {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   <div className="space-y-2">
+                    <Label htmlFor="startDate">Date</Label>
+                    <Input
+                      id="date"
+                      type="date"
+                      value={filters.date}
+                      onChange={(e) =>
+                        setFilters({ ...filters, date: e.target.value })
+                      }
+                    />
+                  </div>
+                  {/* <div className="space-y-2">
                     <Label htmlFor="startDate">Date debut</Label>
                     <Input
                       id="startDate"
@@ -265,7 +393,7 @@ useEffect(() => {
                         setFilters({ ...filters, endDate: e.target.value })
                       }
                     />
-                  </div>
+                  </div> */}
                   <div className="space-y-2">
                   <Label htmlFor="vacationTypeId">Type de vacation</Label>
                   <Select
@@ -357,7 +485,7 @@ useEffect(() => {
                  </div> */}
                  </div>
 
-                 <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
+                 {/* <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
                   <Button
                     onClick={generateReport}
                     className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300 hover:to-purple-600 text-white shadow-lg"
@@ -365,7 +493,7 @@ useEffect(() => {
                     <FileText className="h-4 w-4 mr-2" />
                     Générer Rapport
                   </Button>
-                </div>
+                </div> */}
                 </CardContent>
                </Card>
 
@@ -388,6 +516,7 @@ useEffect(() => {
                   <Button
                     variant="outline"
                     className="w-full bg-white/50 hover:bg-white/80 border-gray-300"
+                   onClick={generateCoupon}
                   >
                     <Printer className="h-4 w-4 mr-2" />
                     Générer Coupon
