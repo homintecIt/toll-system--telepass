@@ -23,18 +23,18 @@ export const authService = {
 
       // Transform API response to match our LoginResponse interface
       const user = {
-        id: apiData.userId,
-        username: apiData.username,
-        email: apiData.username, // Assuming username is email for now
-        firstName: "", // API doesn't provide these, set defaults
-        lastName: "",
-        role: apiData.role,
-        pseudo: "",
-        active: true,
-        emailVerifiedAt:  apiData.emailVerifiedAt,
-        firstLogin: apiData.firstLogin,
-        createdAt: new Date(),
-        updatedAt: new Date(),
+        id: apiData.user.id,
+        username: apiData.user.fullName,
+        email: apiData.user.email, // Assuming username is email for now
+        firstName: apiData.user.fullName, // API doesn't provide these, set defaults
+        lastName:apiData.user.fullName,
+        role: apiData.user.role,
+        pseudo: apiData.user.pseudo,
+        active: apiData.user.active,
+        emailVerifiedAt:  apiData.user.emailVerifiedAt,
+        firstLogin: apiData.user.firstLogin,
+        createdAt: apiData.user.createdAt,
+        updatedAt: apiData.user.updatedAt,
       };
 
       return {

@@ -6,7 +6,18 @@ export interface Role {
   name: string;
   createdAt: Date;
   updatedAt: Date;
-  menus: [];
+  menus: Menu[];
+}
+
+export interface Menu {
+  id: string;
+  title:string;
+  path: string;
+  category: string;
+  description: string;
+  icon:string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // User Entity
@@ -15,7 +26,7 @@ export interface User {
   email: string;
   fullName?: string;
   pseudo: string;
-  role?: any;
+  role?: Role;
   phone?: string;
   active: boolean;
   createdAt: Date;
@@ -306,11 +317,7 @@ export interface LoginResponse {
 export interface ApiLoginResponse {
   accessToken: string;
   refreshToken: string;
-  userId: string;
-  username: string;
-  role: any;
-  emailVerifiedAt: null;
-  firstLogin: boolean
+  user:User
 }
 
 // Menu Item for Role Permissions

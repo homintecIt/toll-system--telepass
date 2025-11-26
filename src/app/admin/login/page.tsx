@@ -47,12 +47,15 @@ export default function AdminLoginPage() {
     try {
       const response = await login({ username, password });
 
-      if (response && response.user.firstLogin === false || response.user.firstLogin ==null ) {
+      if (
+        (response && response.user.firstLogin === false) ||
+        response.user.firstLogin == null
+      ) {
         setPasswordModalOpen(true);
         return;
       }
 
-      if (response && response.user.role !== "PERCEPTEUR") {
+      if (response && response.user.role?.name !== "PERCEPTEUR") {
         router.push("/admin");
       } else {
         setError("Vous n'êtes pas autorisé à vous connecter.");
@@ -65,7 +68,7 @@ export default function AdminLoginPage() {
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
+  const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setError("");
 
