@@ -48,14 +48,13 @@ export interface Lane {
   id?: string;
   name: string;
   siteId?: string;
-  toll?: Site;
+  toll: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
   status: "open" | "inactive" | "maintenance" | "closed" | "active";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
-  toll: Site
 }
 // Site Entity
 export interface Site {
@@ -308,7 +307,8 @@ export interface ApiLoginResponse {
   refreshToken: string;
   userId: string;
   username: string;
-  role: Role;
+  role: any;
+  emailVerifiedAt: null;
 }
 
 // Menu Item for Role Permissions

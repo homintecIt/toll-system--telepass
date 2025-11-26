@@ -121,8 +121,6 @@ function BoothContent() {
     if (user) {
       loadData();
     }
-    const timer = setInterval(() => setCurrentTime(new Date()), 1000);
-    return () => clearInterval(timer);
   }, [user]);
 
   // Voice recognition setup

@@ -97,6 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+
   const hasRole = (roles: UserRole | UserRole[] ): boolean => {
     if (!authState.user) return false;
     const roleArray = Array.isArray(roles) ? roles : [roles];

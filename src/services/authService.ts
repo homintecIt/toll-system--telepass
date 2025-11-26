@@ -1,3 +1,4 @@
+import { data } from './../../node_modules/convex/src/cli/data';
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
@@ -27,7 +28,9 @@ export const authService = {
         firstName: "", // API doesn't provide these, set defaults
         lastName: "",
         role: apiData.role,
+        pseudo: "",
         active: true,
+        emailVerifiedAt:  apiData.emailVerifiedAt,
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -77,6 +80,33 @@ export const authService = {
     return token.startsWith("mock_token_");
   },
 };
+
+
+  const restePassword = async (email:string,newPassword:string)=>{
+
+    try {
+      const response = await fetch(`${API_URL}/auth/password/update`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, newPassword }),
+      })
+        const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || "Erreur lors de la réinitialisation")
+      }
+
+      return data;
+
+     } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      console.log("okooko",error)
+      throw new Error("Erreur de connexion");
+    }
+
+  }
 
 // Simulate API delay
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

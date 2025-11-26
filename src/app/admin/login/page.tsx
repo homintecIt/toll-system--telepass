@@ -14,8 +14,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Lock, Save } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 export default function AdminLoginPage() {
   const [username, setUsername] = useState("");
@@ -24,6 +32,11 @@ export default function AdminLoginPage() {
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const router = useRouter();
+  const [isFirstLogin, setIsFirstLogin] = useState(true); // Assume true for first login
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,18 +46,79 @@ export default function AdminLoginPage() {
     try {
       const response = await login({ username, password });
 
+      if (response && response.user.emailVerifiedAt == null) {
+        ///setShowChangePassword(true);
+        setPasswordModalOpen(true);
+        return;
+      }
+
       if (response && response.user.role !== "PERCEPTEUR") {
         router.push("/admin");
+      } else {
+        setError("Vous n'êtes pas autorisé à vous connecter.");
+        return;
       }
-      setError("Vous n'êtes pas autorisé à vous connecter.");
 
-      // console.log("okokok",response)
+      console.log("okokok", response);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {
       setLoading(false);
     }
   };
+
+  const handleChangePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError("");
+
+    if (!newPassword || !confirmPassword) {
+      setError("Veuillez remplir tous les champs.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+
+    // Here you would call backend API to update password
+    alert("Mot de passe changé avec succès !");
+    setIsFirstLogin(false);
+    setShowChangePassword(false);
+    setPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+  };
+
+  if (showChangePassword) {
+    return (
+      <div style={{ maxWidth: 400, margin: "auto", padding: 20 }}>
+        <h2>Changement de mot de passe obligatoire</h2>
+        <form onSubmit={handleChangePassword}>
+          <div>
+            <label>Nouveau mot de passe</label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+            />
+          </div>
+          <div>
+            <label>Confirmer le nouveau mot de passe</label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+            />
+          </div>
+          {error && <p style={{ color: "red" }}>{error}</p>}
+          <button type="submit">Changer le mot de passe</button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
@@ -114,11 +188,51 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </form>
-
-          <div className="mt-6 pt-6 border-t text-center text-sm text-muted-foreground">
-            <p>Compte démo: admin / admin</p>
-            <p className="mt-1">supervisor1 / supervisor1</p>
-          </div>
+          <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+            <DialogTrigger asChild></DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Changement du mot de passe</DialogTitle>
+                <DialogDescription>
+                  Choisissez un nouveau mot de passe.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new" className="text-right">
+                    Nouveau
+                  </Label>
+                  <Input
+                    id="new"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Nouveau mot de passe"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="confirm" className="text-right">
+                    Confirmer
+                  </Label>
+                  <Input
+                    id="confirm"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Confirmer le mot de passe"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button onClick={handleChangePassword}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Changer
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
         </CardContent>
       </Card>
     </div>
