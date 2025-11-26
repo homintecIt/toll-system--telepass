@@ -314,7 +314,6 @@ function RolePermissionsContent() {
                                 checked
                               )
                             }
-                            disabled={rolePerm.role === "admin"} // Admin always has all permissions
                           />
                         </div>
                       );
