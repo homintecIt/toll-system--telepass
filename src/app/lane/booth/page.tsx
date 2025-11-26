@@ -57,6 +57,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
+import { toast } from "sonner";
 
 export default function BoothPage() {
   return (
@@ -67,7 +68,7 @@ export default function BoothPage() {
 }
 
 function BoothContent() {
-  const { user, logout,logoutCaissier } = useAuth();
+  const { user, logout,logoutCaissier,changePassword } = useAuth();
   const router = useRouter();
   const [vacation, setVacation] = useState<Vacation | null>(null);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
@@ -373,18 +374,33 @@ function BoothContent() {
     });
     setConfigModalOpen(false);
   };
+ const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setError("");
 
-  const handleChangePassword = () => {
-    if (newPassword !== confirmPassword) {
-      alert("Les mots de passe ne correspondent pas");
+    if (!newPassword || !confirmPassword) {
+      setError("Veuillez remplir tous les champs.");
       return;
     }
-    // In a real app, this would call an API to change password
-    console.log("Changing password for user:", user?.id);
-    setPasswordModalOpen(false);
-    setCurrentPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+
+    if (newPassword !== confirmPassword) {
+      setError("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+    try {
+      const response = await changePassword(vacation?.caissier?.email!,currentPassword ,newPassword);
+      // Here you would call backend API to update password
+      toast.success("Mot de passe changé avec succès !");
+
+      setPasswordModalOpen(false);
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+      toast.error("Erreur de changment de mot de passe.Veuillez verifier l'ancien mot de passe");
+    } finally {
+      setLoading(false);
+    }
   };
 
   const printTicket = () => {

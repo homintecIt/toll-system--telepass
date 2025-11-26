@@ -91,7 +91,14 @@ export default function LaneLoginPage() {
     setLoading(true);
 
     try {
-      await login({ username, password });
+          const response =   await login({ username, password });
+       if (
+        (response && response.user.firstLogin === false) ||
+        response.user.firstLogin == null
+      ) {
+        setPasswordModalOpen(true);
+        return;
+      }
       /// return;
       router.push("/lane/booth");
     } catch (err) {
@@ -165,6 +172,9 @@ export default function LaneLoginPage() {
       setLoading(false);
     }
   };
+
+
+ 
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">

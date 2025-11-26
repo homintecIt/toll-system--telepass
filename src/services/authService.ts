@@ -105,6 +105,30 @@ export const authService = {
       throw new Error("Erreur de connexion");
     }
 
+  },
+    async changePassword(username: string,oldPassword:string,newPassword:string):Promise<any>{
+
+    try {
+      const response = await fetch(`${API_URL}/auth/change/password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username,oldPassword, newPassword }),
+      })
+        const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || "Erreur lors de la réinitialisation")
+      }
+
+      return data;
+
+     } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+
   }
 };
 
