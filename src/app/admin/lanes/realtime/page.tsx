@@ -234,7 +234,7 @@ function RealtimeLanesContent() {
                   {laneStatuses
                     .reduce((sum, l) => sum + l.todayRevenue, 0)
                     .toFixed(2)}{" "}
-                  €
+                  FCFA
                 </div>
                 <p className="text-xs text-purple-600 dark:text-purple-400">
                   Aujourd'hui

@@ -57,12 +57,14 @@ function DashboardContent() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
   const [loading, setLoading] = useState(true);
-
+  const [data, setData] = useState([]);
   const menus = user?.role?.menus ?? [];
 
   const hasMenuPath = (path: string) => menus.some((m) => m.path === path);
-  const hasVacationFeature = menus.some((m) =>
-    m.path.startsWith("/admin/vacation") || m.path === "/admin/scheduled-vacations"
+  const hasVacationFeature = menus.some(
+    (m) =>
+      m.path.startsWith("/admin/vacation") ||
+      m.path === "/admin/scheduled-vacations"
   );
 
   // Mock data for chart
@@ -99,6 +101,20 @@ function DashboardContent() {
       icon: Clock,
     },
   ];
+
+   useEffect(() => {
+    const ws = new WebSocket("ws://localhost:8080/ws/realtime");
+
+    ws.onmessage = (event) => {
+      const payload = JSON.parse(event.data);
+      setData(payload);
+    };
+
+    ws.onerror = (err) => console.error("WebSocket error:", err);
+
+    return () => ws.close();
+  }, []);
+  
 
   useEffect(() => {
     loadData();
@@ -151,7 +167,9 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-green-600">
-                {stats?.totalRevenue.toFixed(2)} €
+                  {laneStatuses
+                    .reduce((sum, l) => sum + l.todayRevenue, 0)
+                    .toFixed(2)}{" "}
               </div>
               <p className="text-xs text-muted-foreground">+12.5% vs hier</p>
             </CardContent>
@@ -166,7 +184,10 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-blue-600">
-                {stats?.totalTransactions}
+               {laneStatuses
+                    .reduce((sum, l) => sum + l.todayTransactions, 0)
+                    .toFixed(0)}{" "}
+                
               </div>
               <p className="text-xs text-muted-foreground">
                 Moyenne:{" "}
@@ -187,7 +208,7 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-purple-600">
-                {stats?.activeLanes}
+                {laneStatuses.filter((l) => l.status === "idle").length}
               </div>
               <p className="text-xs text-muted-foreground">
                 Sur {laneStatuses.length} voies total
@@ -204,7 +225,7 @@ function DashboardContent() {
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold text-orange-600">
-                {stats?.activeVacations}
+                {laneStatuses.filter((l) => l.status === "operational").length}
               </div>
               <p className="text-xs text-muted-foreground">
                 Caissiers en service
@@ -291,15 +312,14 @@ function DashboardContent() {
                           Caissier:{" "}
                         </span>
                         <span className="font-medium">
-                          {laneStatus.currentCashier.user?.firstName}{" "}
-                          {laneStatus.currentCashier.user?.lastName}
+                          {laneStatus.currentCashier.fullName}{" "}
                         </span>
                       </div>
                     )}
                     <div className="text-sm">
                       <span className="text-muted-foreground">Recette: </span>
                       <span className="font-semibold text-green-600">
-                        {laneStatus.todayRevenue.toFixed(2)} €
+                        {laneStatus.todayRevenue.toFixed(2)} FCFA
                       </span>
                     </div>
                     <div className="text-sm">
