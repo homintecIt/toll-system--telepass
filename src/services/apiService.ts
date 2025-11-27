@@ -6,6 +6,7 @@ import {
   Vacation,
   VacationType,
   Transaction,
+  TransactionPage,
   LaneStatus,
   DashboardStats,
   ReportFilters,
@@ -848,15 +849,16 @@ export const transactionService = {
 
    async getAllTransactionByFilters(transactionFilters: {
     date? : string,
-    //startDate?: string;
-    //endDate?: string;
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
+    vehicleCategoryId?: string;
+    mode? :string;
+    priceMIn?: number,
+    priceMax?: number,
     page?: number,
     size?: number,
-  }): Promise<Transaction[]> {
-    console.log(transactionFilters)
+  }): Promise<TransactionPage> {
      try {
     const token = localStorage.getItem("authToken");
     if (!token) {
@@ -879,7 +881,7 @@ export const transactionService = {
         );
       }
 
-    const transactionData: Transaction[] = await response.json();
+    const transactionData/* : Transaction[] */ = await response.json();
     return transactionData;
 
   } catch (error) {
