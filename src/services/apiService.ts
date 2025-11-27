@@ -1046,6 +1046,53 @@ export const reportService = {
 
     
   },
+
+async downloadData(filters: {
+    date? : string,
+    cashierId?: string;
+    laneId?: string;
+    vacationTypeId?: string;
+    vehicleCategoryId?: string;
+    mode? :string;
+    priceMIn?: number,
+    priceMax?: number,
+    page?: number,
+    size?: number,
+  }
+  ): Promise<string> {
+ try {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+  
+   const response = await fetch(`${API_URL}/api/reports/passages/download`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(filters),
+      });
+
+      const blob = await response.blob();
+      console.log(blob);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "passages.xlsx";
+      link.click();
+      return "";
+
+  } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+    
+  },
+
 };
 
 // Settlement Service

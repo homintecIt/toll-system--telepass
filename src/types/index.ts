@@ -90,7 +90,7 @@ export interface TransactionPage {
   content: Transaction[];
   totalElements: number;
   totalPages: number;
-  number: number;
+  currentPage: number;
   size: number;
   first: boolean;
   last: boolean;
@@ -115,6 +115,7 @@ export interface Transaction {
   status: "completed" | "cancelled" | "pending";
   timestamp: Date;
   createdAt: Date;
+  currency?: string;
 }
 
 // Vacation Type Entity

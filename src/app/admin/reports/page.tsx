@@ -70,10 +70,10 @@ function ReportsContent() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingTransactions, setLoadingTransactions] = useState(false);
+  const [downloadLoading, setDownloadLoading] = useState(false);
+
   const [filters, setFilters] = useState({
     date: new Date().toISOString().split("T")[0],
-    //startDate: new Date().toISOString().split("T")[0],
-    //endDate: new Date().toISOString().split("T")[0],
     vacationTypeId: "all",
     cashierId: "all",
     laneId: "all",
@@ -83,7 +83,7 @@ function ReportsContent() {
     categoryId: "all",
     priceMin: "",
     priceMax: "",
-    page: 1,
+    page: 0,
     size: 100
   });
 const [report, setReport] = useState<CashierReport | null>(null);
@@ -125,6 +125,8 @@ const loadData = async () => {
 
 
   const loadTransactions = async () => {
+      setCurrentPage(0);
+      
     try {
       setLoadingTransactions(true);
       const dataFIlters = {
@@ -163,7 +165,7 @@ const loadData = async () => {
 
       setTransactions(allTransactions.content);
       setTotalPages(allTransactions.totalPages);
-      setCurrentPage(allTransactions.number);
+      setCurrentPage(allTransactions.currentPage);
     } catch (error) {
       console.error("Error loading transactions:", error);
       toast.error("Erreur lors du chargement des transactions");
@@ -328,9 +330,8 @@ const loadData = async () => {
   };
 const goToNextPage = () => {
   if (currentPage + 1 < totalPages) {
-    currentPage + 1;
     setCurrentPage(currentPage + 1);
-    setTransactionFilters({ ...transactionFilters, page: currentPage + 1 });
+    setTransactionFilters({ ...transactionFilters, page: currentPage });
     loadTransactions();
   }
   };
@@ -339,10 +340,32 @@ const goToPreviousPage = () => {
   if (currentPage > 0) {
     
     setCurrentPage(currentPage - 1);
-    setTransactionFilters({ ...transactionFilters, page: currentPage - 1 });
+    setTransactionFilters({ ...transactionFilters, page: currentPage });
     loadTransactions(); 
   }
 };
+
+ const downloadReport = async () => {
+     setDownloadLoading(true);
+     const dataFIlters = {
+        date: filters.date,
+        cashierId: filters.cashierId !== "all" ? filters.cashierId : undefined,
+        laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+        vacationTypeId: filters.vacationTypeId !== "all" ? filters.vacationTypeId : undefined,
+        vehicleCategoryId: transactionFilters.categoryId !== "all" ? transactionFilters.categoryId : undefined,
+        mode : transactionFilters.mode !== "all" ? transactionFilters.mode : undefined,
+        priceMIn: transactionFilters.priceMin !== "" ? parseFloat(transactionFilters.priceMin) : undefined,
+        priceMax: transactionFilters.priceMax !== "" ? parseFloat(transactionFilters.priceMax) : undefined,
+        page: currentPage,
+        size: pageSize,
+      };
+      const url = await reportService.downloadData(dataFIlters);
+      setDownloadLoading(false);
+      toast.success("Rapport téléchargé avec succès");
+
+    }
+
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
@@ -547,10 +570,10 @@ const goToPreviousPage = () => {
             </div>
 
             {/* Transaction Viewing Section */}
-            <Card className="border-l-4 border-l-green-500 bg-gradient-to-r from-green-50 to-white dark:from-green-900/20 dark:to-gray-800 border-0 shadow-lg">
+            <Card className="border-l-4 border-l-bleu-500 bg-gradient-to-r from-bleu-50 to-white dark:from-green-900/20 dark:to-gray-800 border-0 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-3 text-lg">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-bleau-500 to-emerald-500 flex items-center justify-center text-white font-bold">
                     <Eye className="h-5 w-5" />
                   </div>
                   <span className="text-gray-900 dark:text-white">
@@ -558,11 +581,19 @@ const goToPreviousPage = () => {
                   </span>
                 </CardTitle>
                 <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                  Consulter et filtrer les transactions avec différents critères
+                  Consulter et filtrer les passages avec différents critères
                 </CardDescription>
+                  <div className="space-y-2 flex justify-end">
+                  <button
+                  onClick={downloadReport}
+                  disabled={downloadLoading}
+                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg">
+                   {downloadLoading ? "Téléchargement..." : "Télécharger le rapport"}
+                </button>
+                </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                    <div className="space-y-2">
                   <Label htmlFor="category">Catégorie</Label>
                   <Select
@@ -639,18 +670,19 @@ const goToPreviousPage = () => {
                       }
                     />
                   </div>
-                </div>
-
-                <div className="flex justify-end">
+                   <div className="space-y-2 flex justify-end">
                   <Button
                     onClick={loadTransactions}
                     disabled={loadingTransactions}
-                    className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
+                    className="bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
                   >
                     <Search className="h-4 w-4 mr-2" />
                     {loadingTransactions ? "Chargement..." : "Rechercher"}
                   </Button>
                 </div>
+                </div>
+
+               
 
                 {transactions.length > 0 && (
                   <div className="mt-6">
@@ -708,7 +740,7 @@ const goToPreviousPage = () => {
                               </TableCell>
                           
                               <TableCell className="text-right font-semibold">
-                                {transaction.amount.toFixed(2)}FCFA
+                                {transaction.amount.toFixed(2)} {transaction.currency || "FCFA"}
                               </TableCell>
                             </TableRow>
                           ))}
@@ -732,7 +764,7 @@ const goToPreviousPage = () => {
               </CardContent>
                <div className="pagination mt-4 flex justify-center gap-2">
             <button disabled={currentPage === 0} onClick={goToPreviousPage}>Précédent</button>
-            <span>Page {currentPage + 1} sur {totalPages}</span>
+            <span>Page {currentPage+1} sur {totalPages}</span>
             <button disabled={currentPage + 1 >= totalPages} onClick={goToNextPage}>Suivant</button>
           </div>
             </Card>
