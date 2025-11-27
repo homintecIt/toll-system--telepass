@@ -31,7 +31,7 @@ export default function SettlementLoginPage() {
       
       // Check if user is supervisor or admin
       if (response.user.role?.name === 'SUPERVISOR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
-        ///router.push('/settlement');
+        router.push('/settlement');
       } else {
         setError('Accès réservé aux percepteurs et administrateurs');
         setLoading(false);

@@ -21,9 +21,9 @@ export default function SettlementLayout({ children }: { children: ReactNode }) 
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-gray-900 dark:via-gray-900 dark:to-gray-900">
       {/* Header */}
-      <header className="border-b bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm sticky top-0 z-50">
+      <header className="border-b bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -57,10 +57,10 @@ export default function SettlementLayout({ children }: { children: ReactNode }) 
               <div className="flex items-center gap-2">
                 <div className="text-right">
                   <p className="text-sm font-medium">
-                    {user?.firstName} {user?.lastName}
+                    {user?.fullName}
                   </p>
                   <p className="text-xs text-muted-foreground capitalize">
-                    {user?.role === 'supervisor' ? 'Percepteur' : user?.role}
+                    {user?.role?.name === 'SUPERVISOR' ? 'Percepteur' : user?.role?.name}
                   </p>
                 </div>
               </div>

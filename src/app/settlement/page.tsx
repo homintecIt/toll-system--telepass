@@ -40,7 +40,7 @@ export default function SettlementDashboardPage() {
       return;
     }
 
-    if (user?.role?.name !== "supervisor" && user?.role?.name !== "admin") {
+    if (user?.role?.name !== "PERCEPTEUR" && user?.role?.name !== "ADMIN") {
       setError("Accès réservé aux percepteurs et administrateurs");
       return;
     }
@@ -51,22 +51,23 @@ export default function SettlementDashboardPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [vacationsData, settlementsData] = await Promise.all([
+      const [vacationsData] = await Promise.all([
         vacationService.getAll(),
-        settlementService.getAll(),
+       // settlementService.getAll(),
       ]);
 
+      console.log("okok",vacationsData);
       // Filter closed vacations from today
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
       const closedToday = vacationsData.filter(
         (v) =>
-          v.status === "closed" && v.endTime && new Date(v.endTime) >= today
+          v.status === "close" 
       );
 
       setVacations(closedToday);
-      setSettlements(settlementsData);
+    ///  setSettlements(settlementsData);
     } catch (err) {
       setError("Erreur lors du chargement des données");
       console.error(err);
@@ -77,12 +78,12 @@ export default function SettlementDashboardPage() {
 
   const getSettlementStatus = (vacationId: string) => {
     const settlement = settlements.find((s) => s.vacationId === vacationId);
-    return settlement?.status || "pending";
+    return settlement?.status || "close";
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
-      case "pending":
+      case "close":
         return (
           <Badge
             variant="outline"
@@ -135,7 +136,7 @@ export default function SettlementDashboardPage() {
   }
 
   const pendingVacations = vacations.filter(
-    (v) => getSettlementStatus(v.id) === "pending"
+    (v) => getSettlementStatus(v.id) === "close"
   );
   const approvedCount = vacations.filter(
     (v) => getSettlementStatus(v.id) === "approved"
@@ -232,28 +233,23 @@ export default function SettlementDashboardPage() {
                         </div>
                         <div>
                           <span className="font-medium">Période:</span>{" "}
-                          {format(new Date(vacation.startDatetime), "HH:mm", {
+                          {format(new Date(vacation.startDatetime), "dd-MM-yy HH:mm", {
                             locale: fr,
                           })}
-                          {vacation.endTime &&
-                            ` - ${format(new Date(vacation.endTime), "HH:mm", { locale: fr })}`}
+                          {vacation.endDatetime &&
+                            ` - ${format(new Date(vacation.endDatetime), "dd-MM-yy HH:mm", { locale: fr })}`}
                         </div>
-                        <div>
-                          <span className="font-medium">Recette système:</span>{" "}
-                          <span className="font-bold text-foreground">
-                            {(vacation.totalRevenue || 0).toFixed(2)} €
-                          </span>
-                        </div>
+                       
                       </div>
                     </div>
                     <Button
                       onClick={() =>
                         router.push(`/settlement/create/${vacation.id}`)
                       }
-                      variant={status === "pending" ? "default" : "outline"}
+                      variant={status === "close" ? "default" : "outline"}
                     >
-                      {status === "pending"
-                        ? "Créer reddition"
+                      {status === "close"
+                        ? "Faire une reddition"
                         : "Voir détails"}
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>

@@ -27,6 +27,7 @@ import {
   AlertCircle,
   Clock,
   BarChart3,
+  History,
 } from "lucide-react";
 import { DashboardStats, LaneStatus } from "@/types";
 import { dashboardService, laneService } from "@/services/apiService";
@@ -303,6 +304,19 @@ function DashboardContent() {
                   <span>Calendrier des Vacations</span>
                 </Button>
               )}
+
+
+              {hasMenuPath("/admin/history-redditions") && (
+                <Button
+                  variant="outline"
+                  className="h-24 flex-col transition-all duration-300 hover:shadow-lg hover:scale-105 hover:bg-primary hover:text-primary-foreground dark:hover:text-white"
+                  onClick={() => router.push("/admin/scheduled-vacations")}
+                >
+                  <History className="h-8 w-8 mb-2" />
+                  <span>Historique des redditions</span>
+                </Button>
+              )}
+              
 
                
             </div>
