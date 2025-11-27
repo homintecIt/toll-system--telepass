@@ -74,43 +74,44 @@ function ReportsContent() {
     date: new Date().toISOString().split("T")[0],
     //startDate: new Date().toISOString().split("T")[0],
     //endDate: new Date().toISOString().split("T")[0],
-    vacationTypeId: "",
-    cashierId: "",
-    laneId: "",
-    categoryId: "",
+    vacationTypeId: "all",
+    cashierId: "all",
+    laneId: "all",
   });
   const [transactionFilters, setTransactionFilters] = useState({
-    vacationId: "",
     mode: "all",
+    categoryId: "all",
     priceMin: "",
     priceMax: "",
     page: 1,
     size: 100
   });
 const [report, setReport] = useState<CashierReport | null>(null);
+const [currentPage, setCurrentPage] = useState(0);
+const [pageSize] = useState(100);
+const [totalPages, setTotalPages] = useState(0);
 
 const loadData = async () => {
   const apiFilters = {
     date: filters.date,
-    cashierId: filters.cashierId !== "" ? filters.cashierId : undefined,
-    laneId: filters.laneId !== "" ? filters.laneId : undefined,
-    vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
+    cashierId: filters.cashierId !== "all" ? filters.cashierId : undefined,
+    laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+    vacationTypeId: filters.vacationTypeId !== "all" ? filters.vacationTypeId : undefined,
   };
+   
   try {
-    setLoading(true);
-    const [vacationTypesData, lanesData, cashiersData, /* categoriesData, vacationsData */] =
+    //setLoading(true);
+    const [vacationTypesData, lanesData, cashiersData,categoriesData] =
       await Promise.all([
         vacationTypeService.getAll(),
         laneService.getAllLaneByFilters(apiFilters),
         cashierService.getAllCashierByFilter(apiFilters),
-        //categoryService.getAll(),
-        //vacationService.getAll(),
+        categoryService.getAll(),
       ]);
     setVacationTypes(vacationTypesData);
     setLanes(lanesData);
     setCashiers(cashiersData);
-    //setCategories(categoriesData);
-   // setVacations(vacationsData);
+    setCategories(categoriesData);
   } catch (error) {
     console.error("Error loading data:", error);
   } finally {
@@ -128,39 +129,41 @@ const loadData = async () => {
       setLoadingTransactions(true);
       const dataFIlters = {
         date: filters.date,
-        cashierId: filters.cashierId || undefined,
-        laneId: filters.laneId !== "" ? filters.laneId : undefined,
-        vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
-        vehicleCategoryId: filters.categoryId !== "" ? filters.categoryId : undefined,
-        page : transactionFilters.page !== null ? transactionFilters.page: 1,
-        size : transactionFilters.size !== null ? transactionFilters.size: 100
+        cashierId: filters.cashierId !== "all" ? filters.cashierId : undefined,
+        laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+        vacationTypeId: filters.vacationTypeId !== "all" ? filters.vacationTypeId : undefined,
+        vehicleCategoryId: transactionFilters.categoryId !== "all" ? transactionFilters.categoryId : undefined,
+        mode : transactionFilters.mode !== "all" ? transactionFilters.mode : undefined,
+        priceMIn: transactionFilters.priceMin !== "" ? parseFloat(transactionFilters.priceMin) : undefined,
+        priceMax: transactionFilters.priceMax !== "" ? parseFloat(transactionFilters.priceMax) : undefined,
+        page: currentPage,
+        size: pageSize,
       };
+
+       if (!dataFIlters.date) {
+        toast.error("Veuillez sélectionner une date");
+        return;
+      }
+      if (!dataFIlters.vacationTypeId) {
+        toast.error("Veuillez sélectionner la vacation");
+        return;
+      }
+      if (!dataFIlters.laneId) {
+        toast.error("Veuillez sélectionner une voie");
+        return;
+      }
+      if (!dataFIlters.cashierId) {
+        toast.error("Veuillez sélectionner un caissier");
+        return;
+      }
 
       const allTransactions = await transactionService.getAllTransactionByFilters(dataFIlters);
 
-      let filteredTransactions = allTransactions;
       console.log(allTransactions)
 
-       /* if (transactionFilters.mode !== "") {
-        filteredTransactions = filteredTransactions.filter(
-          (t) => t.mode === transactionFilters.mode
-        );
-      }
-
-      if (transactionFilters.priceMin) {
-        const minPrice = parseFloat(transactionFilters.priceMin);
-        filteredTransactions = filteredTransactions.filter(
-          (t) => t.amount >= minPrice
-        );
-      }
-
-      if (transactionFilters.priceMax) {
-        const maxPrice = parseFloat(transactionFilters.priceMax);
-        filteredTransactions = filteredTransactions.filter(
-          (t) => t.amount <= maxPrice
-        );
-      }  */
-      setTransactions(filteredTransactions);
+      setTransactions(allTransactions.content);
+      setTotalPages(allTransactions.totalPages);
+      setCurrentPage(allTransactions.number);
     } catch (error) {
       console.error("Error loading transactions:", error);
       toast.error("Erreur lors du chargement des transactions");
@@ -172,17 +175,28 @@ const loadData = async () => {
   const generateCoupon = async () => {
      const dataFIlters = {
         date: filters.date,
-        cashierId: filters.cashierId || undefined,
-        laneId: filters.laneId !== "" ? filters.laneId : undefined,
-        vacationTypeId: filters.vacationTypeId !== "" ? filters.vacationTypeId : undefined,
+        cashierId: filters.cashierId !== "all" ? filters.cashierId : undefined,
+        laneId: filters.laneId !== "all" ? filters.laneId : undefined,
+        vacationTypeId: filters.vacationTypeId !== "all" ? filters.vacationTypeId : undefined,
       };
 
     try {
-      if (!filters.cashierId) {
+      if (!dataFIlters.date) {
+        toast.error("Veuillez sélectionner une date");
+        return;
+      }
+      if (!dataFIlters.vacationTypeId) {
+        toast.error("Veuillez sélectionner la vacation");
+        return;
+      }
+      if (!dataFIlters.laneId) {
+        toast.error("Veuillez sélectionner une voie");
+        return;
+      }
+      if (!dataFIlters.cashierId) {
         toast.error("Veuillez sélectionner un caissier");
         return;
       }
-
     const reportData = await reportService.getSessionCoupon(dataFIlters);
     setReport(reportData);
 
@@ -220,17 +234,6 @@ const loadData = async () => {
         .join("")
     : `<tr><td colspan="3" style="text-align:center;">Aucune catégorie</td></tr>`;
 
-  const formatDate = (isoString: string | undefined | Date) => {
-    if (!isoString) return "";
-    const d = new Date(isoString);
-    return d.toLocaleString("fr-FR", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   const ticketHtml = `
 <!DOCTYPE html>
@@ -312,18 +315,34 @@ const loadData = async () => {
       </div>
     );
   }
-const formatDate = (isoString: Date | undefined) => {
-  if (!isoString) return "";
-  const d = new Date(isoString);
-  return d.toLocaleString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
+  const formatDate = (isoString: string | undefined | Date) => {
+    if (!isoString) return "";
+    const d = new Date(isoString);
+    return d.toLocaleString("fr-FR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+const goToNextPage = () => {
+  if (currentPage + 1 < totalPages) {
+    currentPage + 1;
+    setCurrentPage(currentPage + 1);
+    setTransactionFilters({ ...transactionFilters, page: currentPage + 1 });
+    loadTransactions();
+  }
+  };
 
+const goToPreviousPage = () => {
+  if (currentPage > 0) {
+    
+    setCurrentPage(currentPage - 1);
+    setTransactionFilters({ ...transactionFilters, page: currentPage - 1 });
+    loadTransactions(); 
+  }
+};
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
@@ -460,29 +479,6 @@ const formatDate = (isoString: Date | undefined) => {
                   </Select>
                  </div>
 
-             
-               
-              {/*    <div className="space-y-2">
-                  <Label htmlFor="category">Catégorie (optionnel)</Label>
-                  <Select
-                    value={filters.categoryId}
-                    onValueChange={(value) =>
-                      setFilters({ ...filters, categoryId: value })
-                    }
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Toutes les catégories" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="">Toutes les catégories</SelectItem>
-                      {categories.map((category) => (
-                        <SelectItem key={category.id} value={String(category.id)}>
-                          {category.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                 </div> */}
                  </div>
 
                  {/* <div className="flex gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
@@ -567,35 +563,27 @@ const formatDate = (isoString: Date | undefined) => {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="vacation">Vacation</Label>
-                    <Select
-                      value={transactionFilters.vacationId}
-                      onValueChange={(value) =>
-                        setTransactionFilters({
-                          ...transactionFilters,
-                          vacationId: value,
-                        })
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Toutes les vacations" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="all">
-                          Toutes les vacations
+                   <div className="space-y-2">
+                  <Label htmlFor="category">Catégorie</Label>
+                  <Select
+                    value={transactionFilters.categoryId}
+                    onValueChange={(value) =>
+                      setTransactionFilters({ ...transactionFilters, categoryId: value })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Toutes les catégories" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Toutes les catégories</SelectItem>
+                      {categories.map((category) => (
+                        <SelectItem key={category.id} value={String(category.id)}>
+                          {category.label}
                         </SelectItem>
-                        {vacations.map((vacation) => (
-                          <SelectItem key={vacation.id} value={vacation.id}>
-                            {vacation.vacationType?.name} -{" "}
-                            {vacation.caissier?.fullName}{" "}
-                            {vacation.caissier?.pseudo}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
+                      ))}
+                    </SelectContent>
+                  </Select>
+                 </div>
                   <div className="space-y-2">
                     <Label htmlFor="mode">Mode</Label>
                     <Select
@@ -670,12 +658,13 @@ const formatDate = (isoString: Date | undefined) => {
                       <Table>
                         <TableHeader>
                           <TableRow>
-                            <TableHead>N° Ticket</TableHead>
+                            <TableHead>Date</TableHead>
+                            <TableHead>Voie</TableHead>
+                            <TableHead>Vacation</TableHead>
+                            <TableHead>Caissier</TableHead>
+                            <TableHead>Catégorie</TableHead>
                             <TableHead>Mode</TableHead>
                             <TableHead>Paiement</TableHead>
-                            <TableHead>Catégorie</TableHead>
-                            <TableHead>Plaque</TableHead>
-                            <TableHead>Date/Heure</TableHead>
                             <TableHead className="text-right">
                               Montant
                             </TableHead>
@@ -685,7 +674,19 @@ const formatDate = (isoString: Date | undefined) => {
                           {transactions.map((transaction) => (
                             <TableRow key={transaction.id}>
                               <TableCell className="font-mono font-semibold">
-                                {transaction.ticketNumber}
+                               {formatDate( transaction.timestamp)}
+                              </TableCell>
+                               <TableCell className="font-mono font-semibold">
+                                {transaction.lane?.name || "-"}
+                              </TableCell>
+                              <TableCell className="font-mono font-semibold">
+                                {transaction.session?.vacationType?.name || "-"}
+                              </TableCell>
+                              <TableCell className="font-mono font-semibold">
+                                {transaction.caissier?.fullName || "-"}
+                              </TableCell>
+                              <TableCell className="font-mono font-semibold">
+                                {transaction.category?.label || "-"}
                               </TableCell>
                               <TableCell>
                                 <Badge
@@ -705,17 +706,9 @@ const formatDate = (isoString: Date | undefined) => {
                                   {transaction.paymentMethod}
                                 </Badge>
                               </TableCell>
-                              <TableCell>
-                                {transaction.vehicleCategory?.label}
-                              </TableCell>
-                              <TableCell>{transaction.plate || "-"}</TableCell>
-                              <TableCell>
-                                {new Date(transaction.timestamp).toLocaleString(
-                                  "fr-FR"
-                                )}
-                              </TableCell>
+                          
                               <TableCell className="text-right font-semibold">
-                                {transaction.amount.toFixed(2)} €
+                                {transaction.amount.toFixed(2)}FCFA
                               </TableCell>
                             </TableRow>
                           ))}
@@ -737,7 +730,13 @@ const formatDate = (isoString: Date | undefined) => {
                   </div>
                 )}
               </CardContent>
+               <div className="pagination mt-4 flex justify-center gap-2">
+            <button disabled={currentPage === 0} onClick={goToPreviousPage}>Précédent</button>
+            <span>Page {currentPage + 1} sur {totalPages}</span>
+            <button disabled={currentPage + 1 >= totalPages} onClick={goToNextPage}>Suivant</button>
+          </div>
             </Card>
+           
           </div>
         </div>
       </div>

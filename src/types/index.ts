@@ -98,17 +98,26 @@ export interface VehicleDetection {
   plate?: string;
 }
 
+export interface TransactionPage {
+  content: Transaction[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+}
 // Transaction Entity
 export interface Transaction {
   id: string;
   laneId?: string;
   lane?: Lane;
   cashierId?: string;
-  cashier?: Cashier;
+  caissier?: Cashier;
   vacationId: string;
-  vacation?: Vacation;
+  session?: Vacation;
   vehicleCategoryId: string;
-  vehicleCategory?: VehicleCategory;
+  category?: VehicleCategory;
   amount: number;
   paymentMethod: "cash" | "card" | "electronic" | "subscription";
   mode: "automatic" | "manual";
