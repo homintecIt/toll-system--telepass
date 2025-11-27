@@ -176,8 +176,8 @@ export default function SettlementDetailPage() {
             <div>
               <p className="text-sm text-muted-foreground mb-1">Période</p>
               <p className="font-semibold">
-                {settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'HH:mm', { locale: fr })}
-                {settlement.vacation?.endDatetime && ` - ${format(new Date(settlement.vacation.endDatetime), 'HH:mm', { locale: fr })}`}
+                {settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'dd MMMM yyyy  HH:mm', { locale: fr })}
+                {settlement.vacation?.endDatetime && ` - ${format(new Date(settlement.vacation.endDatetime), 'dd MMMM yyyy HH:mm', { locale: fr })}`}
               </p>
             </div>
           </div>
@@ -202,13 +202,13 @@ export default function SettlementDetailPage() {
               ].map(({ label, count, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label} × {count}</span>
-                  <span className="font-medium">{(count * value).toFixed(2)} €</span>
+                  <span className="font-medium">{(count * value).toFixed(2)} FCFA</span>
                 </div>
               ))}
               <div className="pt-2 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Billets:</span>
-                  <span>{billsTotal.toFixed(2)} €</span>
+                  <span>{billsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -232,13 +232,13 @@ export default function SettlementDetailPage() {
               ].map(({ label, count, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label} × {count}</span>
-                  <span className="font-medium">{(count * value).toFixed(2)} €</span>
+                  <span className="font-medium">{(count * value).toFixed(2)} FCFA</span>
                 </div>
               ))}
               <div className="pt-2 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Pièces:</span>
-                  <span>{coinsTotal.toFixed(2)} €</span>
+                  <span>{coinsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -285,10 +285,10 @@ export default function SettlementDetailPage() {
                 {settlement.transactionsByCategory.map(item => (
                   <div key={item.category.id} className="flex justify-between items-center">
                     <div>
-                      <span className="font-medium">{item.category.name}</span>
+                      <span className="font-medium">{item.category.label}</span>
                       <span className="text-sm text-muted-foreground ml-2">({item.count} passages)</span>
                     </div>
-                    <span className="font-bold">{item.amount.toFixed(2)} €</span>
+                    <span className="font-bold">{item.amount.toFixed(2)} FCFA</span>
                   </div>
                 ))}
               </div>
@@ -305,7 +305,7 @@ export default function SettlementDetailPage() {
                         <span className="font-medium capitalize">{item.method}</span>
                         <span className="text-sm text-muted-foreground ml-2">({item.count})</span>
                       </div>
-                      <span className="font-bold">{item.amount.toFixed(2)} €</span>
+                      <span className="font-bold">{item.amount.toFixed(2)} FCFA</span>
                     </div>
                   ))}
                 </div>
@@ -324,11 +324,11 @@ export default function SettlementDetailPage() {
           <div className="space-y-3">
             <div className="flex justify-between text-lg">
               <span className="font-medium">Total Système:</span>
-              <span className="font-bold">{settlement.systemRevenue.toFixed(2)} €</span>
+              <span className="font-bold">{settlement.systemRevenue.toFixed(2)} FCFA</span>
             </div>
             <div className="flex justify-between text-lg">
               <span className="font-medium">Total Déclaré:</span>
-              <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} €</span>
+              <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} FCFA</span>
             </div>
             <div className="border-t pt-3">
               <div className={`flex justify-between text-xl font-bold ${
@@ -337,7 +337,7 @@ export default function SettlementDetailPage() {
               }`}>
                 <span>Écart:</span>
                 <span>
-                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} €
+                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} FCFA
                   {settlement.difference === 0 && ' (Aucun écart)'}
                   {settlement.difference > 0 && ' (Surplus)'}
                   {settlement.difference < 0 && ' (Manque)'}
