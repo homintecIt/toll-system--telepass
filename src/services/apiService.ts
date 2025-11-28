@@ -20,6 +20,7 @@ import {
   ApiLoginResponse,
   Site,
   VacationSessionResponseLogDTO,
+  ReponseSaveSettlement,
 } from "@/types";
 import {
   mockVehicleCategories,
@@ -1140,7 +1141,7 @@ export const settlementService = {
     cashCount: CashCount;
     cashierDeclaration: CashierDeclaration;
     percepteurRemarks?: string;
-  }): Promise<Settlement> {
+  }): Promise<ReponseSaveSettlement> {
     await delay(400);
  
     

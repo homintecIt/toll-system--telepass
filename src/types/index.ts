@@ -216,6 +216,7 @@ export interface CashierReport {
 // Settlement (Reddition Percepteur)
 export interface Settlement {
   id: string;
+  surrenderNumber:string;
   vacationId: string;
   vacation?: Vacation;
   cashierId: string;
@@ -231,6 +232,26 @@ export interface Settlement {
   createdAt: Date;
   approvedBy?: string;
   approvedAt?: Date;
+}
+
+export interface ReponseSaveSettlement {
+ 
+   id: string;
+  createdAt: string;
+  updatedAt: string;
+  redditionId: string;
+  note10000: number;
+  note5000: number;
+  note2000: number;
+  note1000: number;
+  note500: number;
+  piece200: number;
+  piece100: number;
+  piece50: number;
+  piece25: number;
+  piece10: number;
+  piece5: number;
+  totalDeclared: number;
 }
 
 // Cash Counting (Billetterie)
@@ -272,7 +293,7 @@ export interface SettlementDetail extends Settlement {
     amount: number;
   }[];
   transactionsByPaymentMethod: {
-    method: string;
+    paymentMethod: string;
     count: number;
     amount: number;
   }[];

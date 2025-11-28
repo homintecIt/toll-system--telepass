@@ -12,7 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Loader2, AlertCircle, Save, ArrowLeft, Banknote, Coins, CreditCard, CheckCircle } from 'lucide-react';
 import { vacationService, transactionService, settlementService, categoryService } from '@/services/apiService';
-import { Vacation, Transaction, CashCount, CashierDeclaration, VehicleCategory } from '@/types';
+import { Vacation, Transaction, CashCount, CashierDeclaration, VehicleCategory, Settlement, ReponseSaveSettlement } from '@/types';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -32,8 +32,8 @@ export default function CreateSettlementPage() {
 
   // Cash Count State
   const [cashCount, setCashCount] = useState<CashCount>({
-    bills: { b10000: 0, b5000: 0, b2000: 0, b1000: 0, b500: 0, b200: 0, b100: 0 },
-    coins: { c100: 0, c50: 0, c25: 0, c10: 0, c5: 0, c1: 0 },
+    bills: { b10000: 0, b5000: 0, b2000: 0, b1000: 0, b500: 0,},
+    coins: {   c200: 0,c100: 0, c50: 0, c25: 0, c10: 0, c5: 0 },
     checks: 0,
     cards: 0,
   });
@@ -88,8 +88,9 @@ export default function CreateSettlementPage() {
     cashCount.bills.b1000 * 1000 +
     cashCount.bills.b500 * 500 ;
   const coinsTotal =
+    cashCount.coins.c200 * 200 +
     cashCount.coins.c100 * 100 +
-    cashCount.coins.c50 * 500 +
+    cashCount.coins.c50 * 50 +
     cashCount.coins.c25 * 25 +
     cashCount.coins.c10 * 10 +
     cashCount.coins.c5 * 5 ;
@@ -124,7 +125,7 @@ export default function CreateSettlementPage() {
       setSaving(true);
       setError('');
 
-      await settlementService.create({
+    const  settlement: ReponseSaveSettlement =  await settlementService.create({
         vacationId,
         cashCount,
         cashierDeclaration: {
@@ -134,9 +135,10 @@ export default function CreateSettlementPage() {
         percepteurRemarks,
       });
 
+      console.log("settlement",settlement)
       setSuccess(true);
       setTimeout(() => {
-        router.push('/settlement');
+        router.push(`/settlement/pdf/${settlement.redditionId}`);
       }, 2000);
     } catch (err) {
       setError('Erreur lors de la création de la reddition');
