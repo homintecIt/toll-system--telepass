@@ -8,6 +8,8 @@ import { useRouter } from 'next/navigation';
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<LoginResponse>;
   logout: () => void;
+  resetPassword: (email: string, newPassword: string) => Promise<void>;
+  changePassword:(username: string,oldPassword:string,newPassword:string)=>Promise<void>;
   logoutCaissier: (sessionId: string) => Promise<void>;
   hasRole: (roles: UserRole | UserRole[]) => boolean;
   checkPermission: (permission: string) => boolean;
@@ -68,6 +70,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+    const resetPassword = async (email: string,newPassword:string):Promise<void> => {
+    try {
+      const response = await authService.resetPassword(email,newPassword);
+      // Store auth data
+      return response;
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+  };
+
+    const changePassword = async (username: string,oldPassword:string,newPassword:string):Promise<void> => {
+    try {
+      const response = await authService.changePassword(username,oldPassword,newPassword);
+      // Store auth data
+      return response;
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
+  };
+
+
+
+
   const logout = () => {
     localStorage.removeItem('authToken');
     localStorage.removeItem('authUser');
@@ -96,6 +123,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   };
+
 
   const hasRole = (roles: UserRole | UserRole[] ): boolean => {
     if (!authState.user) return false;
@@ -131,7 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, logout,logoutCaissier, hasRole, checkPermission }}>
+    <AuthContext.Provider value={{ ...authState, login, logout,logoutCaissier,resetPassword,changePassword, hasRole, checkPermission }}>
       {children}
     </AuthContext.Provider>
   );

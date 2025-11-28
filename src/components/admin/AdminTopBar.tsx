@@ -5,8 +5,29 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogOut } from "lucide-react";
-
+import { Lock, LogOut, Save } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { Input } from "../ui/input";
 export interface AdminTopBarProps {
   title: string;
   subtitle?: string;
@@ -28,6 +49,13 @@ export function AdminTopBar({
   const { user, logout } = useAuth();
   const [currentTime, setCurrentTime] = useState(new Date());
   const displayName = user?.fullName || user?.email || "Utilisateur";
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const { changePassword } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState("");
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -48,6 +76,41 @@ export function AdminTopBar({
   const handleLogout = () => {
     logout();
     router.push("/admin/login");
+  };
+
+  const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setError("");
+
+    if (!newPassword || !confirmPassword) {
+      setError("Veuillez remplir tous les champs.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+    try {
+      const response = await changePassword(
+        displayName,
+        currentPassword,
+        newPassword
+      );
+      // Here you would call backend API to update password
+      toast.success("Mot de passe changé avec succès !");
+
+      setPasswordModalOpen(false);
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+      toast.error(
+        "Erreur de changment de mot de passe.Veuillez verifier l'ancien mot de passe"
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -82,7 +145,9 @@ export function AdminTopBar({
           </div>
           <div className="flex items-center space-x-4">
             <div className="text-right">
-              <p className="text-xs text-muted-foreground">Connecté en tant que</p>
+              <p className="text-xs text-muted-foreground">
+                Connecté en tant que
+              </p>
               <p className="font-semibold text-gray-900 dark:text-white">
                 {displayName}
               </p>
@@ -95,6 +160,79 @@ export function AdminTopBar({
             </div>
             <ThemeToggle />
             {rightSlot}
+
+            <Dialog
+              open={passwordModalOpen}
+              onOpenChange={setPasswordModalOpen}
+            >
+              <DialogTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Lock className="h-4 w-4" />
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                  <DialogTitle>Changer le mot de passe</DialogTitle>
+                  <DialogDescription>
+                    Entrez votre mot de passe actuel et choisissez un nouveau
+                    mot de passe.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 py-4">
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="current" className="text-right">
+                      Actuel
+                    </Label>
+                    <Input
+                      id="current"
+                      type="password"
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Mot de passe actuel"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="new" className="text-right">
+                      Nouveau
+                    </Label>
+                    <Input
+                      id="new"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Nouveau mot de passe"
+                    />
+                  </div>
+                  <div className="grid grid-cols-4 items-center gap-4">
+                    <Label htmlFor="confirm" className="text-right">
+                      Confirmer
+                    </Label>
+                    <Input
+                      id="confirm"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="col-span-3"
+                      placeholder="Confirmer le mot de passe"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setPasswordModalOpen(false)}
+                  >
+                    Annuler
+                  </Button>
+                  <Button onClick={handleChangePassword}>
+                    <Save className="h-4 w-4 mr-2" />
+                    Changer
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
             <Button
               variant="outline"
               onClick={handleLogout}

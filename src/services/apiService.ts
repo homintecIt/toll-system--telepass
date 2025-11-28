@@ -46,7 +46,7 @@ let sites: any[] = [];
 let categories = [...mockVehicleCategories];
 let cashiers = [...mockCashiers];
 let users = [...mockUsers];
-let vacations = [...mockVacations];
+let vacations: any[] = [];
 let vacationTypes = [...mockVacationTypes];
 let transactions = [...mockTransactions];
 const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
@@ -627,13 +627,16 @@ export const vacationTypeService = {
 // Vacation Service
 export const vacationService = {
   async getAll(): Promise<Vacation[]> {
-    await delay(300);
-    return vacations.map((v) => ({
-      ...v,
-      vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
-      lane: lanes.find((l) => l.id === v.laneId),
-      cashier: cashiers.find((c) => c.id === v.caissierId),
-    }));
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/sessions/sessions-all-close`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch vacation");
+    }
+    return response.json();
   },
 
   async getActive(): Promise<Vacation[]> {
@@ -723,14 +726,16 @@ export const vacationService = {
 
   async getScheduledss(): Promise<Vacation[]> {
     await delay(300);
-    return vacations
-      .filter((v) => v.status === "scheduled")
-      .map((v) => ({
-        ...v,
-        vacationType: vacationTypes.find((vt) => vt.id === v.vacationTypeId),
-        lane: lanes.find((l) => l.id === v.laneId),
-        cashier: cashiers.find((c) => c.id === v.caissierId),
-      }));
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/sessions/sessions-all-close`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch vacation");
+    }
+    return response.json();
   },
 
   async getScheduled(
@@ -894,7 +899,7 @@ export const transactionService = {
   async create(
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
-    await delay(400);
+  
     const body = {
       laneId: data.laneId,
       sessionId: data.vacationId,
@@ -1097,68 +1102,67 @@ async downloadData(filters: {
 
 // Settlement Service
 export const settlementService = {
-  async getAll(): Promise<Settlement[]> {
-    await delay(300);
-    // Get all settlements from mock data
-    return mockSettlements;
+
+    async getAll(
+    page?: number,
+    limit?: number,
+    status?: string,
+    sessionId?: string,
+    reconciledBy?: string,
+  ): Promise<{
+    data: Settlement[];
+    total: number;
+    totalPages: number;
+    currentPage: number;
+    limit: number;
+  }> {
+    const tokens = localStorage.getItem("authToken");
+    const params = new URLSearchParams();
+    if (page !== undefined) params.append("page", page.toString());
+    if (limit !== undefined) params.append("limit", limit.toString());
+    if (status !== undefined) params.append("status", status);
+    if (reconciledBy !== undefined) params.append("reconciledBy", reconciledBy);
+    if (sessionId !== undefined) params.append("sessionId", sessionId);
+    const url = `${API_URL}/api/redditions/settlements/paginate${params.toString() ? "?" + params.toString() : ""}`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch scheduled vacations");
+    }
+    return response.json();
   },
 
   async getPending(): Promise<Settlement[]> {
     await delay(300);
-    return mockSettlements.filter((s) => s.status === "pending");
+    return mockSettlements.filter((s) => s.status === "close");
   },
 
   async getById(id: string): Promise<SettlementDetail | undefined> {
-    await delay(300);
-    const settlement = mockSettlements.find((s) => s.id === id);
-    if (!settlement) return undefined;
+   const token = localStorage.getItem("authToken");
 
-    // Build detailed settlement
-    const vacation = vacations.find((v) => v.id === settlement.vacationId);
-    const vacationTransactions = transactions.filter(
-      (t) => t.vacationId === settlement.vacationId
-    );
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
 
-    // Group by category
-    const transactionsByCategory = categories
-      .map((cat) => {
-        const catTransactions = vacationTransactions.filter(
-          (t) => t.vehicleCategoryId === cat.id
+      const response = await fetch(`${API_URL}/api/redditions/detail/${id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
         );
-        return {
-          category: cat,
-          count: catTransactions.length,
-          amount: catTransactions.reduce((sum, t) => sum + t.amount, 0),
-        };
-      })
-      .filter((item) => item.count > 0);
+      }
 
-    // Group by payment method
-    const paymentMethods = ["cash", "card", "electronic", "subscription"];
-    const transactionsByPaymentMethod = paymentMethods
-      .map((method) => {
-        const methodTransactions = vacationTransactions.filter(
-          (t) => t.paymentMethod === method
-        );
-        return {
-          method,
-          count: methodTransactions.length,
-          amount: methodTransactions.reduce((sum, t) => sum + t.amount, 0),
-        };
-      })
-      .filter((item) => item.count > 0);
-
-    return {
-      ...settlement,
-      vacation,
-      cashier: cashiers.find((c) => c.id === settlement.cashierId),
-      cashCount: mockCashCounts[settlement.id] || getEmptyCashCount(),
-      cashierDeclaration:
-        mockCashierDeclarations[settlement.id] || getEmptyCashierDeclaration(),
-      transactionsByCategory,
-      transactionsByPaymentMethod,
-      qrCode: `SETTLEMENT-${settlement.id}`,
-    };
+      return response.json();   
   },
 
   async create(data: {
@@ -1168,58 +1172,47 @@ export const settlementService = {
     percepteurRemarks?: string;
   }): Promise<Settlement> {
     await delay(400);
-
-    const vacation = vacations.find((v) => v.id === data.vacationId);
-    if (!vacation) throw new Error("Vacation not found");
-
-    const vacationTransactions = transactions.filter(
-      (t) => t.vacationId === data.vacationId
-    );
-    const systemRevenue = vacationTransactions.reduce(
-      (sum, t) => sum + t.amount,
-      0
-    );
-
+ 
+    
     // Calculate declared revenue from cash count
-    const billsTotal =
-      data.cashCount.bills.b10000 * 100 +
-      data.cashCount.bills.b5000 * 50 +
-      data.cashCount.bills.b2000 * 20 +
-      data.cashCount.bills.b1000 * 10 +
-      data.cashCount.bills.b500 * 5 +
-      data.cashCount.bills.b200 * 2 +
-      data.cashCount.bills.b100 * 1;
+     
 
-    const coinsTotal =
-      data.cashCount.coins.c100 * 1 +
-      data.cashCount.coins.c50 * 0.5 +
-      data.cashCount.coins.c25 * 0.25 +
-      data.cashCount.coins.c10 * 0.1 +
-      data.cashCount.coins.c5 * 0.05 +
-      data.cashCount.coins.c1 * 0.01;
+      const body = {
+      sessionId: data.vacationId,
+      note10000: data.cashCount.bills.b10000 ,
+      note5000: data.cashCount.bills.b5000,
+      note2000: data.cashCount.bills.b2000,
+      note1000: data.cashCount.bills.b1000,
+      note500: data.cashCount.bills.b500,
+      piece100: data.cashCount.coins.c100,
+      piece200: data.cashCount.coins.c200,
+      piece50: data.cashCount.coins.c50,
+      piece25: data.cashCount.coins.c25,
+      piece10: data.cashCount.coins.c10,
+      piece5 : data.cashCount.coins.c5,
+      declaredTotal: data.cashierDeclaration.totalAmount,
+      notes: data.cashierDeclaration.observations,
+      cashAmount:  data.cashierDeclaration.totalAmount,
+      cardAmount: data.cashCount.cards,
+      electronicAmount:data.cashCount.checks
 
-    const declaredRevenue =
-      billsTotal + coinsTotal + data.cashCount.checks + data.cashCount.cards;
 
-    const newSettlement: Settlement = {
-      id: `s${mockSettlements.length + 1}`,
-      vacationId: data.vacationId,
-      vacation,
-      cashierId: vacation.cashierId,
-      cashier: cashiers.find((c) => c.id === vacation.cashierId),
-      systemRevenue,
-      declaredRevenue,
-      difference: declaredRevenue - systemRevenue,
-      status: "pending",
-      createdAt: new Date(),
-      notes: data.percepteurRemarks,
     };
 
-    mockSettlements.push(newSettlement);
-    mockCashCounts[newSettlement.id] = data.cashCount;
-    mockCashierDeclarations[newSettlement.id] = data.cashierDeclaration;
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/redditions/save`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
 
-    return newSettlement;
   },
 
   async approve(id: string, approvedBy: string): Promise<Settlement> {

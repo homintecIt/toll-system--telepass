@@ -14,7 +14,7 @@ export default function Home() {
 
   useEffect(() => {
     if (isAuthenticated && user) {
-      if (user.role === 'cashier') {
+      if (user.role?.name === 'cashier') {
         router.push('/lane/login');
       } else {
         router.push('/admin');

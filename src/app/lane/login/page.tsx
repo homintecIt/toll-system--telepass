@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Save } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Dialog,
@@ -23,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 import {
@@ -34,14 +35,20 @@ import {
 } from "@/components/ui/select";
 import { Lane } from "@/types";
 import { laneService, vacationService } from "@/services/apiService";
+import { toast } from "sonner";
 
 export default function LaneLoginPage() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, resetPassword } = useAuth();
   const router = useRouter();
+
+  const [showChangePassword, setShowChangePassword] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
 
   const [openConfig, setOpenConfig] = useState(false);
   const [selectedVoie, setSelectedVoie] = useState<{
@@ -84,7 +91,14 @@ export default function LaneLoginPage() {
     setLoading(true);
 
     try {
-      await login({ username, password });
+          const response =   await login({ username, password });
+       if (
+        (response && response.user.firstLogin === false) ||
+        response.user.firstLogin == null
+      ) {
+        setPasswordModalOpen(true);
+        return;
+      }
       /// return;
       router.push("/lane/booth");
     } catch (err) {
@@ -128,6 +142,39 @@ export default function LaneLoginPage() {
       throw error;
     }
   };
+
+  const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
+    e.preventDefault();
+    setError("");
+
+    if (!newPassword || !confirmPassword) {
+      setError("Veuillez remplir tous les champs.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setError("Les nouveaux mots de passe ne correspondent pas.");
+      return;
+    }
+    try {
+      const response = await resetPassword(username, newPassword);
+      // Here you would call backend API to update password
+      toast.success("Mot de passe changé avec succès !");
+
+      setPasswordModalOpen(false);
+      setPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+      toast.success("Erreur de changment de mot de passe.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+ 
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
@@ -204,6 +251,51 @@ export default function LaneLoginPage() {
             </Button>
           </form>
 
+          <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+            <DialogTrigger asChild></DialogTrigger>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Changement du mot de passe</DialogTitle>
+                <DialogDescription>
+                  Choisissez un nouveau mot de passe.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="grid gap-4 py-4">
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="new" className="text-right">
+                    Nouveau
+                  </Label>
+                  <Input
+                    id="new"
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Nouveau mot de passe"
+                  />
+                </div>
+                <div className="grid grid-cols-4 items-center gap-4">
+                  <Label htmlFor="confirm" className="text-right">
+                    Confirmer
+                  </Label>
+                  <Input
+                    id="confirm"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="col-span-3"
+                    placeholder="Confirmer le mot de passe"
+                  />
+                </div>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button onClick={handleChangePassword}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Changer
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
           {/* Footer */}
           <div className="mt-6 text-center text-sm text-gray-500 space-y-4">
             {/* Configuration Modal */}

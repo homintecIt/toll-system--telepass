@@ -67,22 +67,20 @@ export default function SettlementPDFPage() {
     );
   }
 
-  const billsTotal = 
-    settlement.cashCount.bills.b10000 * 100 +
-    settlement.cashCount.bills.b5000 * 50 +
-    settlement.cashCount.bills.b2000 * 20 +
-    settlement.cashCount.bills.b1000 * 10 +
-    settlement.cashCount.bills.b500 * 5 +
-    settlement.cashCount.bills.b200 * 2 +
-    settlement.cashCount.bills.b100 * 1;
+  const billsTotal =
+    settlement.cashCount.bills.b10000 * 10000 +
+    settlement.cashCount.bills.b5000 * 5000 +
+    settlement.cashCount.bills.b2000 * 2000 +
+    settlement.cashCount.bills.b1000 * 1000 +
+    settlement.cashCount.bills.b500 * 500;
 
   const coinsTotal =
-    settlement.cashCount.coins.c100 * 1 +
-    settlement.cashCount.coins.c50 * 0.50 +
-    settlement.cashCount.coins.c25 * 0.25 +
-    settlement.cashCount.coins.c10 * 0.10 +
-    settlement.cashCount.coins.c5 * 0.05 +
-    settlement.cashCount.coins.c1 * 0.01;
+    settlement.cashCount.coins.c200 * 200 +
+    settlement.cashCount.coins.c100 * 100 +
+    settlement.cashCount.coins.c50 * 50 +
+    settlement.cashCount.coins.c25 * 25 +
+    settlement.cashCount.coins.c10 * 10 +
+    settlement.cashCount.coins.c5 * 5;
 
   return (
     <>
@@ -127,23 +125,22 @@ export default function SettlementPDFPage() {
               <div className="text-sm text-gray-600 mb-1">Statut</div>
               <div className="font-semibold uppercase">
                 {settlement.status === 'approved' && '✓ VALIDÉE'}
-                {settlement.status === 'pending' && '⏳ EN ATTENTE'}
+                {settlement.status === 'close' && '⏳ EN ATTENTE'}
                 {settlement.status === 'disputed' && '⚠ EN RÉVISION'}
               </div>
             </div>
           </div>
 
           {/* Vacation Information */}
-          <div className="border-2 border-gray-300 rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4 border-b pb-2">INFORMATIONS VACATION</h2>
+          <div className="border-2 border-gray-300 rounded-lg p-2 mb-6">
+            <h2 className="text-ms font-bold mb-4 border-b pb-1">INFORMATIONS VACATION</h2>
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <div className="text-sm text-gray-600 mb-1">Caissier</div>
                 <div className="font-semibold">
-                  {settlement.cashier?.user?.firstName} {settlement.cashier?.user?.lastName}
+                  {settlement.cashier?.fullName} 
                 </div>
                 <div className="text-sm text-gray-600">
-                  {settlement.cashier?.employeeNumber}
                 </div>
               </div>
               <div>
@@ -157,16 +154,16 @@ export default function SettlementPDFPage() {
               <div>
                 <div className="text-sm text-gray-600 mb-1">Période</div>
                 <div className="font-semibold">
-                  {settlement.vacation && format(new Date(settlement.vacation.startTime), 'HH:mm', { locale: fr })}
-                  {settlement.vacation?.endTime && ` - ${format(new Date(settlement.vacation.endTime), 'HH:mm', { locale: fr })}`}
+                  {settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'HH:mm', { locale: fr })}
+                  {settlement.vacation?.endDatetime && ` - ${format(new Date(settlement.vacation.endDatetime), 'HH:mm', { locale: fr })}`}
                 </div>
               </div>
             </div>
           </div>
 
           {/* Cash Count */}
-          <div className="border-2 border-gray-300 rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4 border-b pb-2">DÉTAIL BILLETTERIE</h2>
+          <div className="border-2 border-gray-300 rounded-lg p-2 mb-6">
+            <h2 className="text-ms font-bold mb-4 border-b pb-1">DÉTAIL BILLETTERIE</h2>
             
             <div className="grid grid-cols-2 gap-6">
               {/* Bills */}
@@ -182,13 +179,12 @@ export default function SettlementPDFPage() {
                   </thead>
                   <tbody>
                     {[
-                      { label: '100 €', count: settlement.cashCount.bills.b10000, value: 100 },
-                      { label: '50 €', count: settlement.cashCount.bills.b5000, value: 50 },
-                      { label: '20 €', count: settlement.cashCount.bills.b2000, value: 20 },
-                      { label: '10 €', count: settlement.cashCount.bills.b1000, value: 10 },
-                      { label: '5 €', count: settlement.cashCount.bills.b500, value: 5 },
-                      { label: '2 €', count: settlement.cashCount.bills.b200, value: 2 },
-                      { label: '1 €', count: settlement.cashCount.bills.b100, value: 1 },
+                      
+                { label: '10000 F', count: settlement.cashCount.bills.b10000, value: 10000 },
+                { label: '5000 F', count: settlement.cashCount.bills.b5000, value: 5000 },
+                { label: '2000 F', count: settlement.cashCount.bills.b2000, value: 2000 },
+                { label: '1000 F', count: settlement.cashCount.bills.b1000, value: 1000 },
+                { label: '500 F', count: settlement.cashCount.bills.b500, value: 500 },
                     ].map(({ label, count, value }) => (
                       <tr key={label} className="border-b">
                         <td className="py-1">{label}</td>
@@ -217,22 +213,22 @@ export default function SettlementPDFPage() {
                   </thead>
                   <tbody>
                     {[
-                      { label: '1.00 €', count: settlement.cashCount.coins.c100, value: 1 },
-                      { label: '0.50 €', count: settlement.cashCount.coins.c50, value: 0.50 },
-                      { label: '0.25 €', count: settlement.cashCount.coins.c25, value: 0.25 },
-                      { label: '0.10 €', count: settlement.cashCount.coins.c10, value: 0.10 },
-                      { label: '0.05 €', count: settlement.cashCount.coins.c5, value: 0.05 },
-                      { label: '0.01 €', count: settlement.cashCount.coins.c1, value: 0.01 },
+                { label: '200 F', count: settlement.cashCount.coins.c200, value: 200 },
+                { label: '100 F', count: settlement.cashCount.coins.c100, value: 100 },
+                { label: '50 F', count: settlement.cashCount.coins.c50, value: 50 },
+                { label: '25 F', count: settlement.cashCount.coins.c25, value: 25 },
+                { label: '10 F', count: settlement.cashCount.coins.c10, value: 10 },
+                { label: '5 F', count: settlement.cashCount.coins.c5, value: 5 },
                     ].map(({ label, count, value }) => (
                       <tr key={label} className="border-b">
                         <td className="py-1">{label}</td>
                         <td className="text-center py-1">{count}</td>
-                        <td className="text-right py-1">{(count * value).toFixed(2)} €</td>
+                        <td className="text-right py-1">{(count * value).toFixed(2)} FCFA</td>
                       </tr>
                     ))}
                     <tr className="font-bold border-t-2">
                       <td colSpan={2} className="py-2">Total Pièces</td>
-                      <td className="text-right py-2">{coinsTotal.toFixed(2)} €</td>
+                      <td className="text-right py-2">{coinsTotal.toFixed(2)} FCFA</td>
                     </tr>
                   </tbody>
                 </table>
@@ -241,7 +237,7 @@ export default function SettlementPDFPage() {
 
             {/* Other Payments */}
             {(settlement.cashCount.checks > 0 || settlement.cashCount.cards > 0) && (
-              <div className="mt-4 pt-4 border-t">
+              <div className="mt-4 pt-2 border-t">
                 <h3 className="font-bold mb-2">Autres Moyens de Paiement</h3>
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   {settlement.cashCount.checks > 0 && (
@@ -262,8 +258,8 @@ export default function SettlementPDFPage() {
           </div>
 
           {/* Transactions Summary */}
-          <div className="border-2 border-gray-300 rounded-lg p-6 mb-6">
-            <h2 className="text-xl font-bold mb-4 border-b pb-2">RÉPARTITION DES TRANSACTIONS</h2>
+          <div className="border-2 border-gray-300 rounded-lg p-2 mb-6">
+            <h2 className="text-ms font-bold mb-4 border-b pb-1">RÉPARTITION DES TRANSACTIONS</h2>
             
             <h3 className="font-bold mb-2">Par Catégorie de Véhicule</h3>
             <table className="w-full text-sm mb-4">
@@ -277,9 +273,9 @@ export default function SettlementPDFPage() {
               <tbody>
                 {settlement.transactionsByCategory.map(item => (
                   <tr key={item.category.id} className="border-b">
-                    <td className="py-2">{item.category.name}</td>
+                    <td className="py-2">{item.category.label}</td>
                     <td className="text-center py-2">{item.count}</td>
-                    <td className="text-right py-2">{item.amount.toFixed(2)} €</td>
+                    <td className="text-right py-2">{item.amount.toFixed(2)} FCFA</td>
                   </tr>
                 ))}
               </tbody>
@@ -311,17 +307,17 @@ export default function SettlementPDFPage() {
           </div>
 
           {/* Financial Summary */}
-          <div className="border-4 border-black rounded-lg p-6 mb-6 bg-gray-50">
-            <h2 className="text-xl font-bold mb-4">RÉCAPITULATIF FINANCIER</h2>
+          <div className="border-4 border-black rounded-lg p-2 mb-6 bg-gray-50">
+            <h2 className="text-ms font-bold mb-4">RÉCAPITULATIF FINANCIER</h2>
             
             <div className="space-y-2 text-lg">
               <div className="flex justify-between py-2 border-b">
                 <span className="font-semibold">Total Système:</span>
-                <span className="font-bold">{settlement.systemRevenue.toFixed(2)} €</span>
+                <span className="font-bold">{settlement.systemRevenue.toFixed(2)} FCFA</span>
               </div>
               <div className="flex justify-between py-2 border-b">
                 <span className="font-semibold">Total Déclaré:</span>
-                <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} €</span>
+                <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} FCFA</span>
               </div>
               <div className={`flex justify-between py-3 text-2xl font-bold border-t-4 border-black mt-3 ${
                 settlement.difference === 0 ? 'text-green-700' : 
@@ -329,7 +325,7 @@ export default function SettlementPDFPage() {
               }`}>
                 <span>ÉCART:</span>
                 <span>
-                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} €
+                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} FCFA
                   {settlement.difference === 0 && ' ✓'}
                 </span>
               </div>
@@ -344,7 +340,7 @@ export default function SettlementPDFPage() {
           {/* Observations */}
           {(settlement.cashierDeclaration.observations || settlement.notes) && (
             <div className="border-2 border-gray-300 rounded-lg p-6 mb-6">
-              <h2 className="text-xl font-bold mb-4 border-b pb-2">OBSERVATIONS</h2>
+              <h2 className="text-ms font-bold mb-4 border-b pb-2">OBSERVATIONS</h2>
               
               {settlement.cashierDeclaration.observations && (
                 <div className="mb-4">
@@ -363,7 +359,7 @@ export default function SettlementPDFPage() {
           )}
 
           {/* QR Code & Signatures */}
-          <div className="border-2 border-gray-300 rounded-lg p-6 mb-6">
+          <div className="border-2 border-gray-300 rounded-lg p-2 mb-6">
             <div className="grid grid-cols-3 gap-6">
               {/* QR Code */}
               <div className="text-center">
@@ -381,7 +377,7 @@ export default function SettlementPDFPage() {
                 <div className="border-2 border-gray-300 rounded p-4 mb-2 h-32 bg-white"></div>
                 <div className="text-sm font-semibold text-center">Signature Caissier</div>
                 <div className="text-xs text-center text-gray-600">
-                  {settlement.cashier?.user?.firstName} {settlement.cashier?.user?.lastName}
+                  {settlement.cashier?.fullName} 
                 </div>
               </div>
 

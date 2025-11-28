@@ -25,15 +25,30 @@ export default function SettlementHistoryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const itemsPerPage = 6;
+
   // Filters
   const [dateFilter, setDateFilter] = useState('');
   const [laneFilter, setLaneFilter] = useState('all');
   const [cashierFilter, setCashierFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
 
+  // Filter states
+  const [filters, setFilters] = useState({
+    status: "",
+    laneId: "",
+    sessionId: "",
+    reconciledBy: "",
+  });
+     useEffect(() => {
+    loadSettlements();
+  }, []);
   useEffect(() => {
     loadData();
   }, []);
+
 
   useEffect(() => {
     applyFilters();
@@ -42,21 +57,12 @@ export default function SettlementHistoryPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [settlementsData, vacationsData, lanesData, cashiersData] = await Promise.all([
-        settlementService.getAll(),
+      const [vacationsData, lanesData, cashiersData] = await Promise.all([
         vacationService.getAll(),
         laneService.getAll(),
         cashierService.getAll(),
       ]);
 
-      // Enrich settlements with vacation data
-      const enrichedSettlements = settlementsData.map(s => ({
-        ...s,
-        vacation: vacationsData.find(v => v.id === s.vacationId),
-        cashier: cashiersData.find(c => c.id === s.cashierId),
-      }));
-
-      setSettlements(enrichedSettlements);
       setVacations(vacationsData);
       setLanes(lanesData);
       setCashiers(cashiersData);
@@ -67,6 +73,26 @@ export default function SettlementHistoryPage() {
       setLoading(false);
     }
   };
+
+    const loadSettlements = async (page: number = currentPage) => {
+      try {
+        const data = await settlementService.getAll(
+          page,
+          itemsPerPage,
+          filters.status || undefined,
+          filters.sessionId || undefined,
+          filters.reconciledBy || undefined
+        );
+        setSettlements(data.data);
+        setTotalPages(data.totalPages);
+        setCurrentPage(data.currentPage);
+      } catch (error) {
+        console.error("Error loading scheduled vacations:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+  
 
   const applyFilters = () => {
     let filtered = [...settlements];
@@ -130,9 +156,9 @@ export default function SettlementHistoryPage() {
     if (difference === 0) {
       return <Badge variant="outline" className="bg-green-50 text-green-700">Aucun écart</Badge>;
     } else if (difference > 0) {
-      return <Badge variant="outline" className="bg-blue-50 text-blue-700">+{difference.toFixed(2)} € (Surplus)</Badge>;
+      return <Badge variant="outline" className="bg-blue-50 text-blue-700">+{difference.toFixed(2)} FCFA (Surplus)</Badge>;
     } else {
-      return <Badge variant="outline" className="bg-red-50 text-red-700">{difference.toFixed(2)} € (Manque)</Badge>;
+      return <Badge variant="outline" className="bg-red-50 text-red-700">{difference.toFixed(2)} FCFA (Manque)</Badge>;
     }
   };
 
@@ -156,7 +182,7 @@ export default function SettlementHistoryPage() {
   return (
     <div className="space-y-6">
       {/* Filters */}
-      <Card>
+      <Card className='transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <History className="h-5 w-5" />
@@ -204,7 +230,7 @@ export default function SettlementHistoryPage() {
                   <SelectItem value="all">Tous les caissiers</SelectItem>
                   {cashiers.map(cashier => (
                     <SelectItem key={cashier.id} value={cashier.id}>
-                      {cashier.user?.firstName} {cashier.user?.lastName}
+                      {cashier.fullName}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -230,7 +256,7 @@ export default function SettlementHistoryPage() {
       </Card>
 
       {/* Results */}
-      <Card>
+      <Card className='transition-all duration-300 hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>
             Résultats ({filteredSettlements.length})
@@ -260,7 +286,7 @@ export default function SettlementHistoryPage() {
                     <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm text-muted-foreground">
                       <div>
                         <span className="font-medium">Caissier:</span>{' '}
-                        {settlement.cashier?.user?.firstName} {settlement.cashier?.user?.lastName}
+                        {settlement.cashier?.fullName} 
                       </div>
                       <div>
                         <span className="font-medium">Voie:</span>{' '}
@@ -269,13 +295,13 @@ export default function SettlementHistoryPage() {
                       <div>
                         <span className="font-medium">Système:</span>{' '}
                         <span className="font-bold text-foreground">
-                          {settlement.systemRevenue.toFixed(2)} €
+                          {settlement.systemRevenue.toFixed(2)} FCFA
                         </span>
                       </div>
                       <div>
                         <span className="font-medium">Déclaré:</span>{' '}
                         <span className="font-bold text-foreground">
-                          {settlement.declaredRevenue.toFixed(2)} €
+                          {settlement.declaredRevenue.toFixed(2)} FCFA  
                         </span>
                       </div>
                       <div>
@@ -284,7 +310,7 @@ export default function SettlementHistoryPage() {
                           settlement.difference === 0 ? 'text-green-600' :
                           settlement.difference > 0 ? 'text-blue-600' : 'text-red-600'
                         }`}>
-                          {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} €
+                          {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} F
                         </span>
                       </div>
                     </div>

@@ -113,7 +113,7 @@ function UsersContent() {
       editForm.reset({
         fullName: selectedUser.fullName,
         email: selectedUser.email,
-        role: selectedUser.role.name,
+        role: selectedUser.role?.name,
         active: selectedUser.active,
       });
     }

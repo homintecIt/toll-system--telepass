@@ -6,7 +6,18 @@ export interface Role {
   name: string;
   createdAt: Date;
   updatedAt: Date;
-  menus: [];
+  menus: Menu[];
+}
+
+export interface Menu {
+  id: string;
+  title:string;
+  path: string;
+  category: string;
+  description: string;
+  icon:string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 // User Entity
@@ -23,6 +34,7 @@ export interface User {
   loginAt?: null;
   logoutAt?: null;
   emailVerifiedAt?: null;
+  firstLogin: boolean;
   verificationToken?: null;
 }
 
@@ -48,7 +60,7 @@ export interface Lane {
   id?: string;
   name: string;
   siteId?: string;
-  toll?: Site;
+  toll: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
   status: "open" | "inactive" | "maintenance" | "closed" | "active";
@@ -141,7 +153,7 @@ export interface Vacation {
   date: Date;
   startDatetime: Date;
   endDatetime?: Date;
-  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
+  status: "open" | "close" | "cancelled" | "scheduled" | "active" |"ACTIVE";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -234,7 +246,7 @@ export interface Settlement {
   cardAmount?: number;
   electronicAmount?: number;
   notes?: string;
-  status: "pending" | "approved" | "disputed";
+  status: "close" | "approved" | "disputed";
   createdAt: Date;
   approvedBy?: string;
   approvedAt?: Date;
@@ -248,16 +260,14 @@ export interface CashCount {
     b2000: number;
     b1000: number;
     b500: number;
-    b200: number;
-    b100: number;
   };
   coins: {
+    c200: number;
     c100: number;
     c50: number;
     c25: number;
     c10: number;
     c5: number;
-    c1: number;
   };
   checks: number;
   cards: number;
@@ -324,9 +334,7 @@ export interface LoginResponse {
 export interface ApiLoginResponse {
   accessToken: string;
   refreshToken: string;
-  userId: string;
-  username: string;
-  role: Role;
+  user:User
 }
 
 // Menu Item for Role Permissions

@@ -93,22 +93,20 @@ export default function SettlementDetailPage() {
     }
   };
 
-  const billsTotal = 
-    settlement.cashCount.bills.b10000 * 100 +
-    settlement.cashCount.bills.b5000 * 50 +
-    settlement.cashCount.bills.b2000 * 20 +
-    settlement.cashCount.bills.b1000 * 10 +
-    settlement.cashCount.bills.b500 * 5 +
-    settlement.cashCount.bills.b200 * 2 +
-    settlement.cashCount.bills.b100 * 1;
+  const billsTotal =
+    settlement.cashCount.bills.b10000 * 10000 +
+    settlement.cashCount.bills.b5000 * 5000 +
+    settlement.cashCount.bills.b2000 * 2000 +
+    settlement.cashCount.bills.b1000 * 1000 +
+    settlement.cashCount.bills.b500 * 500;
 
   const coinsTotal =
-    settlement.cashCount.coins.c100 * 1 +
-    settlement.cashCount.coins.c50 * 0.50 +
-    settlement.cashCount.coins.c25 * 0.25 +
-    settlement.cashCount.coins.c10 * 0.10 +
-    settlement.cashCount.coins.c5 * 0.05 +
-    settlement.cashCount.coins.c1 * 0.01;
+    settlement.cashCount.coins.c200 * 200 +
+    settlement.cashCount.coins.c100 * 100 +
+    settlement.cashCount.coins.c50 * 50 +
+    settlement.cashCount.coins.c25 * 25 +
+    settlement.cashCount.coins.c10 * 10 +
+    settlement.cashCount.coins.c5 * 5;
 
   return (
     <div className="space-y-6">
@@ -161,10 +159,10 @@ export default function SettlementDetailPage() {
             <div>
               <p className="text-sm text-muted-foreground mb-1">Caissier</p>
               <p className="font-semibold">
-                {settlement.cashier?.user?.firstName} {settlement.cashier?.user?.lastName}
+                 {settlement.cashier?.fullName}
               </p>
               <p className="text-xs text-muted-foreground">
-                {settlement.cashier?.employeeNumber}
+                {settlement.cashier?.pseudo}
               </p>
             </div>
             <div>
@@ -178,8 +176,8 @@ export default function SettlementDetailPage() {
             <div>
               <p className="text-sm text-muted-foreground mb-1">Période</p>
               <p className="font-semibold">
-                {settlement.vacation && format(new Date(settlement.vacation.startTime), 'HH:mm', { locale: fr })}
-                {settlement.vacation?.endTime && ` - ${format(new Date(settlement.vacation.endTime), 'HH:mm', { locale: fr })}`}
+                {settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'dd MMMM yyyy  HH:mm', { locale: fr })}
+                {settlement.vacation?.endDatetime && ` - ${format(new Date(settlement.vacation.endDatetime), 'dd MMMM yyyy HH:mm', { locale: fr })}`}
               </p>
             </div>
           </div>
@@ -196,23 +194,21 @@ export default function SettlementDetailPage() {
           <CardContent>
             <div className="space-y-2">
               {[
-                { label: '100 €', count: settlement.cashCount.bills.b10000, value: 100 },
-                { label: '50 €', count: settlement.cashCount.bills.b5000, value: 50 },
-                { label: '20 €', count: settlement.cashCount.bills.b2000, value: 20 },
-                { label: '10 €', count: settlement.cashCount.bills.b1000, value: 10 },
-                { label: '5 €', count: settlement.cashCount.bills.b500, value: 5 },
-                { label: '2 €', count: settlement.cashCount.bills.b200, value: 2 },
-                { label: '1 €', count: settlement.cashCount.bills.b100, value: 1 },
+                { label: '10000 F', count: settlement.cashCount.bills.b10000, value: 10000 },
+                { label: '5000 F', count: settlement.cashCount.bills.b5000, value: 5000 },
+                { label: '2000 F', count: settlement.cashCount.bills.b2000, value: 2000 },
+                { label: '1000 F', count: settlement.cashCount.bills.b1000, value: 1000 },
+                { label: '500 F', count: settlement.cashCount.bills.b500, value: 500 },
               ].map(({ label, count, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label} × {count}</span>
-                  <span className="font-medium">{(count * value).toFixed(2)} €</span>
+                  <span className="font-medium">{(count * value).toFixed(2)} FCFA</span>
                 </div>
               ))}
               <div className="pt-2 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Billets:</span>
-                  <span>{billsTotal.toFixed(2)} €</span>
+                  <span>{billsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -227,22 +223,22 @@ export default function SettlementDetailPage() {
           <CardContent>
             <div className="space-y-2">
               {[
-                { label: '1.00 €', count: settlement.cashCount.coins.c100, value: 1 },
-                { label: '0.50 €', count: settlement.cashCount.coins.c50, value: 0.50 },
-                { label: '0.25 €', count: settlement.cashCount.coins.c25, value: 0.25 },
-                { label: '0.10 €', count: settlement.cashCount.coins.c10, value: 0.10 },
-                { label: '0.05 €', count: settlement.cashCount.coins.c5, value: 0.05 },
-                { label: '0.01 €', count: settlement.cashCount.coins.c1, value: 0.01 },
+                { label: '200 F', count: settlement.cashCount.coins.c200, value: 200 },
+                { label: '100 F', count: settlement.cashCount.coins.c100, value: 100 },
+                { label: '50 F', count: settlement.cashCount.coins.c50, value: 50 },
+                { label: '25 F', count: settlement.cashCount.coins.c25, value: 25 },
+                { label: '10 F', count: settlement.cashCount.coins.c10, value: 10 },
+                { label: '5 F', count: settlement.cashCount.coins.c5, value: 5 },
               ].map(({ label, count, value }) => (
                 <div key={label} className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{label} × {count}</span>
-                  <span className="font-medium">{(count * value).toFixed(2)} €</span>
+                  <span className="font-medium">{(count * value).toFixed(2)} FCFA</span>
                 </div>
               ))}
               <div className="pt-2 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Pièces:</span>
-                  <span>{coinsTotal.toFixed(2)} €</span>
+                  <span>{coinsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -289,10 +285,10 @@ export default function SettlementDetailPage() {
                 {settlement.transactionsByCategory.map(item => (
                   <div key={item.category.id} className="flex justify-between items-center">
                     <div>
-                      <span className="font-medium">{item.category.name}</span>
+                      <span className="font-medium">{item.category.label}</span>
                       <span className="text-sm text-muted-foreground ml-2">({item.count} passages)</span>
                     </div>
-                    <span className="font-bold">{item.amount.toFixed(2)} €</span>
+                    <span className="font-bold">{item.amount.toFixed(2)} FCFA</span>
                   </div>
                 ))}
               </div>
@@ -309,7 +305,7 @@ export default function SettlementDetailPage() {
                         <span className="font-medium capitalize">{item.method}</span>
                         <span className="text-sm text-muted-foreground ml-2">({item.count})</span>
                       </div>
-                      <span className="font-bold">{item.amount.toFixed(2)} €</span>
+                      <span className="font-bold">{item.amount.toFixed(2)} FCFA</span>
                     </div>
                   ))}
                 </div>
@@ -328,11 +324,11 @@ export default function SettlementDetailPage() {
           <div className="space-y-3">
             <div className="flex justify-between text-lg">
               <span className="font-medium">Total Système:</span>
-              <span className="font-bold">{settlement.systemRevenue.toFixed(2)} €</span>
+              <span className="font-bold">{settlement.systemRevenue.toFixed(2)} FCFA</span>
             </div>
             <div className="flex justify-between text-lg">
               <span className="font-medium">Total Déclaré:</span>
-              <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} €</span>
+              <span className="font-bold">{settlement.declaredRevenue.toFixed(2)} FCFA</span>
             </div>
             <div className="border-t pt-3">
               <div className={`flex justify-between text-xl font-bold ${
@@ -341,7 +337,7 @@ export default function SettlementDetailPage() {
               }`}>
                 <span>Écart:</span>
                 <span>
-                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} €
+                  {settlement.difference > 0 ? '+' : ''}{settlement.difference.toFixed(2)} FCFA
                   {settlement.difference === 0 && ' (Aucun écart)'}
                   {settlement.difference > 0 && ' (Surplus)'}
                   {settlement.difference < 0 && ' (Manque)'}

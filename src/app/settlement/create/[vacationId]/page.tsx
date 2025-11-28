@@ -82,21 +82,17 @@ export default function CreateSettlementPage() {
 
   // Calculate totals
   const billsTotal = 
-    cashCount.bills.b10000 * 100 +
-    cashCount.bills.b5000 * 50 +
-    cashCount.bills.b2000 * 20 +
-    cashCount.bills.b1000 * 10 +
-    cashCount.bills.b500 * 5 +
-    cashCount.bills.b200 * 2 +
-    cashCount.bills.b100 * 1;
-
+    cashCount.bills.b10000 * 10000 +
+    cashCount.bills.b5000 * 5000 +
+    cashCount.bills.b2000 * 2000 +
+    cashCount.bills.b1000 * 1000 +
+    cashCount.bills.b500 * 500 ;
   const coinsTotal =
-    cashCount.coins.c100 * 1 +
-    cashCount.coins.c50 * 0.50 +
-    cashCount.coins.c25 * 0.25 +
-    cashCount.coins.c10 * 0.10 +
-    cashCount.coins.c5 * 0.05 +
-    cashCount.coins.c1 * 0.01;
+    cashCount.coins.c100 * 100 +
+    cashCount.coins.c50 * 500 +
+    cashCount.coins.c25 * 25 +
+    cashCount.coins.c10 * 10 +
+    cashCount.coins.c5 * 5 ;
 
   const declaredTotal = billsTotal + coinsTotal + cashCount.checks + cashCount.cards;
   const systemTotal = vacation?.totalRevenue || 0;
@@ -210,7 +206,7 @@ export default function CreateSettlementPage() {
             <div>
               <p className="text-sm text-muted-foreground">Caissier</p>
               <p className="font-medium">
-                {vacation?.cashier?.user?.firstName} {vacation?.cashier?.user?.lastName}
+                {vacation?.caissier?.fullName} 
               </p>
             </div>
             <div>
@@ -220,13 +216,12 @@ export default function CreateSettlementPage() {
             <div>
               <p className="text-sm text-muted-foreground">Période</p>
               <p className="font-medium">
-                {vacation && format(new Date(vacation.startTime), 'HH:mm', { locale: fr })}
-                {vacation?.endTime && ` - ${format(new Date(vacation.endTime), 'HH:mm', { locale: fr })}`}
+                {vacation && format(new Date(vacation.startDatetime), 'dd-MM-yy HH:mm', { locale: fr })}
+                {vacation?.endDatetime && ` - ${format(new Date(vacation.endDatetime), 'dd-MM-yy HH:mm', { locale: fr })}`}
               </p>
             </div>
             <div>
-              <p className="text-sm text-muted-foreground">Transactions</p>
-              <p className="font-medium">{transactions.length}</p>
+
             </div>
           </div>
         </CardContent>
@@ -245,15 +240,13 @@ export default function CreateSettlementPage() {
           <CardContent>
             <div className="space-y-3">
               {[
-                { key: 'b10000', label: '100 €', value: 100 },
-                { key: 'b5000', label: '50 €', value: 50 },
-                { key: 'b2000', label: '20 €', value: 20 },
-                { key: 'b1000', label: '10 €', value: 10 },
-                { key: 'b500', label: '5 €', value: 5 },
-                { key: 'b200', label: '2 €', value: 2 },
-                { key: 'b100', label: '1 €', value: 1 },
+                { key: 'b10000', label: '10000 FCFA', value: 10000 },
+                { key: 'b5000', label: '5000 FCFA', value: 5000 },
+                { key: 'b2000', label: '2000 FCFA', value: 2000 },
+                { key: 'b1000', label: '1000 FCFA', value: 1000 },
+                { key: 'b500', label: '500 FCFA', value: 500 },
               ].map(({ key, label, value }) => (
-                <div key={key} className="flex items-center gap-4">
+                <div key={key} className="flex items-center gap-6">
                   <Label className="w-16">{label}</Label>
                   <Input
                     type="number"
@@ -264,14 +257,14 @@ export default function CreateSettlementPage() {
                   />
                   <span className="text-sm text-muted-foreground">×</span>
                   <span className="text-sm font-medium w-20">
-                    = {(cashCount.bills[key as keyof CashCount['bills']] * value).toFixed(2)} €
+                    = {(cashCount.bills[key as keyof CashCount['bills']] * value).toFixed(2)} FCFA
                   </span>
                 </div>
               ))}
               <div className="pt-3 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Billets:</span>
-                  <span>{billsTotal.toFixed(2)} €</span>
+                  <span>{billsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -290,12 +283,14 @@ export default function CreateSettlementPage() {
           <CardContent>
             <div className="space-y-3">
               {[
-                { key: 'c100', label: '1.00 €', value: 1 },
-                { key: 'c50', label: '0.50 €', value: 0.50 },
-                { key: 'c25', label: '0.25 €', value: 0.25 },
-                { key: 'c10', label: '0.10 €', value: 0.10 },
-                { key: 'c5', label: '0.05 €', value: 0.05 },
-                { key: 'c1', label: '0.01 €', value: 0.01 },
+                { key: 'c100', label: '500 FCFA', value: 500 },
+                { key: 'c200', label: '200 FCFA', value: 200 },
+                { key: 'c100', label: '100 FCFA', value: 100 },
+                { key: 'c50', label: '50 FCFA', value: 50 },
+                { key: 'c25', label: '25 FCFA', value: 25 },
+                { key: 'c10', label: '10 FCFA', value: 10 },
+                { key: 'c5', label: '5 FCFA', value: 5 },
+
               ].map(({ key, label, value }) => (
                 <div key={key} className="flex items-center gap-4">
                   <Label className="w-16">{label}</Label>
@@ -308,14 +303,14 @@ export default function CreateSettlementPage() {
                   />
                   <span className="text-sm text-muted-foreground">×</span>
                   <span className="text-sm font-medium w-20">
-                    = {(cashCount.coins[key as keyof CashCount['coins']] * value).toFixed(2)} €
+                    = {(cashCount.coins[key as keyof CashCount['coins']] * value).toFixed(2)} FCFA
                   </span>
                 </div>
               ))}
               <div className="pt-3 border-t">
                 <div className="flex justify-between font-bold">
                   <span>Total Pièces:</span>
-                  <span>{coinsTotal.toFixed(2)} €</span>
+                  <span>{coinsTotal.toFixed(2)} FCFA</span>
                 </div>
               </div>
             </div>
@@ -364,41 +359,21 @@ export default function CreateSettlementPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            {/* Transactions by Category */}
-            <div>
-              <h4 className="font-medium mb-2">Répartition par catégorie</h4>
-              <div className="space-y-2">
-                {transactionsByCategory.map(item => (
-                  <div key={item.category.id} className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">
-                      {item.category.name} ({item.count}×)
-                    </span>
-                    <span className="font-medium">{item.amount.toFixed(2)} €</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
+  
             <div className="border-t pt-4 space-y-2">
               <div className="flex justify-between text-lg">
                 <span className="font-medium">Total Système:</span>
-                <span className="font-bold">{systemTotal.toFixed(2)} €</span>
+                <span className="font-bold">? FCFA</span>
               </div>
               <div className="flex justify-between text-lg">
                 <span className="font-medium">Total Déclaré:</span>
-                <span className="font-bold">{declaredTotal.toFixed(2)} €</span>
+                <span className="font-bold">{declaredTotal.toFixed(2)} FCFA</span>
               </div>
               <div className={`flex justify-between text-xl font-bold ${
                 variance === 0 ? 'text-green-600' : 
                 variance > 0 ? 'text-blue-600' : 'text-red-600'
               }`}>
-                <span>Écart:</span>
-                <span>
-                  {variance > 0 ? '+' : ''}{variance.toFixed(2)} €
-                  {variance === 0 && ' (Aucun écart)'}
-                  {variance > 0 && ' (Surplus)'}
-                  {variance < 0 && ' (Manque)'}
-                </span>
+                
               </div>
             </div>
           </div>
@@ -413,7 +388,7 @@ export default function CreateSettlementPage() {
         <CardContent>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Observations du caissier</Label>
+              <Label>Observations du caissier/Percepteur</Label>
               <Textarea
                 value={cashierDeclaration.observations}
                 onChange={(e) => setCashierDeclaration(prev => ({ ...prev, observations: e.target.value }))}
@@ -432,15 +407,7 @@ export default function CreateSettlementPage() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
-            <div className="space-y-2">
-              <Label>Remarques du percepteur</Label>
-              <Textarea
-                value={percepteurRemarks}
-                onChange={(e) => setPercepteurRemarks(e.target.value)}
-                placeholder="Vos remarques sur cette reddition..."
-                rows={3}
-              />
-            </div>
+            
 
             <div className="flex items-center space-x-2">
               <Checkbox
