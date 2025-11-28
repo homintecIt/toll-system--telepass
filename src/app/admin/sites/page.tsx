@@ -29,7 +29,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Edit, Trash2, Route } from "lucide-react";
+import { Plus, Edit, Trash2, Route, Coins } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Site } from "@/types";
 import { siteService } from "@/services/apiService";
@@ -137,7 +137,7 @@ function SitesContent() {
       <AdminTopBar
         title="Gestion des Sites"
         subtitle="Configuration des sites de péage"
-        icon={Route}
+        icon={Coins}
         showBackButton
       />
 
