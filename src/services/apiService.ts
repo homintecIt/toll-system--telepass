@@ -21,6 +21,7 @@ import {
   ApiLoginResponse,
   Site,
   VacationSessionResponseLogDTO,
+  Hardware,
 } from "@/types";
 import {
   mockVehicleCategories,
@@ -1356,6 +1357,141 @@ export const siteService = {
     sites = sites.filter((l) => l.id !== id);
   },
 };
+// Hardware Service
+export const hardwareService = {
+  async getAll(): Promise<Hardware[]> {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+          throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/hardwares`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+
+      const apiData: Hardware[] = await response.json();
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
+  async getById(id: string): Promise<Hardware> {
+   try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+          throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/hardwares/${id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+
+      const apiData: Hardware = await response.json();
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
+  async create(data: {
+    
+  }): Promise<Hardware> {
+    try {
+      const token = localStorage.getItem("authToken");
+      const response = await fetch(`${API_URL}/api/hardwares`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Hardware = await response.json();
+
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
+  async update(id: string, data: {
+    name: string,
+    laneId: string,
+    ip: string,
+    protocol: string,
+    config: string,
+  }): Promise<Hardware> {
+    try {
+      const token = localStorage.getItem("authToken");
+      const response = await fetch(`${API_URL}/api/hardwares/${id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error("Identifiants invalides");
+      }
+
+      const apiData: Hardware = await response.json();
+
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
+  async delete(id: string): Promise<void> {
+    await delay(300);
+    lanes = lanes.filter((l) => l.id !== id);
+  },
+};
+
+
 
 function getEmptyCashCount(): CashCount {
   return {

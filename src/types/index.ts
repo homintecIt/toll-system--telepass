@@ -60,7 +60,7 @@ export interface Lane {
   id?: string;
   name: string;
   siteId?: string;
-  toll: Site;
+  toll?: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
   status: "open" | "inactive" | "maintenance" | "closed" | "active";
@@ -74,6 +74,21 @@ export interface Site {
   name: string;
   code: string;
   status: string;
+}
+export interface Hardware {
+  id: string;
+  name: string;
+  status: string;
+  desription?: string;
+  type: string;
+  ip: string;
+  protocol?: string;
+  port?: string;
+  laneId?: string;
+  lane?: Lane;
+  createdAt: Date;
+  updatedAt: Date;
+  config: string,
 }
 
 // Vehicle Category Entity
