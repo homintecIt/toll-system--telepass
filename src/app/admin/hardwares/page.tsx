@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -61,6 +61,9 @@ function HardwaresContent() {
     port: "",
   });
 
+    const socketRef = useRef<WebSocket | null>(null);
+    const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
+
   useEffect(() => {
     loadHardwares();
   }, []);
@@ -92,6 +95,46 @@ function HardwaresContent() {
 
     loadLanes();
   }, []);
+
+useEffect(() => {
+  let reconnectTimer: NodeJS.Timeout;
+
+    const connect = () => {
+      const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/hardware-monitor`);
+      socketRef.current = ws;
+
+      ws.onopen = () => {
+        console.log("WebSocket connecté !");
+        //ws.send("getHardwareStatus");
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const updatedDevices: Hardware[] = JSON.parse(event.data);
+          setHardwares(updatedDevices);
+          console.log("Mise à jour des matériels via WebSocket :", updatedDevices);
+        } catch (err) {
+          console.error("Erreur JSON WebSocket:", err);
+        }
+      };
+
+      ws.onclose = () => {
+        console.log("WebSocket fermé, reconnexion dans 3s...");
+        reconnectTimer = setTimeout(connect, 5000);
+      };
+
+      ws.onerror = (err) => console.error("WebSocket erreur:", err);
+    };
+
+    connect();
+
+    return () => {
+      socketRef.current?.close();
+      clearTimeout(reconnectTimer);
+    };
+}, []);
+
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -171,7 +214,7 @@ function HardwaresContent() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
         title="Gestion des Matériels"
-        subtitle="Configuration des voies de péage"
+        subtitle="Configuration des matériel de voie"
         icon={Route}
         showBackButton
       />
@@ -307,10 +350,8 @@ function HardwaresContent() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="active">Active</SelectItem>
-                          <SelectItem value="inactive">Inactive</SelectItem>
-                          <SelectItem value="maintenance">Maintenance</SelectItem>
-                          <SelectItem value="closed">Fermée</SelectItem>
+                          <SelectItem value="online">Active</SelectItem>
+                          <SelectItem value="offline">Inactive</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -339,13 +380,9 @@ function HardwaresContent() {
 
               const getStatusColor = (status: string) => {
                 switch (status) {
-                  case "active":
+                  case "online":
                     return "bg-green-500";
-                  case "inactive":
-                    return "bg-gray-500";
-                  case "maintenance":
-                    return "bg-yellow-500";
-                  case "closed":
+                  case "offline":
                     return "bg-red-500";
                   default:
                     return "bg-gray-500";
@@ -370,13 +407,7 @@ function HardwaresContent() {
                           <Badge
                             className={`${getStatusColor(hardware.status)} text-white`}
                           >
-                            {hardware.status === "active"
-                              ? "Active"
-                              : hardware.status === "inactive"
-                                ? "Inactive"
-                                : hardware.status === "maintenance"
-                                  ? "Maintenance"
-                                  : "Maintenance"}
+                            {hardware.status === "online"? "Active": hardware.status === "offline"? "Inactive": hardware.status}
                           </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
