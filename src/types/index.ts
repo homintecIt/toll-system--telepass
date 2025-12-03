@@ -75,21 +75,6 @@ export interface Site {
   code: string;
   status: string;
 }
-export interface Hardware {
-  id: string;
-  name: string;
-  status: string;
-  desription?: string;
-  type: string;
-  ip: string;
-  protocol?: string;
-  port?: string;
-  laneId?: string;
-  lane?: Lane;
-  createdAt: Date;
-  updatedAt: Date;
-  config: string,
-}
 
 
 // Vehicle Category Entity
