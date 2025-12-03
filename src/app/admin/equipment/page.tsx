@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { ProtectedRoute } from '@/components/guards/ProtectedRoute';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -26,28 +26,32 @@ import {
   RefreshCw,
   Search,
   ArrowLeft,
-  LayoutDashboard
+  LayoutDashboard,
+  LogOut,
+  Computer
 } from 'lucide-react';
 import { equipmentService, equipmentTypes } from '@/services/equipmentService';
-import { Equipment, LaneEquipmentStatus, EquipmentIncident, EquipmentType } from '@/types/equipment';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { useAuth } from '@/contexts/AuthContext';
+import { hardwareService } from '@/services/apiService';
+import { EquipmentIncident, EquipmentType, Hardware, LaneStatusStats, MonitoringData } from '@/types';
+import { set } from 'lodash';
 
 const getEquipmentIcon = (type: EquipmentType) => {
   const icons = {
+    computer: Computer,
     camera: Camera,
     barrier: Shield,
     printer: Printer,
-    payment_terminal: CreditCard,
-    sensor: Radio,
-    display: Monitor,
-    intercom: Phone
+    autres: Activity
+    
   };
   return icons[type] || Activity;
 };
 
 const getStatusColor = (status: string) => {
   const colors = {
-    operational: 'bg-green-500 dark:bg-green-600',
+    online: 'bg-green-500 dark:bg-green-600',
     warning: 'bg-yellow-500 dark:bg-yellow-600',
     error: 'bg-red-500 dark:bg-red-600',
     offline: 'bg-gray-500 dark:bg-gray-600',
@@ -59,15 +63,15 @@ const getStatusColor = (status: string) => {
 
 const getStatusBadge = (status: string) => {
   const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-    operational: 'default',
+    online: 'default',
     warning: 'secondary',
     error: 'destructive',
-    offline: 'outline',
+    offline: 'destructive',
     degraded: 'destructive'
   };
   
   const labels = {
-    operational: 'Opérationnel',
+    online: 'En ligne',
     warning: 'Attention',
     error: 'Erreur',
     offline: 'Hors ligne',
@@ -107,15 +111,21 @@ export default function EquipmentMonitoringPage() {
 
 function EquipmentMonitoringContent() {
   const router = useRouter();
-  const [laneStatuses, setLaneStatuses] = useState<LaneEquipmentStatus[]>([]);
   const [incidents, setIncidents] = useState<EquipmentIncident[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType, setFilterType] = useState<string>('all');
   const [currentTime, setCurrentTime] = useState(new Date());
+  const { user, logout } = useAuth();
+  const displayName = user?.fullName || user?.email || "Utilisateur";
+  const [monitoringData, setMonitoringData] = useState<MonitoringData>();
+  const [hardwareDevices, setHardwareDevices] = useState<Hardware[]>();
+  const [laneStatusStats, setLaneStatusStats] = useState<Record<string, LaneStatusStats>>();
 
+  const socketRef = useRef<WebSocket | null>(null);
+  const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
   useEffect(() => {
-    loadData();
+  //  loadData();
     
     // Update time every second
     const timeInterval = setInterval(() => {
@@ -125,7 +135,7 @@ function EquipmentMonitoringContent() {
     // Simulate real-time updates every 10 seconds
     const dataInterval = setInterval(() => {
       equipmentService.simulateStatusChange();
-      loadData();
+     // loadData();
     }, 10000);
     
     return () => {
@@ -134,15 +144,67 @@ function EquipmentMonitoringContent() {
     };
   }, []);
 
-  const loadData = () => {
+/*   const loadData = async () => {
+  const data = await hardwareService.getMonitoringStats();
+  console.log('Monitoring Stats:', data);
+  setStats(data);
     setLaneStatuses(equipmentService.getLaneEquipmentStatus());
     setIncidents(equipmentService.getAllIncidents());
-  };
+  };*/
 
   const handleRefresh = () => {
-    loadData();
+   // loadData();
   };
 
+
+  const handleLogout = () => {
+    logout();
+    router.push('/admin/login');
+  };
+useEffect(() => {
+  let reconnectTimer: NodeJS.Timeout;
+
+    const connect = () => {
+      const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/hardware-monitor`);
+      socketRef.current = ws;
+
+      ws.onopen = () => {
+        console.log("WebSocket connecté !");
+        //ws.send("getHardwareStatus");
+      };
+
+      ws.onmessage = (event) => {
+        try {
+
+          const monitoringData: MonitoringData = JSON.parse(event.data);
+          setMonitoringData(monitoringData);
+          setHardwareDevices(monitoringData.devices);
+          setLaneStatusStats(monitoringData.lanes);
+          console.log("monitoring data  via WebSocket :", monitoringData);
+        } catch (err) {
+          console.error("Erreur JSON WebSocket:", err);
+        }
+      };
+
+      ws.onclose = () => {
+        console.log("WebSocket fermé, reconnexion dans 3s...");
+        reconnectTimer = setTimeout(connect, 5000);
+      };
+
+      ws.onerror = (err) => console.error("WebSocket erreur:", err);
+    };
+
+    connect();
+
+    return () => {
+      socketRef.current?.close();
+      clearTimeout(reconnectTimer);
+    };
+}, []);
+
+
+  const laneStatuses = Object.values(laneStatusStats || {});      
+  
   const filteredLaneStatuses = laneStatuses.filter(lane => {
     if (filterStatus !== 'all' && lane.laneStatus !== filterStatus) return false;
     if (searchTerm) {
@@ -151,7 +213,7 @@ function EquipmentMonitoringContent() {
     return true;
   });
 
-  const getFilteredEquipment = (equipment: Equipment[]) => {
+  const getFilteredEquipment = (equipment: Hardware[]) => {
     return equipment.filter(eq => {
       if (filterStatus !== 'all' && eq.status !== filterStatus) return false;
       if (filterType !== 'all' && eq.type !== filterType) return false;
@@ -160,11 +222,11 @@ function EquipmentMonitoringContent() {
     });
   };
 
-  const totalEquipment = laneStatuses.reduce((sum, lane) => sum + lane.equipmentCount, 0);
-  const totalOperational = laneStatuses.reduce((sum, lane) => sum + lane.operationalCount, 0);
-  const totalWarning = laneStatuses.reduce((sum, lane) => sum + lane.warningCount, 0);
-  const totalError = laneStatuses.reduce((sum, lane) => sum + lane.errorCount, 0);
-  const totalOffline = laneStatuses.reduce((sum, lane) => sum + lane.offlineCount, 0);
+  //const totalEquipment = monitoringData?.total?? 0;
+  //const totalOperational = monitoringData?.online?? 0;
+  //const totalOffline = monitoringData?.offline?? 0;
+  //const totalWarning = monitoringData?.warning?? 0;
+  //const totalError = monitoringData?.error?? 0;
   const openIncidents = incidents.filter(inc => inc.status !== 'resolved').length;
 
   return (
@@ -187,6 +249,14 @@ function EquipmentMonitoringContent() {
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-right">
+              <p className="text-xs text-muted-foreground">
+                Connecté en tant que
+              </p>
+              <p className="font-semibold text-gray-900 dark:text-white">
+                {displayName}
+              </p>
+            </div>
+              <div className="text-right">
                 <p className="text-sm text-muted-foreground">Heure</p>
                 <p className="font-mono font-semibold">{currentTime.toLocaleTimeString('fr-FR')}</p>
               </div>
@@ -194,6 +264,10 @@ function EquipmentMonitoringContent() {
               <Button onClick={handleRefresh} variant="outline">
                 <RefreshCw className="h-4 w-4 mr-2" />
                 Actualiser
+              </Button>
+               <Button variant="outline" onClick={handleLogout}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Déconnexion
               </Button>
             </div>
           </div>
@@ -209,7 +283,7 @@ function EquipmentMonitoringContent() {
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{totalEquipment}</div>
+              <div className="text-2xl font-bold">{monitoringData?.total?? 0}</div>
             </CardContent>
           </Card>
 
@@ -219,9 +293,13 @@ function EquipmentMonitoringContent() {
               <CheckCircle2 className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600 dark:text-green-500">{totalOperational}</div>
+              <div className="text-2xl font-bold text-green-600 dark:text-green-500">{monitoringData?.online ?? 0}</div>
               <p className="text-xs text-muted-foreground">
-                {((totalOperational / totalEquipment) * 100).toFixed(1)}%
+                {(
+                  ((monitoringData?.total ?? 0) > 0)
+                    ? ((monitoringData?.online ?? 0) / (monitoringData?.total ?? 1) * 100)
+                    : 0
+                ).toFixed(1)}%
               </p>
             </CardContent>
           </Card>
@@ -232,7 +310,14 @@ function EquipmentMonitoringContent() {
               <AlertTriangle className="h-4 w-4 text-yellow-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-500">{totalWarning}</div>
+              <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-500">{monitoringData?.warning?? 0}</div>
+               <p className="text-xs text-muted-foreground">
+                {(
+                  ((monitoringData?.total ?? 0) > 0)
+                    ? ((monitoringData?.warning ?? 0) / (monitoringData?.total ?? 1) * 100)
+                    : 0
+                ).toFixed(1)}%
+              </p>
             </CardContent>
           </Card>
 
@@ -242,17 +327,31 @@ function EquipmentMonitoringContent() {
               <XCircle className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-red-600 dark:text-red-500">{totalError}</div>
+              <div className="text-2xl font-bold text-red-600 dark:text-red-500">{monitoringData?.error?? 0}</div>
+                <p className="text-xs text-muted-foreground">
+                {(
+                  ((monitoringData?.total ?? 0) > 0)
+                    ? ((monitoringData?.error ?? 0) / (monitoringData?.total ?? 1) * 100)
+                    : 0
+                ).toFixed(1)}%
+              </p>
             </CardContent>
           </Card>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Hors ligne</CardTitle>
-              <WifiOff className="h-4 w-4 text-gray-500" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold text-gray-600 dark:text-gray-400">{totalOffline}</div>
+              <XCircle className="h-4 w-4 text-red-500" />
+            </CardHeader>           
+             <CardContent>
+              <div className="text-2xl font-bold text-gray-600 dark:text-red-400">{monitoringData?.offline ?? 0}</div>
+              <p className="text-xs text-muted-foreground">
+                {(
+                  ((monitoringData?.total ?? 0) > 0)
+                    ? ((monitoringData?.offline ?? 0) / (monitoringData?.total ?? 1) * 100)
+                    : 0
+                ).toFixed(1)}%
+              </p>
             </CardContent>
           </Card>
 
@@ -288,7 +387,7 @@ function EquipmentMonitoringContent() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">Tous les statuts</SelectItem>
-                  <SelectItem value="operational">Opérationnel</SelectItem>
+                  <SelectItem value="online">Opérationnel</SelectItem>
                   <SelectItem value="warning">Attention</SelectItem>
                   <SelectItem value="error">Erreur</SelectItem>
                   <SelectItem value="offline">Hors ligne</SelectItem>
@@ -318,101 +417,136 @@ function EquipmentMonitoringContent() {
           </TabsList>
 
           {/* Overview Tab */}
+         {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {filteredLaneStatuses.map(lane => (
-                <Card 
-                  key={lane.laneId}
-                  className="cursor-pointer hover:shadow-lg transition-shadow"
-                >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <CardTitle>{lane.laneName}</CardTitle>
-                      {getStatusBadge(lane.laneStatus)}
-                    </div>
-                    <CardDescription>
-                      {lane.equipmentCount} équipements
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {/* Status Distribution */}
-                      <div className="flex gap-1 h-2 rounded-full overflow-hidden">
-                        {lane.operationalCount > 0 && (
-                          <div 
-                            className="bg-green-500" 
-                            style={{ width: `${(lane.operationalCount / lane.equipmentCount) * 100}%` }}
-                          />
-                        )}
-                        {lane.warningCount > 0 && (
-                          <div 
-                            className="bg-yellow-500" 
-                            style={{ width: `${(lane.warningCount / lane.equipmentCount) * 100}%` }}
-                          />
-                        )}
-                        {lane.errorCount > 0 && (
-                          <div 
-                            className="bg-red-500" 
-                            style={{ width: `${(lane.errorCount / lane.equipmentCount) * 100}%` }}
-                          />
-                        )}
-                        {lane.offlineCount > 0 && (
-                          <div 
-                            className="bg-gray-500" 
-                            style={{ width: `${(lane.offlineCount / lane.equipmentCount) * 100}%` }}
-                          />
-                        )}
-                      </div>
 
-                      {/* Status Counts */}
-                      <div className="grid grid-cols-2 gap-2 text-sm">
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-green-500" />
-                          <span className="text-muted-foreground">Opérationnel: {lane.operationalCount}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                          <span className="text-muted-foreground">Attention: {lane.warningCount}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-red-500" />
-                          <span className="text-muted-foreground">Erreur: {lane.errorCount}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-3 h-3 rounded-full bg-gray-500" />
-                          <span className="text-muted-foreground">Hors ligne: {lane.offlineCount}</span>
-                        </div>
+              {/* Convertit lanes (Record) → tableau */}
+              {Object.values(laneStatusStats || {}).map(lane => {
+                
+                const online = lane.byStatus.online ?? 0;
+                const warning = lane.byStatus.warning ?? 0;
+                const error = lane.byStatus.error ?? 0;
+                const offline = lane.byStatus.offline ?? 0;
+                const total = lane.total || 1;
+
+                return (
+                  <Card 
+                    key={lane.laneId}
+                    className="cursor-pointer hover:shadow-lg transition-shadow"
+                  >
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle>Voie : {lane.laneName}</CardTitle>
+                        {getStatusBadge(lane.laneStatus)}
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
+                      <CardDescription>
+                        Total équipements : {lane.total}
+                      </CardDescription>
+                    </CardHeader>
+
+                    <CardContent>
+                      <div className="space-y-3">
+
+                        {/* Barre de distribution */}
+                        <div className="flex gap-1 h-2 rounded-full overflow-hidden">
+                          {online > 0 && (
+                            <div 
+                              className="bg-green-500" 
+                              style={{ width: `${(online / total) * 100}%` }}
+                            />
+                          )}
+                          {warning > 0 && (
+                            <div 
+                              className="bg-yellow-500" 
+                              style={{ width: `${(warning / total) * 100}%` }}
+                            />
+                          )}
+                          {error > 0 && (
+                            <div 
+                              className="bg-red-500" 
+                              style={{ width: `${(error / total) * 100}%` }}
+                            />
+                          )}
+                          {offline > 0 && (
+                            <div 
+                              className="bg-red-500" 
+                              style={{ width: `${(offline / total) * 100}%` }}
+                            />
+                          )}
+                        </div>
+
+                        {/* Valeurs du statut */}
+                        <div className="grid grid-cols-2 gap-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-green-500" />
+                            <span className="text-muted-foreground">Opérationnel: {online}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-yellow-500" />
+                            <span className="text-muted-foreground">Attention: {warning}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-red-500" />
+                            <span className="text-muted-foreground">Erreur: {error}</span>
+                          </div>
+
+                          <div className="flex items-center gap-2">
+                            <div className="w-3 h-3 rounded-full bg-red-500" />
+                            <span className="text-muted-foreground">Hors ligne: {offline}</span>
+                          </div>
+                        </div>
+
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+
             </div>
           </TabsContent>
 
+
           {/* Details Tab */}
           <TabsContent value="details" className="space-y-4">
-            {filteredLaneStatuses.map(lane => {
-              const filteredEquipment = getFilteredEquipment(lane.equipment);
-              if (filteredEquipment.length === 0 && (filterStatus !== 'all' || filterType !== 'all' || searchTerm)) {
-                return null;
-              }
+            {Object.values(laneStatusStats || {}).map(lane => {
+           
+             const filteredEquipment = lane.equipment
+                      .filter(e => {
+                        const matchesSearch =
+                          searchTerm.trim().length === 0 ||
+                          e.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                          e.ip.toLowerCase().includes(searchTerm.toLowerCase());
+
+                        const matchesStatus =
+                          filterStatus === "all" || e.status === filterStatus;
+
+                        const matchesType =
+                          filterType === "all" || e.type === filterType;
+
+                        return matchesSearch && matchesStatus && matchesType;
+                      });
+
 
               return (
-                <Card key={lane.laneId}>
+                <Card key={lane.laneId} className="space-y-4" >
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div>
                         <CardTitle>{lane.laneName}</CardTitle>
                         <CardDescription>
-                          {filteredEquipment.length} équipement(s) affiché(s)
+                          {lane.total} équipement(s) affiché(s)
                         </CardDescription>
                       </div>
                       {getStatusBadge(lane.laneStatus)}
                     </div>
                   </CardHeader>
                   <CardContent>
+                    
                     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                      
                       {filteredEquipment.map(equipment => {
                         const Icon = getEquipmentIcon(equipment.type);
                         return (
@@ -426,7 +560,7 @@ function EquipmentMonitoringContent() {
                                   </div>
                                   <div>
                                     <CardTitle className="text-base">{equipment.name}</CardTitle>
-                                    <CardDescription className="text-xs">{equipment.model}</CardDescription>
+                                    <CardDescription className="text-xs"> IP: {equipment.ip}</CardDescription>
                                   </div>
                                 </div>
                                 {getStatusBadge(equipment.status)}
@@ -434,8 +568,8 @@ function EquipmentMonitoringContent() {
                             </CardHeader>
                             <CardContent className="space-y-2 text-sm">
                               <div className="flex justify-between">
-                                <span className="text-muted-foreground">Disponibilité:</span>
-                                <span className="font-medium">{equipment.uptime.toFixed(1)}%</span>
+                                <span className="text-muted-foreground">Etat:</span>
+                                <span className="font-medium">{ equipment.status}</span>
                               </div>
                               <div className="flex justify-between">
                                 <span className="text-muted-foreground">Erreurs (30j):</span>
@@ -444,18 +578,14 @@ function EquipmentMonitoringContent() {
                               {equipment.temperature && (
                                 <div className="flex justify-between">
                                   <span className="text-muted-foreground">Température:</span>
-                                  <span className="font-medium">{equipment.temperature.toFixed(1)}°C</span>
+                                  <span className="font-medium">{/* equipment.temperature.toFixed(1) */0}°C</span>
                                 </div>
                               )}
                               <div className="flex justify-between text-xs text-muted-foreground">
-                                <span>Dernier contrôle:</span>
-                                <span>{new Date(equipment.lastCheck).toLocaleTimeString('fr-FR')}</span>
+                                <span>Dernier mise à jour:</span>
+                                <span>{new Date(equipment.updatedAt).toLocaleString('fr-FR')}</span>
                               </div>
-                              {equipment.details && (
-                                <div className="pt-2 border-t">
-                                  <p className="text-xs text-muted-foreground">{equipment.details}</p>
-                                </div>
-                              )}
+                              
                             </CardContent>
                           </Card>
                         );

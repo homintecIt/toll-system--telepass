@@ -60,9 +60,9 @@ function HardwaresContent() {
     status: "",
     port: "",
   });
-
+/* 
     const socketRef = useRef<WebSocket | null>(null);
-    const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";
+    const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080"; */
 
   useEffect(() => {
     loadHardwares();
@@ -95,7 +95,7 @@ function HardwaresContent() {
 
     loadLanes();
   }, []);
-
+/* 
 useEffect(() => {
   let reconnectTimer: NodeJS.Timeout;
 
@@ -133,7 +133,7 @@ useEffect(() => {
       clearTimeout(reconnectTimer);
     };
 }, []);
-
+ */
 
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -331,7 +331,13 @@ useEffect(() => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="electronic">Electronique</SelectItem>
+                          <SelectItem value="computer">Computer</SelectItem>
+                          <SelectItem value="network_device">Network Device</SelectItem>
+                          <SelectItem value="camera">Camera</SelectItem>
+                          <SelectItem value="printer">Printer</SelectItem>
+                          <SelectItem value="barrier">Barrier</SelectItem>
+                          <SelectItem value="autre">Autres</SelectItem>
+
                         </SelectContent>
                       </Select>
                     </div>
@@ -352,6 +358,9 @@ useEffect(() => {
                         <SelectContent>
                           <SelectItem value="online">Active</SelectItem>
                           <SelectItem value="offline">Inactive</SelectItem>
+                          <SelectItem value="warning">Warning</SelectItem>
+                          <SelectItem value="error">Error</SelectItem>
+                          <SelectItem value="maintenance">Maintenance</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -434,7 +443,7 @@ useEffect(() => {
                           Type
                         </p>
                         <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {hardware.type === "electronic" ? "Electronique" : hardware.type}
+                          {hardware.type === "computer" ? "computer" : hardware.type}
                         </p>
                       </div>
                     </div>

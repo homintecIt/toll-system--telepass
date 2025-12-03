@@ -1490,6 +1490,36 @@ export const hardwareService = {
     await delay(300);
     lanes = lanes.filter((l) => l.id !== id);
   },
+
+  async getMonitoringStats(): Promise<{}> {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+          throw new Error("Utilisateur non authentifié");
+      }
+      const response = await fetch(`${API_URL}/api/hardwares/monitoring/stats`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+      const apiData: {} = await response.json();
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
 };
 
 

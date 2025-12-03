@@ -26,21 +26,19 @@ import {
   RefreshCw,
   Search,
   ArrowLeft,
-  LayoutDashboard
+  LayoutDashboard,
+  Computer
 } from 'lucide-react';
 import { equipmentService, equipmentTypes } from '@/services/equipmentService';
-import { Equipment, LaneEquipmentStatus, EquipmentIncident, EquipmentType } from '@/types/equipment';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { EquipmentType, LaneEquipmentStatus, EquipmentIncident, Hardware } from '@/types';
 
 const getEquipmentIcon = (type: EquipmentType) => {
   const icons = {
     camera: Camera,
     barrier: Shield,
     printer: Printer,
-    payment_terminal: CreditCard,
-    sensor: Radio,
-    display: Monitor,
-    intercom: Phone
+    computer: Computer
   };
   return icons[type] || Activity;
 };

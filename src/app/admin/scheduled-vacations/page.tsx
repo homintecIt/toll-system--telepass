@@ -312,7 +312,7 @@ function ScheduledVacationsContent() {
                         <SelectContent>
                           <SelectItem value="all">Tous les statuts</SelectItem>
                           <SelectItem value="scheduled">Programmée</SelectItem>
-                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="online">Active</SelectItem>
                           <SelectItem value="closed">Fermée</SelectItem>
                           <SelectItem value="cancelled">Annulée</SelectItem>
                         </SelectContent>

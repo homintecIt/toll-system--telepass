@@ -55,7 +55,7 @@ function LanesContent() {
     siteId: "",
     code: "1",
     type: "mixed" as "manual" | "automatic" | "mixed",
-    status: "active" as Lane["status"],
+    status: "online" as Lane["status"],
     direction: "entry" as "entry" | "exit",
   });
 
@@ -144,7 +144,7 @@ function LanesContent() {
       name: "",
       code: "1",
       type: "mixed",
-      status: "active",
+      status: "online",
       direction: "entry",
       siteId: "",
     });
@@ -286,8 +286,8 @@ function LanesContent() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="active">Active</SelectItem>
-                          <SelectItem value="inactive">Inactive</SelectItem>
+                          <SelectItem value="online">Active</SelectItem>
+                          <SelectItem value="offline">Inactive</SelectItem>
                           <SelectItem value="maintenance">
                             Maintenance
                           </SelectItem>
@@ -340,14 +340,14 @@ function LanesContent() {
 
               const getStatusColor = (status: string) => {
                 switch (status) {
-                  case "active":
+                  case "online":
                     return "bg-green-500";
-                  case "inactive":
-                    return "bg-gray-500";
+                  case "offline":
+                    return "bg-red-500";
                   case "maintenance":
                     return "bg-yellow-500";
                   case "closed":
-                    return "bg-red-500";
+                    return "bg-gray-500";
                   default:
                     return "bg-gray-500";
                 }
@@ -371,9 +371,9 @@ function LanesContent() {
                           <Badge
                             className={`${getStatusColor(lane.status)} text-white`}
                           >
-                            {lane.status === "active"
+                            {lane.status === "online"
                               ? "Active"
-                              : lane.status === "inactive"
+                              : lane.status === "offline"
                                 ? "Inactive"
                                 : lane.status === "maintenance"
                                   ? "Maintenance"
