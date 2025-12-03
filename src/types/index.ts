@@ -63,7 +63,7 @@ export interface Lane {
   toll?: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
-  status: "open" | "inactive" | "maintenance" | "closed" | "active";
+  status: "open" | "offline" | "maintenance" | "closed" | "online";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
@@ -90,6 +90,7 @@ export interface Hardware {
   updatedAt: Date;
   config: string,
 }
+
 
 // Vehicle Category Entity
 export interface VehicleCategory {
@@ -168,7 +169,7 @@ export interface Vacation {
   date: Date;
   startDatetime: Date;
   endDatetime?: Date;
-  status: "open" | "close" | "cancelled" | "scheduled" | "active" |"ACTIVE";
+  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -182,7 +183,7 @@ export interface Vacation {
 export interface LaneStatus {
   laneId: string;
   lane: Lane;
-  status: "operational" | "occupied" | "idle" | "error" | "closed";
+  status: "online" | "occupied" | "idle" | "error" | "closed";
   currentCashier?: Cashier;
   currentVacation?: Vacation;
   todayRevenue: number;
@@ -250,6 +251,7 @@ export interface Category {
 // Settlement (Reddition Percepteur)
 export interface Settlement {
   id: string;
+  surrenderNumber:string;
   vacationId: string;
   vacation?: Vacation;
   cashierId: string;
@@ -265,6 +267,26 @@ export interface Settlement {
   createdAt: Date;
   approvedBy?: string;
   approvedAt?: Date;
+}
+
+export interface ReponseSaveSettlement {
+ 
+   id: string;
+  createdAt: string;
+  updatedAt: string;
+  redditionId: string;
+  note10000: number;
+  note5000: number;
+  note2000: number;
+  note1000: number;
+  note500: number;
+  piece200: number;
+  piece100: number;
+  piece50: number;
+  piece25: number;
+  piece10: number;
+  piece5: number;
+  totalDeclared: number;
 }
 
 // Cash Counting (Billetterie)
@@ -306,7 +328,7 @@ export interface SettlementDetail extends Settlement {
     amount: number;
   }[];
   transactionsByPaymentMethod: {
-    method: string;
+    paymentMethod: string;
     count: number;
     amount: number;
   }[];
@@ -386,3 +408,84 @@ export interface VacationSessionResponseLogDTO {
   date: string; // ex: "2025-11-24"
   status: string; // ex: "scheduled"
 }
+
+//device equipment types and status
+
+export type EquipmentType = 'computer' | 'camera' | 'barrier' | 'printer' | 'autres';
+
+export type EquipmentStatus = 'online' | 'warning' | 'error' | 'offline' | 'maintenance';
+
+
+
+export interface Hardware {
+  id: string;
+  name: string;
+  desription?: string;
+  ip: string;
+  protocol?: string;
+  port?: string;
+  laneId?: string;
+  lane?: Lane;
+  createdAt: Date;
+  updatedAt: Date;
+  config: string,
+  type: EquipmentType;
+  status: EquipmentStatus;
+  model: string;
+  serialNumber: string;
+  lastCheck: Date;
+  lastMaintenanceDate: Date;
+  nextMaintenanceDate: Date;
+  uptime: number; // percentage
+  errorCount: number;
+  details?: string;
+  temperature?: number;
+  cpuUsage?: number;
+  memoryUsage?: number;
+}
+export interface LaneStatusStats {
+  total: number;
+  byStatus: {
+    online?: number;
+    offline?: number;
+    warning?: number;
+    error?: number;
+    maintenance?: number;
+  };
+  laneId: string;
+  laneName: string;
+  laneStatus: string;
+  equipment: Hardware[];
+}
+
+export interface MonitoringData {
+  total: number;
+  offline: number;
+  online: number;
+  warning: number;
+  error: number;
+  maintenance: number;
+
+  lanes: Record<string, LaneStatusStats>;
+
+  devices: Hardware[];
+}
+
+
+export interface EquipmentIncident {
+  id: string;
+  equipmentId: string;
+  laneId: number;
+  equipmentName: string;
+  type: EquipmentType;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  description: string;
+  status: 'open' | 'in_progress' | 'resolved';
+  reportedAt: Date;
+  resolvedAt?: Date;
+  reportedBy: string;
+  assignedTo?: string;
+  resolution?: string;
+}
+
+

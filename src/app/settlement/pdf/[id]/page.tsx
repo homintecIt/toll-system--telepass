@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Loader2, AlertCircle, ArrowLeft, Printer } from 'lucide-react';
 import { settlementService } from '@/services/apiService';
-import { SettlementDetail } from '@/types';
+import { Settlement, SettlementDetail } from '@/types';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 
@@ -41,8 +41,497 @@ export default function SettlementPDFPage() {
   };
 
   const handlePrint = () => {
-    window.print();
+   // window.print();
+    printTicket(settlement!);
   };
+
+   
+
+const printTicket = (settlement: SettlementDetail) => {
+  // Calcul des totaux
+  const billsTotal = 
+    settlement.cashCount.bills.b10000 * 10000 +
+    settlement.cashCount.bills.b5000 * 5000 +
+    settlement.cashCount.bills.b2000 * 2000 +
+    settlement.cashCount.bills.b1000 * 1000 +
+    settlement.cashCount.bills.b500 * 500;
+
+  const coinsTotal = 
+    settlement.cashCount.coins.c200 * 200 +
+    settlement.cashCount.coins.c100 * 100 +
+    settlement.cashCount.coins.c50 * 50 +
+    settlement.cashCount.coins.c25 * 25 +
+    settlement.cashCount.coins.c10 * 10 +
+    settlement.cashCount.coins.c5 * 5;
+
+  // Statut formaté
+  const statusLabel = 
+    settlement.status === 'approved' ? '✓ VALIDÉE' :
+    settlement.status === 'close' ? '⏳ EN ATTENTE' :
+    '⚠ EN RÉVISION';
+
+  // Génération du HTML
+  const printContent = `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Fiche de Reddition - ${settlement.id.toUpperCase()}</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: Arial, sans-serif;
+          padding: 20px;
+          background: white;
+          color: black;
+        }
+
+        @media print {
+          body { padding: 0; }
+          .no-print { display: none !important; }
+        }
+
+        .container {
+          max-width: 210mm;
+          margin: 0 auto;
+        }
+
+        .header {
+          border-bottom: 4px solid #000;
+          padding-bottom: 15px;
+          margin-bottom: 20px;
+          display: flex;
+          justify-content: space-between;
+        }
+
+        .header h1 {
+          font-size: 24px;
+          font-weight: bold;
+          margin-bottom: 5px;
+        }
+
+        .settlement-id {
+          font-size: 20px;
+          font-weight: bold;
+          margin-top: 5px;
+        }
+
+        .grid-2 {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
+          margin-bottom: 20px;
+        }
+
+        .field-label {
+          font-size: 12px;
+          color: #666;
+          margin-bottom: 3px;
+        }
+
+        .field-value {
+          font-weight: 600;
+          font-size: 14px;
+        }
+
+        .section {
+          border: 2px solid #ccc;
+          border-radius: 8px;
+          padding: 15px;
+          margin-bottom: 20px;
+        }
+
+        .section-title {
+          font-size: 14px;
+          font-weight: bold;
+          border-bottom: 1px solid #000;
+          padding-bottom: 8px;
+          margin-bottom: 15px;
+        }
+
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 12px;
+          margin-bottom: 15px;
+        }
+
+        th {
+          text-align: left;
+          padding: 8px 4px;
+          border-bottom: 1px solid #000;
+          font-weight: bold;
+        }
+
+        td {
+          padding: 6px 4px;
+          border-bottom: 1px solid #ddd;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+
+        .total-row td {
+          border-top: 2px solid #000;
+          padding-top: 8px;
+          font-weight: bold;
+        }
+
+        .summary-section {
+          border: 4px solid #000;
+          background: #f9f9f9;
+        }
+
+        .financial-row {
+          display: flex;
+          justify-content: space-between;
+          padding: 10px 0;
+          border-bottom: 1px solid #ddd;
+          font-size: 16px;
+          font-weight: 600;
+        }
+
+        .financial-total {
+          border-top: 4px solid #000;
+          margin-top: 10px;
+          padding-top: 15px;
+          font-size: 20px;
+          font-weight: bold;
+        }
+
+        .difference-positive { color: #0066cc; }
+        .difference-negative { color: #cc0000; }
+        .difference-zero { color: #008800; }
+
+        .signatures {
+          display: grid;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 20px;
+        }
+
+        .signature-area {
+          border: 2px solid #ccc;
+          border-radius: 4px;
+          height: 120px;
+          background: white;
+          margin-bottom: 8px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 11px;
+          color: #999;
+        }
+
+        .signature-label {
+          font-weight: 600;
+          font-size: 13px;
+          text-align: center;
+          margin-bottom: 3px;
+        }
+
+        .signature-name {
+          font-size: 11px;
+          color: #666;
+          text-align: center;
+        }
+
+        .footer {
+          text-align: center;
+          font-size: 11px;
+          color: #666;
+          padding-top: 20px;
+          border-top: 1px solid #ddd;
+          margin-top: 30px;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <!-- Header -->
+        <div class="header">
+          <div>
+            <h1>FICHE DE REDDITION</h1>
+            <p style="font-size: 16px;">Système de Péage Automatique</p>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 12px; margin-bottom: 5px;">N° Reddition</div>
+            <div class="settlement-id">${settlement.surrenderNumber.toUpperCase()}</div>
+          </div>
+        </div>
+
+        <!-- Date & Status -->
+        <div class="grid-2">
+          <div>
+            <div class="field-label">Date de création</div>
+            <div class="field-value">${format(new Date(settlement.createdAt), 'dd MMMM yyyy à HH:mm', { locale: fr })}</div>
+          </div>
+          <div>
+            <div class="field-label">Statut</div>
+            <div class="field-value">${statusLabel}</div>
+          </div>
+        </div>
+
+        <!-- Vacation Information -->
+        <div class="section">
+          <h2 class="section-title">INFORMATIONS VACATION</h2>
+          <div class="grid-2">
+            <div>
+              <div class="field-label">Caissier</div>
+              <div class="field-value">${settlement.cashier?.fullName}</div>
+            </div>
+            <div>
+              <div class="field-label">Voie</div>
+              <div class="field-value">${settlement.vacation?.lane?.name}</div>
+            </div>
+            <div>
+              <div class="field-label">Type de vacation</div>
+              <div class="field-value">${settlement.vacation?.vacationType?.name}</div>
+            </div>
+            <div>
+              <div class="field-label">Période</div>
+              <div class="field-value">
+                ${settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'HH:mm', { locale: fr })}
+                ${settlement.vacation?.endDatetime ? ` - ${format(new Date(settlement.vacation.endDatetime), 'HH:mm', { locale: fr })}` : ''}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cash Count -->
+        <div class="section">
+          <h2 class="section-title">DÉTAIL BILLETTERIE</h2>
+          <div class="grid-2">
+            <!-- Bills -->
+            <div>
+              <h3 style="font-weight: bold; margin-bottom: 10px; font-size: 13px;">Billets</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dénomination</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[
+                    { label: '10000 F', count: settlement.cashCount.bills.b10000, value: 10000 },
+                    { label: '5000 F', count: settlement.cashCount.bills.b5000, value: 5000 },
+                    { label: '2000 F', count: settlement.cashCount.bills.b2000, value: 2000 },
+                    { label: '1000 F', count: settlement.cashCount.bills.b1000, value: 1000 },
+                    { label: '500 F', count: settlement.cashCount.bills.b500, value: 500 },
+                  ].map(({ label, count, value }) => `
+                    <tr>
+                      <td>${label}</td>
+                      <td class="text-center">${count}</td>
+                      <td class="text-right">${(count * value).toLocaleString('fr-FR')} FCFA</td>
+                    </tr>
+                  `).join('')}
+                  <tr class="total-row">
+                    <td colspan="2">Total Billets</td>
+                    <td class="text-right">${billsTotal.toLocaleString('fr-FR')} FCFA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Coins -->
+            <div>
+              <h3 style="font-weight: bold; margin-bottom: 10px; font-size: 13px;">Pièces</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Dénomination</th>
+                    <th class="text-center">Quantité</th>
+                    <th class="text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${[
+                    { label: '200 F', count: settlement.cashCount.coins.c200, value: 200 },
+                    { label: '100 F', count: settlement.cashCount.coins.c100, value: 100 },
+                    { label: '50 F', count: settlement.cashCount.coins.c50, value: 50 },
+                    { label: '25 F', count: settlement.cashCount.coins.c25, value: 25 },
+                    { label: '10 F', count: settlement.cashCount.coins.c10, value: 10 },
+                    { label: '5 F', count: settlement.cashCount.coins.c5, value: 5 },
+                  ].map(({ label, count, value }) => `
+                    <tr>
+                      <td>${label}</td>
+                      <td class="text-center">${count}</td>
+                      <td class="text-right">${(count * value).toLocaleString('fr-FR')} FCFA</td>
+                    </tr>
+                  `).join('')}
+                  <tr class="total-row">
+                    <td colspan="2">Total Pièces</td>
+                    <td class="text-right">${coinsTotal.toLocaleString('fr-FR')} FCFA</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Summary -->
+        <div class="section">
+          <h2 class="section-title">RÉPARTITION DES TRANSACTIONS</h2>
+          <h3 style="font-weight: bold; margin-bottom: 10px; font-size: 13px;">Par Catégorie de Véhicule</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Catégorie</th>
+                <th class="text-center">Nombre</th>
+                <th class="text-right">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${settlement.transactionsByCategory.map(item => `
+                <tr>
+                  <td>${item.category.label}</td>
+                  <td class="text-center">${item.count}</td>
+                  <td class="text-right">${item.amount.toLocaleString('fr-FR')} FCFA</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+
+          ${settlement.transactionsByPaymentMethod.length > 0 ? `
+            <h3 style="font-weight: bold; margin-bottom: 10px; margin-top: 20px; font-size: 13px;">Par Mode de Paiement</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Mode</th>
+                  <th class="text-center">Nombre</th>
+                  <th class="text-right">Montant</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${settlement.transactionsByPaymentMethod.map(item => `
+                  <tr>
+                    <td style="text-transform: capitalize;">${item.paymentMethod}</td>
+                    <td class="text-center">${item.count}</td>
+                    <td class="text-right">${item.amount.toLocaleString('fr-FR')} FCFA</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          ` : ''}
+        </div>
+
+        <!-- Financial Summary -->
+        <div class="section summary-section">
+          <h2 class="section-title">RÉCAPITULATIF FINANCIER</h2>
+          <div class="financial-row">
+            <span>Total Système:</span>
+            <span>${settlement.systemRevenue.toLocaleString('fr-FR')} FCFA</span>
+          </div>
+          <div class="financial-row">
+            <span>Total Déclaré:</span>
+            <span>${settlement.declaredRevenue.toLocaleString('fr-FR')} FCFA</span>
+          </div>
+          <div class="financial-row financial-total ${
+            settlement.difference === 0 ? 'difference-zero' : 
+            settlement.difference > 0 ? 'difference-positive' : 'difference-negative'
+          }">
+            <span>ÉCART:</span>
+            <span>
+              ${settlement.difference > 0 ? '+' : ''}${settlement.difference.toLocaleString('fr-FR')} FCFA
+              ${settlement.difference === 0 ? ' ✓' : ''}
+            </span>
+          </div>
+          ${settlement.difference !== 0 ? `
+            <div style="text-align: center; font-size: 12px; margin-top: 8px;">
+              ${settlement.difference > 0 ? '(Surplus)' : '(Manque)'}
+            </div>
+          ` : ''}
+        </div>
+
+        ${(settlement.cashierDeclaration.observations || settlement.notes) ? `
+          <div class="section">
+            <h2 class="section-title">OBSERVATIONS</h2>
+            ${settlement.cashierDeclaration.observations ? `
+              <div style="margin-bottom: 15px;">
+                <h3 style="font-weight: bold; margin-bottom: 8px; font-size: 13px;">Caissier:</h3>
+                <p style="font-size: 12px; line-height: 1.5;">${settlement.cashierDeclaration.observations}</p>
+              </div>
+            ` : ''}
+            ${settlement.notes ? `
+              <div>
+                <h3 style="font-weight: bold; margin-bottom: 8px; font-size: 13px;">Percepteur:</h3>
+                <p style="font-size: 12px; line-height: 1.5;">${settlement.notes}</p>
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <!-- Signatures -->
+        <div class="section">
+          <div class="signatures">
+            <div>
+              <div class="signature-area">
+                [QR Code]<br>${settlement.qrCode}
+              </div>
+              <div style="font-size: 11px; color: #666; text-align: center;">Code d'identification</div>
+            </div>
+            <div>
+              <div class="signature-area"></div>
+              <div class="signature-label">Signature Caissier</div>
+              <div class="signature-name">${settlement.cashier?.fullName}</div>
+            </div>
+            <div>
+              <div class="signature-area">
+                ${settlement.status === 'approved' ? `
+                  <div style="text-align: center;">
+                    <div style="font-size: 36px; margin-bottom: 5px;">✓</div>
+                    <div style="font-size: 10px;">Validé électroniquement</div>
+                    ${settlement.approvedAt ? `
+                      <div style="font-size: 10px; margin-top: 3px;">
+                        ${format(new Date(settlement.approvedAt), 'dd/MM/yyyy HH:mm', { locale: fr })}
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+              </div>
+              <div class="signature-label">Signature Percepteur</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+          <p>Document généré le ${format(new Date(), 'dd MMMM yyyy à HH:mm', { locale: fr })}</p>
+          <p style="margin-top: 5px;">Système de Péage Automatique - Fiche de Reddition</p>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  // Créer une nouvelle fenêtre pour l'impression
+  const printWindow = window.open('', '_blank');
+  
+  if (printWindow) {
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    
+    // Attendre que le contenu soit chargé avant d'imprimer
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+      // Optionnel: fermer la fenêtre après impression
+      // printWindow.close();
+    };
+  } else {
+    alert('Veuillez autoriser les pop-ups pour imprimer le document.');
+  }
+};
+
+// Utilisation dans un composant Next.js:
+// <button onClick={() => printTicket(settlement)}>Imprimer</button>
 
   if (loading) {
     return (
@@ -85,7 +574,7 @@ export default function SettlementPDFPage() {
   return (
     <>
       {/* Print Controls - Hidden when printing */}
-      <div className="print:hidden fixed top-4 right-4 z-50 flex gap-2">
+      <div className="flex gap-2">
         <Button variant="outline" onClick={() => router.back()}>
           <ArrowLeft className="h-4 w-4 mr-2" />
           Retour
@@ -108,7 +597,7 @@ export default function SettlementPDFPage() {
               </div>
               <div className="text-right">
                 <div className="text-sm mb-2">N° Reddition</div>
-                <div className="text-2xl font-bold">{settlement.id.toUpperCase()}</div>
+                <div className="text-2xl font-bold">{settlement.surrenderNumber.toUpperCase()}</div>
               </div>
             </div>
           </div>
@@ -294,8 +783,8 @@ export default function SettlementPDFPage() {
                   </thead>
                   <tbody>
                     {settlement.transactionsByPaymentMethod.map(item => (
-                      <tr key={item.method} className="border-b">
-                        <td className="py-2 capitalize">{item.method}</td>
+                      <tr key={item.paymentMethod} className="border-b">
+                        <td className="py-2 capitalize">{item.paymentMethod}</td>
                         <td className="text-center py-2">{item.count}</td>
                         <td className="text-right py-2">{item.amount.toFixed(2)} €</td>
                       </tr>

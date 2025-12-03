@@ -139,7 +139,7 @@ export default function SettlementDetailPage() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="text-2xl">Reddition #{settlement.id}</CardTitle>
+              <CardTitle className="text-2xl">Reddition #{settlement.surrenderNumber}</CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
                 Créée le {format(new Date(settlement.createdAt), 'dd MMMM yyyy à HH:mm', { locale: fr })}
               </p>
@@ -300,9 +300,9 @@ export default function SettlementDetailPage() {
                 <h4 className="font-medium mb-3">Par mode de paiement</h4>
                 <div className="space-y-2">
                   {settlement.transactionsByPaymentMethod.map(item => (
-                    <div key={item.method} className="flex justify-between items-center">
+                    <div key={item.paymentMethod} className="flex justify-between items-center">
                       <div>
-                        <span className="font-medium capitalize">{item.method}</span>
+                        <span className="font-medium capitalize">{item.paymentMethod}</span>
                         <span className="text-sm text-muted-foreground ml-2">({item.count})</span>
                       </div>
                       <span className="font-bold">{item.amount.toFixed(2)} FCFA</span>
