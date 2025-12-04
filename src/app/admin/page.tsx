@@ -230,7 +230,7 @@ function DashboardContent() {
         </Card>
 
         {/* Quick Actions */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Button 
             variant="outline" 
             className="h-24 flex-col"
@@ -247,14 +247,7 @@ function DashboardContent() {
             <Route className="h-8 w-8 mb-2" />
             <span>Gérer Voies</span>
           </Button>
-          <Button 
-            variant="outline" 
-            className="h-24 flex-col"
-            onClick={() => router.push('/admin/vacations')}
-          >
-            <Calendar className="h-8 w-8 mb-2" />
-            <span>Vacations</span>
-          </Button>
+      
           <Button 
             variant="outline" 
             className="h-24 flex-col"

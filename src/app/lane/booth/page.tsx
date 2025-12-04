@@ -58,6 +58,34 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { toast } from "sonner";
+import { PrismaClient } from "@prisma/client";
+/* import { prisma } from "@/lib/prisma";
+
+
+  // prisma client edge
+  const prisma = new PrismaClient();
+
+export async function saveLocalTransaction(data) {
+  return prisma.localTransaction.create({
+    data,
+  });
+}
+
+// Récupérer toutes les transactions non synchronisées
+export async function getPendingTransactions() {
+  return prisma.localTransaction.findMany({
+    where: { synced: false }
+  });
+}
+
+// Marquer une transaction comme synchronisée
+export async function markAsSynced(id: string) {
+  return prisma.localTransaction.update({
+    where: { id },
+    data: { synced: true }
+  });
+} */
+
 
 export default function BoothPage() {
   return (
@@ -66,6 +94,7 @@ export default function BoothPage() {
     </ProtectedRoute>
   );
 }
+
 
 function BoothContent() {
   const { user, logout,logoutCaissier,changePassword } = useAuth();
@@ -114,6 +143,8 @@ function BoothContent() {
   const config = {
     urlServer: "http://localhost:8080", // ou récupéré du storage etc.
   };
+
+
 
   const isUp = useServerStatus(config);
 
@@ -435,7 +466,7 @@ function BoothContent() {
         </head>
         <body>
           <div class="header">
-            <h1>${vacation?.lane?.toll.name}</h1>
+            <h1>${vacation?.lane?.toll?.name}</h1>
             <p>Poste ${vacation?.lane?.name}</p>
           </div>
           <div class="content">
@@ -517,7 +548,7 @@ function BoothContent() {
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <h1 className="text-2xl font-bold">
-              {vacation?.lane?.toll.name}/ {vacation?.lane?.name}
+              {vacation?.lane?.toll?.name}/ {vacation?.lane?.name}
             </h1>
             <Badge
               variant={
