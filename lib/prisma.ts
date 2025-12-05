@@ -1,5 +1,5 @@
+import { PrismaClient } from '@/generated/prisma/client'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { PrismaClient } from '../generated/prisma/client'
 
 const prismaClientSingleton = () => {
   const adapter = new PrismaBetterSqlite3({ filePath: './local.db' })
@@ -15,4 +15,4 @@ const globalForPrisma = globalThis as unknown as {
 // Utilisation d'un singleton pour éviter de recréer le client à chaque hot reload
 export const prisma = globalForPrisma.prisma ?? prismaClientSingleton()
 
-//if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma

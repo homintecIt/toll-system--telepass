@@ -58,7 +58,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { toast } from "sonner";
-//import { prisma } from "../../../../prisma/lib/prisma";
 
 
 
@@ -131,8 +130,8 @@ function BoothContent() {
   }, [user]);
 useEffect(() => {
   const interval = setInterval(() => {
-    syncLocalTransactions();
-  }, 5000); // toutes les 5 secondes par verifier et enregistrer les transactions locales
+   syncLocalTransactions();
+  }, 5000);
 
   return () => clearInterval(interval);
 }, [isUp]);
@@ -341,7 +340,10 @@ useEffect(() => {
         timestamp: new Date(),
       });
     }else {
-    await fetch("/api/local-transactions", {
+    await fetch("/api/local", {
+      headers: {
+        "Content-Type": "application/json",
+       },
         method: "POST",
         body: JSON.stringify({
         laneId: vacation.lane?.id,
@@ -352,7 +354,7 @@ useEffect(() => {
         paymentMethod: "cash",
         mode: mode === "mixed" ? "manual" : mode,
         status: "completed",
-        timestamp: new Date(),
+        plateNumber: "",
     })
   });
 
@@ -381,7 +383,20 @@ useEffect(() => {
     }
   };
 
-
+  const syncLocalTransactions = async () => { 
+    if (!isUp) return;
+    try {
+      await fetch("/api/local", {
+         headers: {
+        "Content-Type": "application/json",
+       },
+        method: "PATCH",
+      });
+    } catch (error) {
+      console.error("Error syncing local transactions:", error);
+    }
+    
+  }
 
   const handleLogout  = async (e: React.FormEvent)=> {
     try {
