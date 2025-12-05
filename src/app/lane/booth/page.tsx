@@ -58,33 +58,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { toast } from "sonner";
-import { PrismaClient } from "@prisma/client";
-/* import { prisma } from "@/lib/prisma";
+//import { prisma } from "../../../../prisma/lib/prisma";
 
-
-  // prisma client edge
-  const prisma = new PrismaClient();
-
-export async function saveLocalTransaction(data) {
-  return prisma.localTransaction.create({
-    data,
-  });
-}
-
-// Récupérer toutes les transactions non synchronisées
-export async function getPendingTransactions() {
-  return prisma.localTransaction.findMany({
-    where: { synced: false }
-  });
-}
-
-// Marquer une transaction comme synchronisée
-export async function markAsSynced(id: string) {
-  return prisma.localTransaction.update({
-    where: { id },
-    data: { synced: true }
-  });
-} */
 
 
 export default function BoothPage() {
@@ -154,7 +129,13 @@ function BoothContent() {
       loadData();
     }
   }, [user]);
+useEffect(() => {
+  const interval = setInterval(() => {
+    syncLocalTransactions();
+  }, 5000); // toutes les 5 secondes par verifier et enregistrer les transactions locales
 
+  return () => clearInterval(interval);
+}, [isUp]);
   // Voice recognition setup
   useEffect(() => {
     if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
@@ -347,6 +328,7 @@ function BoothContent() {
       if (!category) return;
 
       // Create transaction
+    if (isUp) {
       await transactionService.create({
         laneId: vacation.lane?.id,
         cashierId: vacation.caissier?.id,
@@ -358,6 +340,23 @@ function BoothContent() {
         status: "completed",
         timestamp: new Date(),
       });
+    }else {
+    await fetch("/api/local-transactions", {
+        method: "POST",
+        body: JSON.stringify({
+        laneId: vacation.lane?.id,
+        cashierId: vacation.caissier?.id,
+        vacationId: vacation.id,
+        vehicleCategoryId: category.id,
+        amount: category.amount,
+        paymentMethod: "cash",
+        mode: mode === "mixed" ? "manual" : mode,
+        status: "completed",
+        timestamp: new Date(),
+    })
+  });
+
+    }
 
       // Update local state
       setRevenue((prev) => prev + category.amount);
@@ -381,6 +380,8 @@ function BoothContent() {
       console.error("Error processing transaction:", error);
     }
   };
+
+
 
   const handleLogout  = async (e: React.FormEvent)=> {
     try {

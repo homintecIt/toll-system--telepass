@@ -15,4 +15,4 @@ const globalForPrisma = globalThis as unknown as {
 // Utilisation d'un singleton pour éviter de recréer le client à chaque hot reload
 export const prisma = globalForPrisma.prisma ?? prismaClientSingleton()
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma
+//if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma

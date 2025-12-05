@@ -931,6 +931,37 @@ export const transactionService = {
     return response.json();
   },
 
+    async synchAfterServerIsAvaible(
+    data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">): Promise<Transaction> {
+  
+    const body = {
+      laneId: data.laneId,
+      sessionId: data.vacationId,
+      caissierId: data.cashierId,
+      categoryId: data.vehicleCategoryId,
+      amount: data.amount,
+      paymentMethod: data.paymentMethod,
+      plateNumber: data.paymentMethod,
+      imageUrl: "",
+      status: data.status,
+      timestamp: data.timestamp,
+    };
+
+    const urlMode = data.mode == "automatic" ? "auto" : "manual";
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/passages/sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
+  },
   async getRecent(limit: number = 10): Promise<Transaction[]> {
     await delay(300);
     return transactions.slice(0, limit);

@@ -37,15 +37,14 @@ export type LocalTransactionSumAggregateOutputType = {
 export type LocalTransactionMinAggregateOutputType = {
   id: string | null
   laneId: string | null
-  cassierId: string | null
-  sessionId: string | null
+  cashierId: string | null
   vacationId: string | null
-  categoryId: string | null
+  vehicleCategoryId: string | null
   amount: number | null
-  paymentMethod: string | null
+  paymentMethod: $Enums.PaymentMethod | null
   plateNumber: string | null
-  mode: string | null
-  status: string | null
+  mode: $Enums.Mode | null
+  status: $Enums.Status | null
   timestamp: Date | null
   synced: boolean | null
 }
@@ -53,15 +52,14 @@ export type LocalTransactionMinAggregateOutputType = {
 export type LocalTransactionMaxAggregateOutputType = {
   id: string | null
   laneId: string | null
-  cassierId: string | null
-  sessionId: string | null
+  cashierId: string | null
   vacationId: string | null
-  categoryId: string | null
+  vehicleCategoryId: string | null
   amount: number | null
-  paymentMethod: string | null
+  paymentMethod: $Enums.PaymentMethod | null
   plateNumber: string | null
-  mode: string | null
-  status: string | null
+  mode: $Enums.Mode | null
+  status: $Enums.Status | null
   timestamp: Date | null
   synced: boolean | null
 }
@@ -69,10 +67,9 @@ export type LocalTransactionMaxAggregateOutputType = {
 export type LocalTransactionCountAggregateOutputType = {
   id: number
   laneId: number
-  cassierId: number
-  sessionId: number
+  cashierId: number
   vacationId: number
-  categoryId: number
+  vehicleCategoryId: number
   amount: number
   paymentMethod: number
   plateNumber: number
@@ -95,10 +92,9 @@ export type LocalTransactionSumAggregateInputType = {
 export type LocalTransactionMinAggregateInputType = {
   id?: true
   laneId?: true
-  cassierId?: true
-  sessionId?: true
+  cashierId?: true
   vacationId?: true
-  categoryId?: true
+  vehicleCategoryId?: true
   amount?: true
   paymentMethod?: true
   plateNumber?: true
@@ -111,10 +107,9 @@ export type LocalTransactionMinAggregateInputType = {
 export type LocalTransactionMaxAggregateInputType = {
   id?: true
   laneId?: true
-  cassierId?: true
-  sessionId?: true
+  cashierId?: true
   vacationId?: true
-  categoryId?: true
+  vehicleCategoryId?: true
   amount?: true
   paymentMethod?: true
   plateNumber?: true
@@ -127,10 +122,9 @@ export type LocalTransactionMaxAggregateInputType = {
 export type LocalTransactionCountAggregateInputType = {
   id?: true
   laneId?: true
-  cassierId?: true
-  sessionId?: true
+  cashierId?: true
   vacationId?: true
-  categoryId?: true
+  vehicleCategoryId?: true
   amount?: true
   paymentMethod?: true
   plateNumber?: true
@@ -229,16 +223,15 @@ export type LocalTransactionGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type LocalTransactionGroupByOutputType = {
   id: string
-  laneId: string | null
-  cassierId: string | null
-  sessionId: string | null
-  vacationId: string | null
-  categoryId: string | null
-  amount: number | null
-  paymentMethod: string
+  laneId: string
+  cashierId: string
+  vacationId: string
+  vehicleCategoryId: string
+  amount: number
+  paymentMethod: $Enums.PaymentMethod
   plateNumber: string
-  mode: string
-  status: string
+  mode: $Enums.Mode
+  status: $Enums.Status
   timestamp: Date
   synced: boolean
   _count: LocalTransactionCountAggregateOutputType | null
@@ -268,28 +261,26 @@ export type LocalTransactionWhereInput = {
   OR?: Prisma.LocalTransactionWhereInput[]
   NOT?: Prisma.LocalTransactionWhereInput | Prisma.LocalTransactionWhereInput[]
   id?: Prisma.StringFilter<"LocalTransaction"> | string
-  laneId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  cassierId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  sessionId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  vacationId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  categoryId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  amount?: Prisma.FloatNullableFilter<"LocalTransaction"> | number | null
-  paymentMethod?: Prisma.StringFilter<"LocalTransaction"> | string
+  laneId?: Prisma.StringFilter<"LocalTransaction"> | string
+  cashierId?: Prisma.StringFilter<"LocalTransaction"> | string
+  vacationId?: Prisma.StringFilter<"LocalTransaction"> | string
+  vehicleCategoryId?: Prisma.StringFilter<"LocalTransaction"> | string
+  amount?: Prisma.FloatFilter<"LocalTransaction"> | number
+  paymentMethod?: Prisma.EnumPaymentMethodFilter<"LocalTransaction"> | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFilter<"LocalTransaction"> | string
-  mode?: Prisma.StringFilter<"LocalTransaction"> | string
-  status?: Prisma.StringFilter<"LocalTransaction"> | string
+  mode?: Prisma.EnumModeFilter<"LocalTransaction"> | $Enums.Mode
+  status?: Prisma.EnumStatusFilter<"LocalTransaction"> | $Enums.Status
   timestamp?: Prisma.DateTimeFilter<"LocalTransaction"> | Date | string
   synced?: Prisma.BoolFilter<"LocalTransaction"> | boolean
 }
 
 export type LocalTransactionOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  laneId?: Prisma.SortOrderInput | Prisma.SortOrder
-  cassierId?: Prisma.SortOrderInput | Prisma.SortOrder
-  sessionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  vacationId?: Prisma.SortOrderInput | Prisma.SortOrder
-  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
-  amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  laneId?: Prisma.SortOrder
+  cashierId?: Prisma.SortOrder
+  vacationId?: Prisma.SortOrder
+  vehicleCategoryId?: Prisma.SortOrder
+  amount?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   plateNumber?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -303,28 +294,26 @@ export type LocalTransactionWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.LocalTransactionWhereInput | Prisma.LocalTransactionWhereInput[]
   OR?: Prisma.LocalTransactionWhereInput[]
   NOT?: Prisma.LocalTransactionWhereInput | Prisma.LocalTransactionWhereInput[]
-  laneId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  cassierId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  sessionId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  vacationId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  categoryId?: Prisma.StringNullableFilter<"LocalTransaction"> | string | null
-  amount?: Prisma.FloatNullableFilter<"LocalTransaction"> | number | null
-  paymentMethod?: Prisma.StringFilter<"LocalTransaction"> | string
+  laneId?: Prisma.StringFilter<"LocalTransaction"> | string
+  cashierId?: Prisma.StringFilter<"LocalTransaction"> | string
+  vacationId?: Prisma.StringFilter<"LocalTransaction"> | string
+  vehicleCategoryId?: Prisma.StringFilter<"LocalTransaction"> | string
+  amount?: Prisma.FloatFilter<"LocalTransaction"> | number
+  paymentMethod?: Prisma.EnumPaymentMethodFilter<"LocalTransaction"> | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFilter<"LocalTransaction"> | string
-  mode?: Prisma.StringFilter<"LocalTransaction"> | string
-  status?: Prisma.StringFilter<"LocalTransaction"> | string
+  mode?: Prisma.EnumModeFilter<"LocalTransaction"> | $Enums.Mode
+  status?: Prisma.EnumStatusFilter<"LocalTransaction"> | $Enums.Status
   timestamp?: Prisma.DateTimeFilter<"LocalTransaction"> | Date | string
   synced?: Prisma.BoolFilter<"LocalTransaction"> | boolean
 }, "id">
 
 export type LocalTransactionOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  laneId?: Prisma.SortOrderInput | Prisma.SortOrder
-  cassierId?: Prisma.SortOrderInput | Prisma.SortOrder
-  sessionId?: Prisma.SortOrderInput | Prisma.SortOrder
-  vacationId?: Prisma.SortOrderInput | Prisma.SortOrder
-  categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
-  amount?: Prisma.SortOrderInput | Prisma.SortOrder
+  laneId?: Prisma.SortOrder
+  cashierId?: Prisma.SortOrder
+  vacationId?: Prisma.SortOrder
+  vehicleCategoryId?: Prisma.SortOrder
+  amount?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   plateNumber?: Prisma.SortOrder
   mode?: Prisma.SortOrder
@@ -343,128 +332,120 @@ export type LocalTransactionScalarWhereWithAggregatesInput = {
   OR?: Prisma.LocalTransactionScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LocalTransactionScalarWhereWithAggregatesInput | Prisma.LocalTransactionScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
-  laneId?: Prisma.StringNullableWithAggregatesFilter<"LocalTransaction"> | string | null
-  cassierId?: Prisma.StringNullableWithAggregatesFilter<"LocalTransaction"> | string | null
-  sessionId?: Prisma.StringNullableWithAggregatesFilter<"LocalTransaction"> | string | null
-  vacationId?: Prisma.StringNullableWithAggregatesFilter<"LocalTransaction"> | string | null
-  categoryId?: Prisma.StringNullableWithAggregatesFilter<"LocalTransaction"> | string | null
-  amount?: Prisma.FloatNullableWithAggregatesFilter<"LocalTransaction"> | number | null
-  paymentMethod?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  laneId?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  cashierId?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  vacationId?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  vehicleCategoryId?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  amount?: Prisma.FloatWithAggregatesFilter<"LocalTransaction"> | number
+  paymentMethod?: Prisma.EnumPaymentMethodWithAggregatesFilter<"LocalTransaction"> | $Enums.PaymentMethod
   plateNumber?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
-  mode?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
-  status?: Prisma.StringWithAggregatesFilter<"LocalTransaction"> | string
+  mode?: Prisma.EnumModeWithAggregatesFilter<"LocalTransaction"> | $Enums.Mode
+  status?: Prisma.EnumStatusWithAggregatesFilter<"LocalTransaction"> | $Enums.Status
   timestamp?: Prisma.DateTimeWithAggregatesFilter<"LocalTransaction"> | Date | string
   synced?: Prisma.BoolWithAggregatesFilter<"LocalTransaction"> | boolean
 }
 
 export type LocalTransactionCreateInput = {
   id?: string
-  laneId?: string | null
-  cassierId?: string | null
-  sessionId?: string | null
-  vacationId?: string | null
-  categoryId?: string | null
-  amount?: number | null
-  paymentMethod: string
+  laneId: string
+  cashierId: string
+  vacationId: string
+  vehicleCategoryId: string
+  amount: number
+  paymentMethod: $Enums.PaymentMethod
   plateNumber: string
-  mode: string
-  status: string
+  mode: $Enums.Mode
+  status: $Enums.Status
   timestamp: Date | string
   synced?: boolean
 }
 
 export type LocalTransactionUncheckedCreateInput = {
   id?: string
-  laneId?: string | null
-  cassierId?: string | null
-  sessionId?: string | null
-  vacationId?: string | null
-  categoryId?: string | null
-  amount?: number | null
-  paymentMethod: string
+  laneId: string
+  cashierId: string
+  vacationId: string
+  vehicleCategoryId: string
+  amount: number
+  paymentMethod: $Enums.PaymentMethod
   plateNumber: string
-  mode: string
-  status: string
+  mode: $Enums.Mode
+  status: $Enums.Status
   timestamp: Date | string
   synced?: boolean
 }
 
 export type LocalTransactionUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  laneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cassierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vacationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  laneId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierId?: Prisma.StringFieldUpdateOperationsInput | string
+  vacationId?: Prisma.StringFieldUpdateOperationsInput | string
+  vehicleCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mode?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeFieldUpdateOperationsInput | $Enums.Mode
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   synced?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type LocalTransactionUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  laneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cassierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vacationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  laneId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierId?: Prisma.StringFieldUpdateOperationsInput | string
+  vacationId?: Prisma.StringFieldUpdateOperationsInput | string
+  vehicleCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mode?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeFieldUpdateOperationsInput | $Enums.Mode
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   synced?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type LocalTransactionCreateManyInput = {
   id?: string
-  laneId?: string | null
-  cassierId?: string | null
-  sessionId?: string | null
-  vacationId?: string | null
-  categoryId?: string | null
-  amount?: number | null
-  paymentMethod: string
+  laneId: string
+  cashierId: string
+  vacationId: string
+  vehicleCategoryId: string
+  amount: number
+  paymentMethod: $Enums.PaymentMethod
   plateNumber: string
-  mode: string
-  status: string
+  mode: $Enums.Mode
+  status: $Enums.Status
   timestamp: Date | string
   synced?: boolean
 }
 
 export type LocalTransactionUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  laneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cassierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vacationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  laneId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierId?: Prisma.StringFieldUpdateOperationsInput | string
+  vacationId?: Prisma.StringFieldUpdateOperationsInput | string
+  vehicleCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mode?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeFieldUpdateOperationsInput | $Enums.Mode
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   synced?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type LocalTransactionUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  laneId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  cassierId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  sessionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  vacationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  categoryId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  amount?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
-  paymentMethod?: Prisma.StringFieldUpdateOperationsInput | string
+  laneId?: Prisma.StringFieldUpdateOperationsInput | string
+  cashierId?: Prisma.StringFieldUpdateOperationsInput | string
+  vacationId?: Prisma.StringFieldUpdateOperationsInput | string
+  vehicleCategoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  amount?: Prisma.FloatFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
   plateNumber?: Prisma.StringFieldUpdateOperationsInput | string
-  mode?: Prisma.StringFieldUpdateOperationsInput | string
-  status?: Prisma.StringFieldUpdateOperationsInput | string
+  mode?: Prisma.EnumModeFieldUpdateOperationsInput | $Enums.Mode
+  status?: Prisma.EnumStatusFieldUpdateOperationsInput | $Enums.Status
   timestamp?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   synced?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -472,10 +453,9 @@ export type LocalTransactionUncheckedUpdateManyInput = {
 export type LocalTransactionCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   laneId?: Prisma.SortOrder
-  cassierId?: Prisma.SortOrder
-  sessionId?: Prisma.SortOrder
+  cashierId?: Prisma.SortOrder
   vacationId?: Prisma.SortOrder
-  categoryId?: Prisma.SortOrder
+  vehicleCategoryId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   plateNumber?: Prisma.SortOrder
@@ -492,10 +472,9 @@ export type LocalTransactionAvgOrderByAggregateInput = {
 export type LocalTransactionMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   laneId?: Prisma.SortOrder
-  cassierId?: Prisma.SortOrder
-  sessionId?: Prisma.SortOrder
+  cashierId?: Prisma.SortOrder
   vacationId?: Prisma.SortOrder
-  categoryId?: Prisma.SortOrder
+  vehicleCategoryId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   plateNumber?: Prisma.SortOrder
@@ -508,10 +487,9 @@ export type LocalTransactionMaxOrderByAggregateInput = {
 export type LocalTransactionMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   laneId?: Prisma.SortOrder
-  cassierId?: Prisma.SortOrder
-  sessionId?: Prisma.SortOrder
+  cashierId?: Prisma.SortOrder
   vacationId?: Prisma.SortOrder
-  categoryId?: Prisma.SortOrder
+  vehicleCategoryId?: Prisma.SortOrder
   amount?: Prisma.SortOrder
   paymentMethod?: Prisma.SortOrder
   plateNumber?: Prisma.SortOrder
@@ -529,16 +507,24 @@ export type StringFieldUpdateOperationsInput = {
   set?: string
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
-export type NullableFloatFieldUpdateOperationsInput = {
-  set?: number | null
+export type FloatFieldUpdateOperationsInput = {
+  set?: number
   increment?: number
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type EnumPaymentMethodFieldUpdateOperationsInput = {
+  set?: $Enums.PaymentMethod
+}
+
+export type EnumModeFieldUpdateOperationsInput = {
+  set?: $Enums.Mode
+}
+
+export type EnumStatusFieldUpdateOperationsInput = {
+  set?: $Enums.Status
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -554,10 +540,9 @@ export type BoolFieldUpdateOperationsInput = {
 export type LocalTransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   laneId?: boolean
-  cassierId?: boolean
-  sessionId?: boolean
+  cashierId?: boolean
   vacationId?: boolean
-  categoryId?: boolean
+  vehicleCategoryId?: boolean
   amount?: boolean
   paymentMethod?: boolean
   plateNumber?: boolean
@@ -570,10 +555,9 @@ export type LocalTransactionSelect<ExtArgs extends runtime.Types.Extensions.Inte
 export type LocalTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   laneId?: boolean
-  cassierId?: boolean
-  sessionId?: boolean
+  cashierId?: boolean
   vacationId?: boolean
-  categoryId?: boolean
+  vehicleCategoryId?: boolean
   amount?: boolean
   paymentMethod?: boolean
   plateNumber?: boolean
@@ -586,10 +570,9 @@ export type LocalTransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
 export type LocalTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   laneId?: boolean
-  cassierId?: boolean
-  sessionId?: boolean
+  cashierId?: boolean
   vacationId?: boolean
-  categoryId?: boolean
+  vehicleCategoryId?: boolean
   amount?: boolean
   paymentMethod?: boolean
   plateNumber?: boolean
@@ -602,10 +585,9 @@ export type LocalTransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
 export type LocalTransactionSelectScalar = {
   id?: boolean
   laneId?: boolean
-  cassierId?: boolean
-  sessionId?: boolean
+  cashierId?: boolean
   vacationId?: boolean
-  categoryId?: boolean
+  vehicleCategoryId?: boolean
   amount?: boolean
   paymentMethod?: boolean
   plateNumber?: boolean
@@ -615,23 +597,22 @@ export type LocalTransactionSelectScalar = {
   synced?: boolean
 }
 
-export type LocalTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "laneId" | "cassierId" | "sessionId" | "vacationId" | "categoryId" | "amount" | "paymentMethod" | "plateNumber" | "mode" | "status" | "timestamp" | "synced", ExtArgs["result"]["localTransaction"]>
+export type LocalTransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "laneId" | "cashierId" | "vacationId" | "vehicleCategoryId" | "amount" | "paymentMethod" | "plateNumber" | "mode" | "status" | "timestamp" | "synced", ExtArgs["result"]["localTransaction"]>
 
 export type $LocalTransactionPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "LocalTransaction"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    laneId: string | null
-    cassierId: string | null
-    sessionId: string | null
-    vacationId: string | null
-    categoryId: string | null
-    amount: number | null
-    paymentMethod: string
+    laneId: string
+    cashierId: string
+    vacationId: string
+    vehicleCategoryId: string
+    amount: number
+    paymentMethod: $Enums.PaymentMethod
     plateNumber: string
-    mode: string
-    status: string
+    mode: $Enums.Mode
+    status: $Enums.Status
     timestamp: Date
     synced: boolean
   }, ExtArgs["result"]["localTransaction"]>
@@ -1059,15 +1040,14 @@ export interface Prisma__LocalTransactionClient<T, Null = never, ExtArgs extends
 export interface LocalTransactionFieldRefs {
   readonly id: Prisma.FieldRef<"LocalTransaction", 'String'>
   readonly laneId: Prisma.FieldRef<"LocalTransaction", 'String'>
-  readonly cassierId: Prisma.FieldRef<"LocalTransaction", 'String'>
-  readonly sessionId: Prisma.FieldRef<"LocalTransaction", 'String'>
+  readonly cashierId: Prisma.FieldRef<"LocalTransaction", 'String'>
   readonly vacationId: Prisma.FieldRef<"LocalTransaction", 'String'>
-  readonly categoryId: Prisma.FieldRef<"LocalTransaction", 'String'>
+  readonly vehicleCategoryId: Prisma.FieldRef<"LocalTransaction", 'String'>
   readonly amount: Prisma.FieldRef<"LocalTransaction", 'Float'>
-  readonly paymentMethod: Prisma.FieldRef<"LocalTransaction", 'String'>
+  readonly paymentMethod: Prisma.FieldRef<"LocalTransaction", 'PaymentMethod'>
   readonly plateNumber: Prisma.FieldRef<"LocalTransaction", 'String'>
-  readonly mode: Prisma.FieldRef<"LocalTransaction", 'String'>
-  readonly status: Prisma.FieldRef<"LocalTransaction", 'String'>
+  readonly mode: Prisma.FieldRef<"LocalTransaction", 'Mode'>
+  readonly status: Prisma.FieldRef<"LocalTransaction", 'Status'>
   readonly timestamp: Prisma.FieldRef<"LocalTransaction", 'DateTime'>
   readonly synced: Prisma.FieldRef<"LocalTransaction", 'Boolean'>
 }

@@ -13,17 +13,34 @@ datasource db {
 }
 
 model LocalTransaction {
-  id            String   @id @default(uuid())
-  laneId        String?
-  cassierId     String?
-  sessionId     String?
-  vacationId    String?
-  categoryId    String?
-  amount        Float?
-  paymentMethod String
-  plateNumber   String
-  mode          String
-  status        String
-  timestamp     DateTime
-  synced        Boolean  @default(false)
+  id                 String   @id @default(uuid())
+  laneId             String
+  cashierId          String
+  vacationId         String
+  vehicleCategoryId  String
+  amount             Float
+  paymentMethod      PaymentMethod
+  plateNumber        String
+  mode               Mode
+  status             Status
+  timestamp          DateTime
+  synced             Boolean  @default(false)
+}
+
+enum PaymentMethod {
+  cash
+  card
+  electronic
+  subscription
+}
+
+enum Mode {
+  automatic
+  manual
+}
+
+enum Status {
+  completed
+  cancelled
+  pending
 }

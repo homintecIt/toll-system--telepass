@@ -70,10 +70,9 @@ export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof
 export const LocalTransactionScalarFieldEnum = {
   id: 'id',
   laneId: 'laneId',
-  cassierId: 'cassierId',
-  sessionId: 'sessionId',
+  cashierId: 'cashierId',
   vacationId: 'vacationId',
-  categoryId: 'categoryId',
+  vehicleCategoryId: 'vehicleCategoryId',
   amount: 'amount',
   paymentMethod: 'paymentMethod',
   plateNumber: 'plateNumber',
@@ -92,12 +91,4 @@ export const SortOrder = {
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
