@@ -113,23 +113,23 @@ function DashboardContent() {
 
       <div className="p-6 space-y-6">
         {/* Key Metrics */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 dark:from-gray-600 " >
+          <Card className='border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800'>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 " >
               <CardTitle className="text-sm font-medium">
                 Recette du Jour
               </CardTitle>
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.totalRevenue.toFixed(2)} €</div>
+              <div className="text-2xl font-bold">{stats?.totalRevenue.toFixed(2)} CFA</div>
               <p className="text-xs text-muted-foreground">
                 +12.5% vs hier
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className='border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800'>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Transactions
@@ -141,12 +141,12 @@ function DashboardContent() {
               <p className="text-xs text-muted-foreground">
                 Moyenne: {stats && stats.totalTransactions > 0 
                   ? (stats.totalRevenue / stats.totalTransactions).toFixed(2) 
-                  : '0.00'} €
+                  : '0.00'} CFA
               </p>
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className='border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800'>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Voies Actives
@@ -161,7 +161,7 @@ function DashboardContent() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className='border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800'>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">
                 Vacations Actives
@@ -178,15 +178,15 @@ function DashboardContent() {
         </div>
 
         {/* Lane Status Grid */}
-        <Card>
+        <Card className='border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-600'>
           <CardHeader>
             <CardTitle>Statut des Voies</CardTitle>
             <CardDescription>Vue d'ensemble en temps réel de toutes les voies</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 ">
               {laneStatuses.map((laneStatus) => (
-                <Card key={laneStatus.laneId} className="border-2">
+                <Card key={laneStatus.laneId} className="border-2 border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800">
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg">{laneStatus.lane.name}</CardTitle>
@@ -215,7 +215,7 @@ function DashboardContent() {
                     <div className="text-sm">
                       <span className="text-muted-foreground">Recette: </span>
                       <span className="font-semibold text-primary">
-                        {laneStatus.todayRevenue.toFixed(2)} €
+                        {laneStatus.todayRevenue.toFixed(2)} CFA
                       </span>
                     </div>
                     <div className="text-sm">
@@ -231,6 +231,16 @@ function DashboardContent() {
 
         {/* Quick Actions */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+
+            <Button 
+            variant="outline" 
+            className="h-24 flex-col"
+            onClick={() => router.push('/admin/lanes/realtime')}
+          >
+            <Calendar className="h-8 w-8 mb-2" />
+            <span>Statut des Voies en Temps Réel</span>
+          </Button>
+
           <Button 
             variant="outline" 
             className="h-24 flex-col"
@@ -247,14 +257,7 @@ function DashboardContent() {
             <Route className="h-8 w-8 mb-2" />
             <span>Gérer Voies</span>
           </Button>
-          <Button 
-            variant="outline" 
-            className="h-24 flex-col"
-            onClick={() => router.push('/admin/vacations')}
-          >
-            <Calendar className="h-8 w-8 mb-2" />
-            <span>Vacations</span>
-          </Button>
+        
           <Button 
             variant="outline" 
             className="h-24 flex-col"
