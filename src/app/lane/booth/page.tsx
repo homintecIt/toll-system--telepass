@@ -71,7 +71,7 @@ export default function BoothPage() {
 
 
 function BoothContent() {
-  const { user, logout,logoutCaissier,changePassword } = useAuth();
+  const { user, logout, logoutCaissier, changePassword } = useAuth();
   const router = useRouter();
   const [vacation, setVacation] = useState<Vacation | null>(null);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
@@ -128,13 +128,13 @@ function BoothContent() {
       loadData();
     }
   }, [user]);
-useEffect(() => {
-  const interval = setInterval(() => {
-   syncLocalTransactions();
-  }, 5000);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      syncLocalTransactions();
+    }, 5000);
 
-  return () => clearInterval(interval);
-}, [isUp]);
+    return () => clearInterval(interval);
+  }, [isUp]);
   // Voice recognition setup
   useEffect(() => {
     if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
@@ -327,38 +327,38 @@ useEffect(() => {
       if (!category) return;
 
       // Create transaction
-    if (isUp) {
-      await transactionService.create({
-        laneId: vacation.lane?.id,
-        cashierId: vacation.caissier?.id,
-        vacationId: vacation.id,
-        vehicleCategoryId: category.id,
-        amount: category.amount,
-        paymentMethod: "cash",
-        mode: mode === "mixed" ? "manual" : mode,
-        status: "completed",
-        timestamp: new Date(),
-      });
-    }else {
-    await fetch("/api/local", {
-      headers: {
-        "Content-Type": "application/json",
-       },
-        method: "POST",
-        body: JSON.stringify({
-        laneId: vacation.lane?.id,
-        cashierId: vacation.caissier?.id,
-        vacationId: vacation.id,
-        vehicleCategoryId: category.id,
-        amount: category.amount,
-        paymentMethod: "cash",
-        mode: mode === "mixed" ? "manual" : mode,
-        status: "completed",
-        plateNumber: "",
-    })
-  });
+      if (isUp) {
+        await transactionService.create({
+          laneId: vacation.lane?.id,
+          cashierId: vacation.caissier?.id,
+          vacationId: vacation.id,
+          vehicleCategoryId: category.id,
+          amount: category.amount,
+          paymentMethod: "cash",
+          mode: mode === "mixed" ? "manual" : mode,
+          status: "completed",
+          timestamp: new Date(),
+        });
+      } else {
+        await fetch("/api/local", {
+          headers: {
+            "Content-Type": "application/json",
+          },
+          method: "POST",
+          body: JSON.stringify({
+            laneId: vacation.lane?.id,
+            cashierId: vacation.caissier?.id,
+            vacationId: vacation.id,
+            vehicleCategoryId: category.id,
+            amount: category.amount,
+            paymentMethod: "cash",
+            mode: mode === "mixed" ? "manual" : mode,
+            status: "completed",
+            plateNumber: "",
+          })
+        });
 
-    }
+      }
 
       // Update local state
       setRevenue((prev) => prev + category.amount);
@@ -383,26 +383,26 @@ useEffect(() => {
     }
   };
 
-  const syncLocalTransactions = async () => { 
+  const syncLocalTransactions = async () => {
     if (!isUp) return;
     try {
       await fetch("/api/local", {
-         headers: {
-        "Content-Type": "application/json",
-       },
+        headers: {
+          "Content-Type": "application/json",
+        },
         method: "PATCH",
       });
     } catch (error) {
       console.error("Error syncing local transactions:", error);
     }
-    
+
   }
 
-  const handleLogout  = async (e: React.FormEvent)=> {
+  const handleLogout = async (e: React.FormEvent) => {
     try {
 
-      console.log("okoko",vacation);
-    await logoutCaissier(vacation?.id!);
+      console.log("okoko", vacation);
+      await logoutCaissier(vacation?.id!);
 
       router.push("/lane/login");
     } catch (err) {
@@ -421,7 +421,7 @@ useEffect(() => {
     });
     setConfigModalOpen(false);
   };
- const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
+  const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setError("");
 
@@ -435,7 +435,7 @@ useEffect(() => {
       return;
     }
     try {
-      const response = await changePassword(vacation?.caissier?.email!,currentPassword ,newPassword);
+      const response = await changePassword(vacation?.caissier?.email!, currentPassword, newPassword);
       // Here you would call backend API to update password
       toast.success("Mot de passe changé avec succès !");
 
@@ -574,7 +574,7 @@ useEffect(() => {
               }
             >
               {vacation?.lane?.status === "open" ||
-              vacation?.status === "active"
+                vacation?.status === "active"
                 ? "Actif"
                 : "Fermé"}
             </Badge>
@@ -839,8 +839,7 @@ useEffect(() => {
                           if (!category) return null;
                           return (
                             <div
-                              className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 ${
-                                category.code === "CAT1"
+                              className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 ${category.code === "CAT1"
                                   ? "bg-green-100 dark:bg-green-900"
                                   : category.code === "CAT2"
                                     ? "bg-blue-100 dark:bg-blue-900"
@@ -849,7 +848,7 @@ useEffect(() => {
                                       : category.code === "CAT4"
                                         ? "bg-orange-100 dark:bg-orange-900"
                                         : "bg-red-100 dark:bg-red-900"
-                              }`}
+                                }`}
                             >
                               <img src={category.icon} alt="" />
                             </div>
@@ -909,23 +908,22 @@ useEffect(() => {
                     {lastValidatedTransaction ? (
                       <div className="flex items-center justify-center space-x-2">
                         <div
-                          className={`h-8 w-8 rounded flex items-center justify-center ${
-                            lastValidatedTransaction.category.code === "CAT1"
+                          className={`h-8 w-8 rounded flex items-center justify-center ${lastValidatedTransaction.category.code === "CAT1"
                               ? "bg-green-100 dark:bg-green-900"
                               : lastValidatedTransaction.category.code ===
-                                  "CAT2"
+                                "CAT2"
                                 ? "bg-blue-100 dark:bg-blue-900"
                                 : lastValidatedTransaction.category.code ===
-                                    "CAT3"
+                                  "CAT3"
                                   ? "bg-yellow-100 dark:bg-yellow-900"
                                   : lastValidatedTransaction.category.code ===
-                                      "CAT4"
+                                    "CAT4"
                                     ? "bg-orange-100 dark:bg-orange-900"
                                     : "bg-red-100 dark:bg-red-900"
-                          }`}
+                            }`}
                         >
                           {lastValidatedTransaction.category.axle &&
-                          lastValidatedTransaction.category.axle <= 2 ? (
+                            lastValidatedTransaction.category.axle <= 2 ? (
                             <Car className="h-4 w-4" />
                           ) : (
                             <Truck className="h-4 w-4" />
@@ -973,42 +971,6 @@ useEffect(() => {
               </CardContent>
             </Card>
 
-            {/* Activation Controls - Collapsible */}
-            {showControls && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-center">
-                    Contrôles d'Activation
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 gap-4">
-                    <Button
-                      size="lg"
-                      variant={licensePlateActive ? "default" : "outline"}
-                      onClick={() => setLicensePlateActive(!licensePlateActive)}
-                      className="flex items-center justify-center space-x-2"
-                    >
-                      <Car className="h-5 w-5" />
-                      <span>
-                        Plaque {licensePlateActive ? "Activée" : "Désactivée"}
-                      </span>
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant={ledPanelActive ? "default" : "outline"}
-                      onClick={() => setLedPanelActive(!ledPanelActive)}
-                      className="flex items-center justify-center space-x-2"
-                    >
-                      <Settings className="h-5 w-5" />
-                      <span>
-                        Panneau LED {ledPanelActive ? "Activé" : "Désactivé"}
-                      </span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
           </div>
 
           {/* Right Column - Categories and Actions */}
@@ -1083,11 +1045,10 @@ useEffect(() => {
                 {categories.map((category) => (
                   <Card
                     key={category.id}
-                    className={`cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-700 border border-gray-200 dark:border-gray-800 ${
-                      selectedCategory === category.id
+                    className={`cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-700 border border-gray-200 dark:border-gray-800 ${selectedCategory === category.id
                         ? "ring-2 ring-primary"
                         : ""
-                    } ${emergencyMode ? "p-6" : "p-2"}`}
+                      } ${emergencyMode ? "p-6" : "p-2"}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
                       // speak(`Catégorie ${category.label} sélectionnée`);
@@ -1095,10 +1056,8 @@ useEffect(() => {
                   >
                     <div className="flex items-center justify-between mb-1">
                       <div
-                        className={`rounded flex items-center justify-center ${
-                          emergencyMode ? "h-12 w-12" : "h-10 w-10"
-                        } ${
-                          category.code === "CAT1"
+                        className={`rounded flex items-center justify-center ${emergencyMode ? "h-12 w-12" : "h-10 w-10"
+                          } ${category.code === "CAT1"
                             ? "bg-green-100 dark:bg-green-900"
                             : category.code === "CAT2"
                               ? "bg-blue-100 dark:bg-blue-900"
@@ -1107,7 +1066,7 @@ useEffect(() => {
                                 : category.code === "CAT4"
                                   ? "bg-orange-100 dark:bg-orange-900"
                                   : "bg-red-100 dark:bg-red-900"
-                        }`}
+                          }`}
                       >
                         <img src={category.icon} alt="" />
                       </div>
@@ -1196,6 +1155,43 @@ useEffect(() => {
               </div>
             )}
 
+            {/* Activation Controls - Collapsible */}
+            {showControls && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-center">
+                    Contrôles d'Activation
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 gap-4">
+                    <Button
+                      size="lg"
+                      variant={licensePlateActive ? "default" : "outline"}
+                      onClick={() => setLicensePlateActive(!licensePlateActive)}
+                      className="flex items-center justify-center space-x-2"
+                    >
+                      <Car className="h-5 w-5" />
+                      <span>
+                        Plaque {licensePlateActive ? "Activée" : "Désactivée"}
+                      </span>
+                    </Button>
+                    <Button
+                      size="lg"
+                      variant={ledPanelActive ? "default" : "outline"}
+                      onClick={() => setLedPanelActive(!ledPanelActive)}
+                      className="flex items-center justify-center space-x-2"
+                    >
+                      <Settings className="h-5 w-5" />
+                      <span>
+                        Panneau LED {ledPanelActive ? "Activé" : "Désactivé"}
+                      </span>
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Quick Actions */}
             <div className="flex gap-4"></div>
           </div>
@@ -1204,4 +1200,3 @@ useEffect(() => {
     </div>
   );
 }
- 

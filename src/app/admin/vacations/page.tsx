@@ -80,7 +80,7 @@ function VacationsContent() {
                       </Badge>
                     </CardTitle>
                     <CardDescription className="text-gray-600 dark:text-gray-300">
-                      {vacation.vacationType?.name} • {vacation.cashier?.user?.firstName} {vacation.cashier?.user?.lastName}
+                      {vacation.vacationType?.name} • {vacation.caissier?.fullName} 
                     </CardDescription>
                   </div>
                   <div className="text-right">
@@ -97,12 +97,12 @@ function VacationsContent() {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                   <div>
                     <p className="text-muted-foreground">Début</p>
-                    <p className="font-medium">{new Date(vacation.startTime).toLocaleString('fr-FR')}</p>
+                    <p className="font-medium">{new Date(vacation.endDatetime!).toLocaleString('fr-FR')}</p>
                   </div>
-                  {vacation.endTime && (
+                  {vacation.endDatetime && (
                     <div>
                       <p className="text-muted-foreground">Fin</p>
-                      <p className="font-medium">{new Date(vacation.endTime).toLocaleString('fr-FR')}</p>
+                      <p className="font-medium">{new Date(vacation.endDatetime!).toLocaleString('fr-FR')}</p>
                     </div>
                   )}
                   <div>
