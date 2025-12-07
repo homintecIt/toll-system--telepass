@@ -312,7 +312,7 @@ function ScheduledVacationsContent() {
                         <SelectContent>
                           <SelectItem value="all">Tous les statuts</SelectItem>
                           <SelectItem value="scheduled">Programmée</SelectItem>
-                          <SelectItem value="active">Active</SelectItem>
+                          <SelectItem value="online">Active</SelectItem>
                           <SelectItem value="closed">Fermée</SelectItem>
                           <SelectItem value="cancelled">Annulée</SelectItem>
                         </SelectContent>
@@ -443,7 +443,7 @@ function ScheduledVacationsContent() {
                           <div className="space-y-1">
                             <CardTitle className="flex items-center space-x-3 text-lg">
                               <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                                {vacation.caissier?.pseudo[0]}
+                                {vacation.caissier?.pseudo}
                               </div>
                               <span className="text-gray-900 dark:text-white">
                                 Vacation {index + 1}

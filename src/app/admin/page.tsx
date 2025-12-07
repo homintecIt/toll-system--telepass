@@ -191,12 +191,12 @@ function DashboardContent() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-lg">{laneStatus.lane.name}</CardTitle>
                       <Badge variant={
-                        laneStatus.status === 'operational' ? 'default' :
+                        laneStatus.status === 'online' ? 'default' :
                         laneStatus.status === 'idle' ? 'secondary' :
                         laneStatus.status === 'error' ? 'destructive' :
                         'outline'
                       }>
-                        {laneStatus.status === 'operational' ? 'Opérationnelle' :
+                        {laneStatus.status === 'online' ? 'Opérationnelle' :
                          laneStatus.status === 'idle' ? 'Disponible' :
                          laneStatus.status === 'error' ? 'Erreur' :
                          'Fermée'}

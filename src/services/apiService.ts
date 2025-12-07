@@ -931,6 +931,37 @@ export const transactionService = {
     return response.json();
   },
 
+    async synchAfterServerIsAvaible(
+    data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">): Promise<Transaction> {
+  
+    const body = {
+      laneId: data.laneId,
+      sessionId: data.vacationId,
+      caissierId: data.cashierId,
+      categoryId: data.vehicleCategoryId,
+      amount: data.amount,
+      paymentMethod: data.paymentMethod,
+      plateNumber: data.paymentMethod,
+      imageUrl: "",
+      status: data.status,
+      timestamp: data.timestamp,
+    };
+
+    const urlMode = data.mode == "automatic" ? "auto" : "manual";
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/passages/sync`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create vacation type");
+    }
+    return response.json();
+  },
   async getRecent(limit: number = 10): Promise<Transaction[]> {
     await delay(300);
     return transactions.slice(0, limit);
@@ -1489,6 +1520,36 @@ export const hardwareService = {
   async delete(id: string): Promise<void> {
     await delay(300);
     lanes = lanes.filter((l) => l.id !== id);
+  },
+
+  async getMonitoringStats(): Promise<{}> {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+          throw new Error("Utilisateur non authentifié");
+      }
+      const response = await fetch(`${API_URL}/api/hardwares/monitoring/stats`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+      const apiData: {} = await response.json();
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
   },
 };
 

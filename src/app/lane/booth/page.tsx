@@ -59,6 +59,8 @@ import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { toast } from "sonner";
 
+
+
 export default function BoothPage() {
   return (
     <ProtectedRoute>
@@ -66,6 +68,7 @@ export default function BoothPage() {
     </ProtectedRoute>
   );
 }
+
 
 function BoothContent() {
   const { user, logout,logoutCaissier,changePassword } = useAuth();
@@ -115,6 +118,8 @@ function BoothContent() {
     urlServer: "http://localhost:8080", // ou récupéré du storage etc.
   };
 
+
+
   const isUp = useServerStatus(config);
 
   ////console.log("isUp",isUp);
@@ -123,7 +128,13 @@ function BoothContent() {
       loadData();
     }
   }, [user]);
+useEffect(() => {
+  const interval = setInterval(() => {
+   syncLocalTransactions();
+  }, 5000);
 
+  return () => clearInterval(interval);
+}, [isUp]);
   // Voice recognition setup
   useEffect(() => {
     if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
@@ -316,6 +327,7 @@ function BoothContent() {
       if (!category) return;
 
       // Create transaction
+    if (isUp) {
       await transactionService.create({
         laneId: vacation.lane?.id,
         cashierId: vacation.caissier?.id,
@@ -327,6 +339,26 @@ function BoothContent() {
         status: "completed",
         timestamp: new Date(),
       });
+    }else {
+    await fetch("/api/local", {
+      headers: {
+        "Content-Type": "application/json",
+       },
+        method: "POST",
+        body: JSON.stringify({
+        laneId: vacation.lane?.id,
+        cashierId: vacation.caissier?.id,
+        vacationId: vacation.id,
+        vehicleCategoryId: category.id,
+        amount: category.amount,
+        paymentMethod: "cash",
+        mode: mode === "mixed" ? "manual" : mode,
+        status: "completed",
+        plateNumber: "",
+    })
+  });
+
+    }
 
       // Update local state
       setRevenue((prev) => prev + category.amount);
@@ -350,6 +382,21 @@ function BoothContent() {
       console.error("Error processing transaction:", error);
     }
   };
+
+  const syncLocalTransactions = async () => { 
+    if (!isUp) return;
+    try {
+      await fetch("/api/local", {
+         headers: {
+        "Content-Type": "application/json",
+       },
+        method: "PATCH",
+      });
+    } catch (error) {
+      console.error("Error syncing local transactions:", error);
+    }
+    
+  }
 
   const handleLogout  = async (e: React.FormEvent)=> {
     try {
@@ -435,7 +482,7 @@ function BoothContent() {
         </head>
         <body>
           <div class="header">
-            <h1>${vacation?.lane?.toll.name}</h1>
+            <h1>${vacation?.lane?.toll?.name}</h1>
             <p>Poste ${vacation?.lane?.name}</p>
           </div>
           <div class="content">
@@ -517,7 +564,7 @@ function BoothContent() {
         <div className="px-6 py-4 flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <h1 className="text-2xl font-bold">
-              {vacation?.lane?.toll.name}/ {vacation?.lane?.name}
+              {vacation?.lane?.toll?.name}/ {vacation?.lane?.name}
             </h1>
             <Badge
               variant={

@@ -67,7 +67,7 @@ function RealtimeLanesContent() {
 
   const getStatusColor = (status: string) => {
     switch (status) {
-      case "operational":
+      case "online":
         return "bg-green-500";
       case "idle":
         return "bg-blue-500";

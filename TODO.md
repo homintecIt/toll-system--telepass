@@ -1,6 +1,2 @@
-- [ ] Replace hardcoded URLs in categoryService with API_URL
-- [ ] Replace hardcoded URLs in cashierService with API_URL
-- [ ] Replace hardcoded URLs in userService with API_URL
-- [ ] Replace hardcoded URLs in roleService with API_URL
-- [ ] Replace hardcoded URLs in vacationTypeService with API_URL
-- [ ] Replace hardcoded URLs in vacationService with API_URL
+- [x] Move JSON.parse(text) inside the try block in POST function
+- [x] Change console.error from "PRISMA ERROR:" to "ERROR:"

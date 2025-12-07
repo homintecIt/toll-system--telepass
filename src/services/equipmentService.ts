@@ -1,18 +1,15 @@
-import { Equipment, EquipmentIncident, LaneEquipmentStatus, EquipmentType, EquipmentStatus } from '@/types/equipment';
+import { EquipmentType, EquipmentStatus, EquipmentIncident, LaneStatusStats, Hardware } from "@/types";
 
 // Mock data for equipment
 const equipmentTypes: { type: EquipmentType; name: string; icon: string }[] = [
   { type: 'camera', name: 'Caméra', icon: '📹' },
   { type: 'barrier', name: 'Barrière', icon: '🚧' },
   { type: 'printer', name: 'Imprimante', icon: '🖨️' },
-  { type: 'payment_terminal', name: 'Terminal de paiement', icon: '💳' },
-  { type: 'sensor', name: 'Capteur', icon: '📡' },
-  { type: 'display', name: 'Affichage', icon: '🖥️' },
-  { type: 'intercom', name: 'Interphone', icon: '📞' }
+  { type: 'computer', name: 'PC', icon: '🖥️' },
 ];
 
-const generateMockEquipment = (): Equipment[] => {
-  const equipment: Equipment[] = [];
+const generateMockEquipment = (): Hardware[] => {
+  const equipment: Hardware[] = [];
   const lanes = [1, 2, 3, 4, 5, 6];
   
   lanes.forEach(laneId => {
@@ -22,15 +19,10 @@ const generateMockEquipment = (): Equipment[] => {
       { type: 'camera', name: 'Caméra lecture plaque' },
       { type: 'barrier', name: 'Barrière principale' },
       { type: 'printer', name: 'Imprimante tickets' },
-      { type: 'payment_terminal', name: 'TPE principal' },
-      { type: 'sensor', name: 'Capteur présence véhicule' },
-      { type: 'sensor', name: 'Capteur boucle magnétique' },
-      { type: 'display', name: 'Afficheur montant' },
-      { type: 'intercom', name: 'Interphone assistance' }
-    ];
+      { type: 'computer', name: ' PC' }];
     
     laneEquipment.forEach((eq, index) => {
-      const statusOptions: EquipmentStatus[] = ['operational', 'warning', 'error', 'offline'];
+      const statusOptions: EquipmentStatus[] = ['online', 'warning', 'error', 'offline'];
       const weights = laneId === 3 ? [0.5, 0.2, 0.2, 0.1] : [0.8, 0.1, 0.05, 0.05];
       const status = statusOptions[Math.floor(Math.random() * 100) < weights[0] * 100 ? 0 : 
                                     Math.floor(Math.random() * 100) < (weights[0] + weights[1]) * 100 ? 1 :
@@ -47,18 +39,18 @@ const generateMockEquipment = (): Equipment[] => {
         lastCheck: new Date(Date.now() - Math.random() * 3600000),
         lastMaintenanceDate: new Date(Date.now() - Math.random() * 30 * 24 * 3600000),
         nextMaintenanceDate: new Date(Date.now() + Math.random() * 60 * 24 * 3600000),
-        uptime: status === 'operational' ? 95 + Math.random() * 5 :
+        uptime: status === 'online' ? 95 + Math.random() * 5 :
                 status === 'warning' ? 80 + Math.random() * 15 :
                 status === 'error' ? 50 + Math.random() * 30 :
                 Math.random() * 50,
-        errorCount: status === 'operational' ? Math.floor(Math.random() * 3) :
+        errorCount: status === 'online' ? Math.floor(Math.random() * 3) :
                     status === 'warning' ? Math.floor(Math.random() * 10) + 3 :
                     status === 'error' ? Math.floor(Math.random() * 20) + 10 :
                     Math.floor(Math.random() * 50) + 20,
         temperature: 20 + Math.random() * 40,
         cpuUsage: Math.random() * 100,
         memoryUsage: Math.random() * 100,
-        details: status !== 'operational' ? getStatusDetails(status) : undefined
+        details: status !== 'online' ? getStatusDetails(status) : undefined
       });
     });
   });
@@ -68,7 +60,7 @@ const generateMockEquipment = (): Equipment[] => {
 
 const getStatusDetails = (status: EquipmentStatus): string => {
   const details: Record<EquipmentStatus, string[]> = {
-    operational: ['Fonctionne normalement'],
+    online: ['Fonctionne normalement'],
     warning: [
       'Température élevée détectée',
       'Utilisation mémoire > 80%',
@@ -137,7 +129,7 @@ const generateMockIncidents = (): EquipmentIncident[] => {
       equipmentId: 'eq-1-4',
       laneId: 1,
       equipmentName: 'TPE principal',
-      type: 'payment_terminal',
+      type: 'computer',
       severity: 'low',
       description: 'Lenteur lors des transactions',
       status: 'resolved',
@@ -151,7 +143,7 @@ const generateMockIncidents = (): EquipmentIncident[] => {
 };
 
 class EquipmentService {
-  private equipment: Equipment[] = [];
+  private equipment: Hardware[] = [];
   private incidents: EquipmentIncident[] = [];
   
   constructor() {
@@ -159,29 +151,29 @@ class EquipmentService {
     this.incidents = generateMockIncidents();
   }
   
-  getAllEquipment(): Equipment[] {
+  getAllEquipment(): Hardware[] {
     return this.equipment;
   }
   
-  getEquipmentByLane(laneId: number): Equipment[] {
+  getEquipmentByLane(laneId: number): Hardware[] {
     return this.equipment.filter(eq => eq.laneId === laneId);
   }
   
-  getEquipmentById(id: string): Equipment | undefined {
+  getEquipmentById(id: string): Hardware | undefined {
     return this.equipment.find(eq => eq.id === id);
   }
   
-  getLaneEquipmentStatus(): LaneEquipmentStatus[] {
+  getLaneEquipmentStatus(): LaneStatusStats[] {
     const lanes = [1, 2, 3, 4, 5, 6];
     
     return lanes.map(laneId => {
       const laneEquipment = this.getEquipmentByLane(laneId);
-      const operationalCount = laneEquipment.filter(eq => eq.status === 'operational').length;
+      const operationalCount = laneEquipment.filter(eq => eq.status === 'online').length;
       const warningCount = laneEquipment.filter(eq => eq.status === 'warning').length;
       const errorCount = laneEquipment.filter(eq => eq.status === 'error').length;
       const offlineCount = laneEquipment.filter(eq => eq.status === 'offline').length;
       
-      let laneStatus: 'operational' | 'degraded' | 'offline' = 'operational';
+      let laneStatus: 'online' | 'degraded' | 'offline' = 'online';
       if (offlineCount > 0 || errorCount >= 2) {
         laneStatus = 'offline';
       } else if (errorCount > 0 || warningCount >= 2) {
@@ -225,7 +217,7 @@ class EquipmentService {
   // Simulate real-time updates
   simulateStatusChange(): void {
     const randomEquipment = this.equipment[Math.floor(Math.random() * this.equipment.length)];
-    const statuses: EquipmentStatus[] = ['operational', 'warning', 'error'];
+    const statuses: EquipmentStatus[] = ['online', 'warning', 'error'];
     randomEquipment.status = statuses[Math.floor(Math.random() * statuses.length)];
     randomEquipment.lastCheck = new Date();
   }

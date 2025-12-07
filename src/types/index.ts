@@ -63,7 +63,7 @@ export interface Lane {
   toll?: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
-  status: "open" | "inactive" | "maintenance" | "closed" | "active";
+  status: "open" | "offline" | "maintenance" | "closed" | "online";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;
@@ -75,21 +75,7 @@ export interface Site {
   code: string;
   status: string;
 }
-export interface Hardware {
-  id: string;
-  name: string;
-  status: string;
-  desription?: string;
-  type: string;
-  ip: string;
-  protocol?: string;
-  port?: string;
-  laneId?: string;
-  lane?: Lane;
-  createdAt: Date;
-  updatedAt: Date;
-  config: string,
-}
+
 
 // Vehicle Category Entity
 export interface VehicleCategory {
@@ -182,7 +168,7 @@ export interface Vacation {
 export interface LaneStatus {
   laneId: string;
   lane: Lane;
-  status: "operational" | "occupied" | "idle" | "error" | "closed";
+  status: "online" | "occupied" | "idle" | "error" | "closed";
   currentCashier?: Cashier;
   currentVacation?: Vacation;
   todayRevenue: number;
@@ -407,3 +393,84 @@ export interface VacationSessionResponseLogDTO {
   date: string; // ex: "2025-11-24"
   status: string; // ex: "scheduled"
 }
+
+//device equipment types and status
+
+export type EquipmentType = 'computer' | 'camera' | 'barrier' | 'printer' | 'autres';
+
+export type EquipmentStatus = 'online' | 'warning' | 'error' | 'offline' | 'maintenance';
+
+
+
+export interface Hardware {
+  id: string;
+  name: string;
+  desription?: string;
+  ip: string;
+  protocol?: string;
+  port?: string;
+  laneId?: string;
+  lane?: Lane;
+  createdAt: Date;
+  updatedAt: Date;
+  config: string,
+  type: EquipmentType;
+  status: EquipmentStatus;
+  model: string;
+  serialNumber: string;
+  lastCheck: Date;
+  lastMaintenanceDate: Date;
+  nextMaintenanceDate: Date;
+  uptime: number; // percentage
+  errorCount: number;
+  details?: string;
+  temperature?: number;
+  cpuUsage?: number;
+  memoryUsage?: number;
+}
+export interface LaneStatusStats {
+  total: number;
+  byStatus: {
+    online?: number;
+    offline?: number;
+    warning?: number;
+    error?: number;
+    maintenance?: number;
+  };
+  laneId: string;
+  laneName: string;
+  laneStatus: string;
+  equipment: Hardware[];
+}
+
+export interface MonitoringData {
+  total: number;
+  offline: number;
+  online: number;
+  warning: number;
+  error: number;
+  maintenance: number;
+
+  lanes: Record<string, LaneStatusStats>;
+
+  devices: Hardware[];
+}
+
+
+export interface EquipmentIncident {
+  id: string;
+  equipmentId: string;
+  laneId: number;
+  equipmentName: string;
+  type: EquipmentType;
+  severity: 'critical' | 'high' | 'medium' | 'low';
+  description: string;
+  status: 'open' | 'in_progress' | 'resolved';
+  reportedAt: Date;
+  resolvedAt?: Date;
+  reportedBy: string;
+  assignedTo?: string;
+  resolution?: string;
+}
+
+
