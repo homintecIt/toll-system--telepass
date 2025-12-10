@@ -99,10 +99,10 @@ function CashiersContent() {
       setLoading(false);
     }
   };
-  const handleLogout = () => {
+/*   const handleLogout = () => {
     logout();
     router.push("/admin/login");
-  };
+  }; */
   const onSubmit = async (values: {
     fullName: string;
     email: string;
@@ -274,8 +274,8 @@ function CashiersContent() {
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
                           <div className="h-10 w-10 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold">
-                            {cashier.fullName[0]}
-                            {cashier.pseudo[0]}
+                           
+                            
                           </div>
                           <span className="text-gray-900 dark:text-white">
                             {cashier.fullName}
