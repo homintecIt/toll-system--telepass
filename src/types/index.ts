@@ -63,7 +63,7 @@ export interface Lane {
   toll?: Site;
   code: string;
   type: "manual" | "automatic" | "mixed";
-  status: "open" | "offline" | "maintenance" | "closed" | "online";
+  status: "open" | "offline" | "maintenance" | "closed" | "online" |"approved";
   direction?: "entry" | "exit";
   createdAt?: Date;
   updatedAt?: Date;

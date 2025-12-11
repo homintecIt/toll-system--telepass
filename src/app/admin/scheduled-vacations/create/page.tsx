@@ -105,7 +105,7 @@ function CreateVacationContent() {
     // Filter out lanes that already have active vacations
     return lanes.filter((lane) => {
       // For now, allow all lanes - in a real app, you'd check for conflicts
-      return lane.status === "active";
+      return lane.status === "open";
     });
   };
 
@@ -262,7 +262,7 @@ function CreateVacationContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="openingBalance">Solde d'Ouverture (€)</Label>
+                  <Label htmlFor="openingBalance">Solde d'Ouverture (FCFA)</Label>
                   <Input
                     id="openingBalance"
                     type="number"

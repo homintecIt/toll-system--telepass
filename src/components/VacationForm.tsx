@@ -220,7 +220,7 @@ export function VacationForm({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="openingBalance">Solde d'Ouverture (€)</Label>
+        <Label htmlFor="openingBalance">Solde d'Ouverture (CFA)</Label>
         <Input
           id="openingBalance"
           type="number"
