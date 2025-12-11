@@ -1062,7 +1062,7 @@ function BoothContent() {
             {/* Vehicle Categories Grid */}
             <div>
               <h3
-                className={`font-semibold mb-4 ${emergencyMode ? "text-2xl" : "text-lg"}`}
+                className={`font-semibold mb-4 ${emergencyMode ? "text-2xl" : "text-md"}`}
               >
                 Sélection de Catégorie
                 {emergencyMode && (
@@ -1080,15 +1080,15 @@ function BoothContent() {
                     className={`cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-700 border border-gray-200 dark:border-gray-800 ${selectedCategory === category.id
                         ? "ring-2 ring-primary"
                         : ""
-                      } ${emergencyMode ? "p-6" : "p-2"}`}
+                      } ${emergencyMode ? "p-6" : "p-1"}`}
                     onClick={() => {
                       setSelectedCategory(category.id);
                       // speak(`Catégorie ${category.label} sélectionnée`);
                     }}
                   >
-                    <div className="flex items-center justify-between mb-1">
+                    <div className="flex items-center justify-between mb-0">
                       <div
-                        className={`rounded flex items-center justify-center ${emergencyMode ? "h-12 w-12" : "h-10 w-10"
+                        className={`rounded flex items-center justify-center ${emergencyMode ? "h-12 w-12" : "h-9 w-10"
                           } ${category.code === "CAT1"
                             ? "bg-green-100 dark:bg-green-900"
                             : category.code === "CAT2"
@@ -1104,17 +1104,17 @@ function BoothContent() {
                       </div>
                       <Badge
                         variant="secondary"
-                        className={`${emergencyMode ? "text-lg px-3 py-1" : "text-xs px-1 py-0"}`}
+                        className={`${emergencyMode ? "text-lg px-1 py-1" : "text-xs px-0 py-0"}`}
                       >
                         {category.code}
                       </Badge>
                     </div>
                     <div>
-                      <h4
-                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-md"}`}
+                    <h5
+                        className={`font-semibold ${emergencyMode ? "text-lg" : "text-md"}`}
                       >
                         {category.label}
-                      </h4>
+                      </h5> 
                       <p
                         className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-md"}`}
                       >
