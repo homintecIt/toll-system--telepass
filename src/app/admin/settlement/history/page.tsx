@@ -192,11 +192,11 @@ export default function SettlementHistoryPage() {
             />
       {/* Filters */}
 
-      <div className="p-8 pt-28">
+      <div className="p-8 pt-28 mb-2">
         <div className="max-w-7xl mx-auto">
 
 
-      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800 mb-2'>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <History className="h-5 w-5" />
@@ -269,7 +269,7 @@ export default function SettlementHistoryPage() {
         </CardContent>
       </Card>
 
-      <div className="m-2">
+      <div className="mb-2">
       {/* Results */}
     
  <Card className='hover:shadow-lg bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>

@@ -841,7 +841,7 @@ const printTicket = (settlement: SettlementDetail) => {
               {settlement.notes && (
                 <div>
                   <h3 className="font-bold mb-2">Controleur:</h3>
-                  <p className="text-sm">{settlement.notes}</p>
+                  <p className="text-sm">{settlement.noteController}</p>
                 </div>
               )}
             </div>

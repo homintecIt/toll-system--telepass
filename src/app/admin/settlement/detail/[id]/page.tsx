@@ -385,7 +385,7 @@ export default function SettlementDetailPage() {
                 <CardTitle>Remarques du controleur</CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-sm">{settlement.notes}</p>
+                <p className="text-sm">{settlement.noteController}</p>
               </CardContent>
             </Card>
           )}

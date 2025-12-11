@@ -248,6 +248,7 @@ export interface Settlement {
   cardAmount?: number;
   electronicAmount?: number;
   notes?: string;
+  noteController?:string; 
   status: "close" | "approved" | "disputed";
   createdAt: Date;
   approvedBy?: string;
