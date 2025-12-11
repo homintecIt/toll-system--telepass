@@ -667,35 +667,7 @@ function BoothContent() {
               </span>
             </div>
 
-            {/* Voice Command Button 
-            <Button
-              variant={isListening ? "destructive" : "outline"}
-              size="sm"
-              onClick={startVoiceRecognition}
-              className={isListening ? "animate-pulse" : ""}
-            >
-              <Mic className="h-4 w-4" />
-            </Button> 
-            */}
-
-            {/* Emergency Button */}
-            {/*   <Button
-              variant="destructive"
-              size={emergencyMode ? "lg" : "sm"}
-              onClick={() => {
-                setEmergencyMode(!emergencyMode);
-                if (!emergencyMode) {
-                  //speak(
-                  ("Mode urgence activé. Boutons agrandis et messages vocaux disponibles.");
-                  // );
-                } else {
-                  //speak("Mode urgence désactivé.");
-                }
-              }}
-              className="font-bold"
-            >
-              🚨 URGENCE
-            </Button> */}
+          
 
             <Button
               variant="outline"
@@ -877,10 +849,10 @@ function BoothContent() {
       </header>
 
       {/* Main Content */}
-      <div className="p-6">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="p-7">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Left Column - Vehicle Display and Controls */}
-          <div className="space-y-6">
+          <div className="space-y-3">
             {/* Vehicle Display Frame */}
             <Card className="border-2 border-dashed border-gray-300 dark:border-gray-600">
               <CardHeader>
@@ -960,7 +932,7 @@ function BoothContent() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 gap-4 text-center">
+                <div className="grid grid-cols-2 gap-2 text-center">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">
                       Catégorie
@@ -998,7 +970,7 @@ function BoothContent() {
                     )}
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">
+                    <p className="text-sm text-muted-foreground mb-0">
                       Montant
                     </p>
                     {lastValidatedTransaction ? (
@@ -1012,7 +984,7 @@ function BoothContent() {
                 </div>
                 <div className="mt-4 pt-4 border-t border-green-200 dark:border-green-700">
                   <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-1">
+                    <p className="text-sm text-muted-foreground mb-0  ">
                       Passages Télépeage
                     </p>
                     <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
@@ -1139,12 +1111,12 @@ function BoothContent() {
                     </div>
                     <div>
                       <h4
-                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-lg"}`}
+                        className={`font-semibold mb-0.5 ${emergencyMode ? "text-lg" : "text-md"}`}
                       >
                         {category.label}
                       </h4>
                       <p
-                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-lg"}`}
+                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-md"}`}
                       >
                         {category.amount.toFixed(2)} FCFA
                       </p>
@@ -1216,7 +1188,6 @@ function BoothContent() {
             )}
 
             {/* Activation Controls - Collapsible */}
-            {showControls && (
               <Card>
                 <CardHeader>
                   <CardTitle className="text-center">
@@ -1250,7 +1221,6 @@ function BoothContent() {
                   </div>
                 </CardContent>
               </Card>
-            )}
 
             {/* Quick Actions */}
             <div className="flex gap-4"></div>

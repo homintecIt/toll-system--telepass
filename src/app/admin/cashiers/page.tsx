@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -99,6 +100,8 @@ function CashiersContent() {
       setLoading(false);
     }
   };
+  const { logout } = useAuth();
+  
   const handleLogout = () => {
     logout();
     router.push("/admin/login");
