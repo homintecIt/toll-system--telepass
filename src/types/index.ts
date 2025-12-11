@@ -154,7 +154,7 @@ export interface Vacation {
   date: Date;
   startDatetime: Date;
   endDatetime?: Date;
-  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE";
+  status: "open" | "closed" | "cancelled" | "scheduled" | "active" |"ACTIVE" |"close";
   openingBalance: number;
   closingBalance?: number;
   totalRevenue?: number;
@@ -252,6 +252,11 @@ export interface Settlement {
   createdAt: Date;
   approvedBy?: string;
   approvedAt?: Date;
+}
+
+export interface SettlementStats {
+  approved: number;
+  disputed?: number;
 }
 
 export interface ReponseSaveSettlement {

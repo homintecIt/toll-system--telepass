@@ -27,6 +27,7 @@ import {
   ArrowLeft,
   Wifi,
   WifiOff,
+  Bell,
 } from "lucide-react";
 import { Vacation, VehicleCategory } from "@/types";
 import {
@@ -58,13 +59,23 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useServerStatus } from "@/hooks/useServerStatus";
 import { toast } from "sonner";
+import { SafePassageStore } from "../../../../lib/syncStore";
+import SyncListener from "../../../../lib/SyncListener";
+import { v4 as uuidv4 } from "uuid";
 
-
+type PendingPassage = {
+  id: number;
+  data: any; // Consider replacing 'any' with a more specific type if possible
+  createdAt: number;
+  retries: number;
+};
 
 export default function BoothPage() {
   return (
     <ProtectedRoute>
       <BoothContent />
+      <SyncListener />
+
     </ProtectedRoute>
   );
 }
@@ -114,23 +125,45 @@ function BoothContent() {
   const [isOnline, setIsOnline] = useState(true);
   const [serverConnected, setServerConnected] = useState(true);
 
+    const [pending, setPending] = useState<PendingPassage[]>([]);
+    const [dead, setDead] = useState<PendingPassage[]>([]);
+  
+    const refresh = async () => {
+      const all = await SafePassageStore.getPending() as PendingPassage[];
+      setPending(all);
+      setDead(all.filter((i) => i.retries >= 10));
+    };
+
+  useEffect(() => {
+    refresh();
+  }, []);
+  
   const config = {
-    urlServer: "http://localhost:8080", // ou récupéré du storage etc.
+    urlServer: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:8080',
   };
 
 
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
   const isUp = useServerStatus(config);
 
   ////console.log("isUp",isUp);
   useEffect(() => {
+    ///SyncListener();
     if (user) {
       loadData();
     }
   }, [user]);
   useEffect(() => {
     const interval = setInterval(() => {
-      syncLocalTransactions();
+      refresh();
+     /// syncLocalTransactions();
     }, 5000);
 
     return () => clearInterval(interval);
@@ -340,7 +373,24 @@ function BoothContent() {
           timestamp: new Date(),
         });
       } else {
-        await fetch("/api/local", {
+
+        const body = {
+          laneId: vacation.lane?.id,
+          caissierId: vacation.caissier?.id,
+          sessionId: vacation.id,
+          categoryId: category.id,
+          amount: category.amount,
+          paymentMethod: "cash",
+          mode: mode === "mixed" ? "manual" : mode,
+          status: "completed",
+          plateNumber: "",
+          imageUrl: "",
+          ticketNumber: uuidv4(),    // <-- format exact souhaité
+          timestamp: new Date(),
+        };
+
+        const passage = await SafePassageStore.addPending(body);
+      /*   await fetch("/api/local", {
           headers: {
             "Content-Type": "application/json",
           },
@@ -356,7 +406,7 @@ function BoothContent() {
             status: "completed",
             plateNumber: "",
           })
-        });
+        }); */
 
       }
 
@@ -592,6 +642,16 @@ function BoothContent() {
               </p>
             </div>
             <ThemeToggle />
+
+            {/* Notification Icon for Pending Passages */}
+            <div className="relative">
+              <Bell className="h-5 w-5" />
+              {pending.length > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                  {pending.length}
+                </span>
+              )}
+            </div>
 
             {/* Network Status Indicator */}
             <div className="flex items-center space-x-2">
@@ -893,9 +953,9 @@ function BoothContent() {
             </Card>
 
             {/* Validated Transaction Display */}
-            <Card className="border-green-200 bg-green-50 dark:bg-green-950 dark:border-green-800">
+            <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
               <CardHeader>
-                <CardTitle className="text-center text-green-800 dark:text-green-200">
+                <CardTitle className="text-center text-green-800 dark:text-blue-200">
                   Dernière Transaction Validée
                 </CardTitle>
               </CardHeader>

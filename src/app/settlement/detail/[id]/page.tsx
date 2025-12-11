@@ -135,7 +135,7 @@ export default function SettlementDetailPage() {
       </div>
 
       {/* Settlement Header */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -150,7 +150,7 @@ export default function SettlementDetailPage() {
       </Card>
 
       {/* Vacation Info */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Informations Vacation</CardTitle>
         </CardHeader>
@@ -187,7 +187,7 @@ export default function SettlementDetailPage() {
       {/* Cash Count Details */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Bills */}
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle>Détail Billets</CardTitle>
           </CardHeader>
@@ -216,7 +216,7 @@ export default function SettlementDetailPage() {
         </Card>
 
         {/* Coins */}
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle>Détail Pièces</CardTitle>
           </CardHeader>
@@ -248,7 +248,7 @@ export default function SettlementDetailPage() {
 
       {/* Other Payments */}
       {(settlement.cashCount.checks > 0 || settlement.cashCount.cards > 0) && (
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle>Autres Moyens de Paiement</CardTitle>
           </CardHeader>
@@ -272,7 +272,7 @@ export default function SettlementDetailPage() {
       )}
 
       {/* Transactions Summary */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Répartition des Transactions</CardTitle>
         </CardHeader>
@@ -316,7 +316,7 @@ export default function SettlementDetailPage() {
       </Card>
 
       {/* Summary */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Récapitulatif Financier</CardTitle>
         </CardHeader>
@@ -352,7 +352,7 @@ export default function SettlementDetailPage() {
       {(settlement.cashierDeclaration.observations || settlement.notes) && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {settlement.cashierDeclaration.observations && (
-            <Card>
+            <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
               <CardHeader>
                 <CardTitle>Observations du Caissier</CardTitle>
               </CardHeader>
@@ -363,7 +363,7 @@ export default function SettlementDetailPage() {
           )}
 
           {settlement.notes && (
-            <Card>
+            <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
               <CardHeader>
                 <CardTitle>Remarques du Percepteur</CardTitle>
               </CardHeader>
@@ -377,7 +377,7 @@ export default function SettlementDetailPage() {
 
       {/* Approval Info */}
       {settlement.status === 'approved' && settlement.approvedBy && settlement.approvedAt && (
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle>Validation</CardTitle>
           </CardHeader>

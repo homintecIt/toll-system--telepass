@@ -22,7 +22,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { vacationService, settlementService } from "@/services/apiService";
-import { Vacation, Settlement } from "@/types";
+import { Vacation, Settlement, SettlementStats } from "@/types";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 
@@ -30,7 +30,7 @@ export default function SettlementDashboardPage() {
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
   const [vacations, setVacations] = useState<Vacation[]>([]);
-  const [settlements, setSettlements] = useState<Settlement[]>([]);
+  const [settlements, setSettlements] = useState<SettlementStats>();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -51,12 +51,11 @@ export default function SettlementDashboardPage() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [vacationsData] = await Promise.all([
+      const [vacationsData,settlementsData] = await Promise.all([
         vacationService.getAll(),
-       // settlementService.getAll(),
+        settlementService.getStats(),
       ]);
 
-      console.log("okok",vacationsData);
       // Filter closed vacations from today
       const today = new Date();
       today.setHours(0, 0, 0, 0);
@@ -67,7 +66,7 @@ export default function SettlementDashboardPage() {
       );
 
       setVacations(closedToday);
-    ///  setSettlements(settlementsData);
+    setSettlements(settlementsData);
     } catch (err) {
       setError("Erreur lors du chargement des données");
       console.error(err);
@@ -77,7 +76,7 @@ export default function SettlementDashboardPage() {
   };
 
   const getSettlementStatus = (vacationId: string) => {
-    const settlement = settlements.find((s) => s.vacationId === vacationId);
+    const settlement = vacations.find((s) => s.id === vacationId);
     return settlement?.status || "close";
   };
 
@@ -138,18 +137,14 @@ export default function SettlementDashboardPage() {
   const pendingVacations = vacations.filter(
     (v) => getSettlementStatus(v.id) === "close"
   );
-  const approvedCount = vacations.filter(
-    (v) => getSettlementStatus(v.id) === "approved"
-  ).length;
-  const disputedCount = vacations.filter(
-    (v) => getSettlementStatus(v.id) === "disputed"
-  ).length;
+  const approvedCount = settlements?.approved;
+  const disputedCount = settlements?.disputed;
 
   return (
     <div className="space-y-6">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 ">
+        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
             <CardDescription>En attente de reddition</CardDescription>
             <CardTitle className="text-3xl">
@@ -163,9 +158,9 @@ export default function SettlementDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
-            <CardDescription>Validées aujourd'hui</CardDescription>
+            <CardDescription>Validées</CardDescription>
             <CardTitle className="text-3xl">{approvedCount}</CardTitle>
           </CardHeader>
           <CardContent>
@@ -176,7 +171,7 @@ export default function SettlementDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
             <CardDescription>En révision</CardDescription>
             <CardTitle className="text-3xl">{disputedCount}</CardTitle>
@@ -190,7 +185,7 @@ export default function SettlementDashboardPage() {
       </div>
 
       {/* Vacations List */}
-      <Card>
+      <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileCheck className="h-5 w-5" />

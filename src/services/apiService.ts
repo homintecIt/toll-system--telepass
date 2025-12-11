@@ -1173,6 +1173,33 @@ export const settlementService = {
     return mockSettlements.filter((s) => s.status === "close");
   },
 
+  async getStats(): Promise<any> {
+    await delay(300);
+   const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/redditions/stats`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+
+      return response.json(); 
+    
+  },
+
+
   async getById(id: string): Promise<SettlementDetail | undefined> {
    const token = localStorage.getItem("authToken");
 

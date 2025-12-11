@@ -199,7 +199,7 @@ export default function CreateSettlementPage() {
       </div>
 
       {/* Vacation Info */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Informations Vacation</CardTitle>
         </CardHeader>
@@ -231,7 +231,7 @@ export default function CreateSettlementPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Billetterie - Bills */}
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Banknote className="h-5 w-5" />
@@ -274,7 +274,7 @@ export default function CreateSettlementPage() {
         </Card>
 
         {/* Billetterie - Coins */}
-        <Card>
+        <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Coins className="h-5 w-5" />
@@ -321,7 +321,7 @@ export default function CreateSettlementPage() {
       </div>
 
       {/* Other Payment Methods */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5" />
@@ -331,7 +331,7 @@ export default function CreateSettlementPage() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Chèques (€)</Label>
+              <Label>Chèques (FCFA)</Label>
               <Input
                 type="number"
                 min="0"
@@ -341,7 +341,7 @@ export default function CreateSettlementPage() {
               />
             </div>
             <div className="space-y-2">
-              <Label>Cartes (€)</Label>
+              <Label>Cartes (FCFA)</Label>
               <Input
                 type="number"
                 min="0"
@@ -355,7 +355,7 @@ export default function CreateSettlementPage() {
       </Card>
 
       {/* Summary */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Récapitulatif</CardTitle>
         </CardHeader>
@@ -383,7 +383,7 @@ export default function CreateSettlementPage() {
       </Card>
 
       {/* Cashier Declaration */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Déclaration du Caissier</CardTitle>
         </CardHeader>
@@ -403,7 +403,7 @@ export default function CreateSettlementPage() {
       </Card>
 
       {/* Percepteur Validation */}
-      <Card>
+      <Card className='bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800'>
         <CardHeader>
           <CardTitle>Validation Percepteur</CardTitle>
         </CardHeader>

@@ -443,7 +443,8 @@ function ScheduledVacationsContent() {
                           <div className="space-y-1">
                             <CardTitle className="flex items-center space-x-3 text-lg">
                               <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                                {vacation.caissier?.pseudo}
+                            {vacation.caissier?.pseudo?.[0] || "?"}
+
                               </div>
                               <span className="text-gray-900 dark:text-white">
                                 Vacation {index + 1}
@@ -517,7 +518,7 @@ function ScheduledVacationsContent() {
                               Solde d'ouverture
                             </span>
                             <span className="font-bold text-gray-900 dark:text-white">
-                              {vacation.openingBalance.toFixed(2)} €
+                              {vacation.openingBalance.toFixed(2)} CFA
                             </span>
                           </div>
                           {vacation.totalRevenue && (
@@ -526,7 +527,7 @@ function ScheduledVacationsContent() {
                                 Revenus
                               </span>
                               <span className="font-bold text-green-600 dark:text-green-400">
-                                {vacation.totalRevenue.toFixed(2)} €
+                                {vacation.totalRevenue.toFixed(2)} CFA
                               </span>
                             </div>
                           )}

@@ -36,7 +36,7 @@ export default function SettlementLayout({ children }: { children: ReactNode }) 
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 dark:bg-gray-800/80">
               <Button
                 variant="ghost"
                 onClick={() => router.push('/settlement')}
@@ -44,13 +44,13 @@ export default function SettlementLayout({ children }: { children: ReactNode }) 
                 <FileCheck className="h-4 w-4 mr-2" />
                 Redditions en attente
               </Button>
-              <Button
+            {/*   <Button
                 variant="ghost"
                 onClick={() => router.push('/settlement/history')}
               >
                 <History className="h-4 w-4 mr-2" />
                 Historique
-              </Button>
+              </Button> */}
               
               <div className="h-8 w-px bg-border" />
               

@@ -128,7 +128,7 @@ export default function SettlementHistoryPage() {
     switch (status) {
       case 'pending':
         return (
-          <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200">
+          <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 ">
             <Clock className="h-3 w-3 mr-1" />
             En attente
           </Badge>
