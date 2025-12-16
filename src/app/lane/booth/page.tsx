@@ -29,7 +29,7 @@ import {
   WifiOff,
   Bell,
 } from "lucide-react";
-import { Vacation, VehicleCategory } from "@/types";
+import { Vacation, VehicleCategory, VehicleDetections } from "@/types";
 import {
   vacationService,
   categoryService,
@@ -62,10 +62,11 @@ import { toast } from "sonner";
 import { SafePassageStore } from "../../../../lib/syncStore";
 import SyncListener from "../../../../lib/SyncListener";
 import { v4 as uuidv4 } from "uuid";
+import { useVehicleSocket } from "@/hooks/useVehicleSocket";
 
 type PendingPassage = {
   id: number;
-  data: any; // Consider replacing 'any' with a more specific type if possible
+  data: any;
   createdAt: number;
   retries: number;
 };
@@ -75,11 +76,9 @@ export default function BoothPage() {
     <ProtectedRoute>
       <BoothContent />
       <SyncListener />
-
     </ProtectedRoute>
   );
 }
-
 
 function BoothContent() {
   const { user, logout, logoutCaissier, changePassword } = useAuth();
@@ -124,25 +123,178 @@ function BoothContent() {
   const [touchStartY, setTouchStartY] = useState<number | null>(null);
   const [isOnline, setIsOnline] = useState(true);
   const [serverConnected, setServerConnected] = useState(true);
+  const [pending, setPending] = useState<PendingPassage[]>([]);
+  const [dead, setDead] = useState<PendingPassage[]>([]);
+  const vehicleStream = useVehicleSocket();
+  const [vehicleDetections, setVehicleDetections] = useState<VehicleDetections[]>([]);
+  const [infoScreenValidation, setInfoScreenValidation] = useState<{
+    price: number | null;
+    type: string | null;
+    name: string | null;
+    essieux: string | null;
+    essieuxCapter: number | null;
+    categorieCapter: string | null;
+    vehicleBase64: string | null;
+    plaque: string | null;
+    plaqueBase64: string | null;
+    vehicleClass: string | null;
+  }>({
+    price: null,
+    type: null,
+    name: null,
+    essieux: null,
+    essieuxCapter: null,
+    categorieCapter: null,
+    vehicleBase64: null,
+    plaque: null,
+    plaqueBase64: null,
+    vehicleClass: null
+  });
+  const [plate, setPlate] = useState<{ registration_number?: string; imagePlate64?: string } | null>(null);
+  let vehicleDetection;
+  const [detect, setDetect] = useState(false);
 
-    const [pending, setPending] = useState<PendingPassage[]>([]);
-    const [dead, setDead] = useState<PendingPassage[]>([]);
-  
-    const refresh = async () => {
-      const all = await SafePassageStore.getPending() as PendingPassage[];
-      setPending(all);
-      setDead(all.filter((i) => i.retries >= 10));
-    };
+  const [currentVehicle, setCurrentVehicle] =
+    useState<VehicleDetections | null>(null);
+
+  useEffect(() => {
+    if (vehicleStream) {
+      const subscription = vehicleStream.subscribe({
+        next: (vehicleData: VehicleDetections) => {
+          if (vehicleData.vehicleType === 'person' || vehicleData.vehicleType === 'exempt' || vehicleData.vehicleType === 'cycle') {
+            console.warn(' Véhicule sans device reçu, ignoré UNKNOWN:', vehicleData.vehicleType);
+            return;
+          }
+
+          console.log("🚘 Véhicule reçu :", vehicleData);
+          setVehicleDetections((prevVehicles) => [...prevVehicles, vehicleData]);
+          handleVehicleClassification(vehicleData);
+        },
+        error: (err: any) => {
+          console.error('WebSocket Error:', err);
+        },
+        complete: () => {
+          console.log('WebSocket stream completed');
+        }
+      });
+
+      return () => {
+        subscription.unsubscribe();
+      };
+    }
+  }, [vehicleStream]);
+
+  const refresh = async () => {
+    const all = await SafePassageStore.getPending() as PendingPassage[];
+    setPending(all);
+    setDead(all.filter((i) => i.retries >= 10));
+  };
 
   useEffect(() => {
     refresh();
   }, []);
-  
+
   const config = {
     urlServer: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:8080',
   };
 
+  const getTypeVehicleClassification = (type: string): string => {
+    const typeMappings: Record<string, string> = {
+      tricycle: 'TRICYCLE',
+      motorcycle: 'MOTO',
+      bus: 'AUTOBUS',
+      minibus: 'MINIBUS',
+      truck: 'PL',
+      car: 'VL',
+    };
 
+    return typeMappings[type.toLowerCase()] || type;
+  }
+
+  const infoScreenValidationAlls = (vehicle: VehicleDetections | null): void => {
+    const vehicleType = getTypeVehicleClassification(
+      vehicle?.vehicleType || ''
+    );
+    const isTruck = vehicleType === 'PL';
+    const axleCount = vehicle?.axleCount;
+    const axleText = axleCount ? `${axleCount} Essieux` : null;
+
+    setInfoScreenValidation(prevState => ({
+      ...prevState,
+      price: vehicle?.tarrif ?? null,
+      type: isTruck ? 'PL' : 'VL',
+      name: isTruck ? axleText : vehicleType,
+      essieux: axleCount?.toString() ?? null,
+      essieuxCapter: axleCount ?? null,
+      categorieCapter: isTruck ? axleText : vehicleType,
+      vehicleBase64: vehicle?.imageBase64 ?? null,
+      plaque: plate?.registration_number ?? null,
+      plaqueBase64: plate?.imagePlate64 ?? null,
+      vehicleClass: vehicle?.vehicleClass ?? null
+    }));
+
+    setInfoScreenValidation(updatedState => {
+      console.debug('infoScreenValidation in all', updatedState);
+      return updatedState;
+    });
+  }
+
+  // 🔁 LOAD
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const stored = localStorage.getItem("VehicleDetections");
+    if (stored) {
+      setVehicleDetections(JSON.parse(stored));
+    }
+  }, []);
+
+  // 💾 SAVE
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    localStorage.setItem(
+      "VehicleDetections",
+      JSON.stringify(vehicleDetections)
+    );
+  }, [vehicleDetections]);
+
+  useEffect(() => {
+    if (vehicleDetections.length === 0) {
+      setCurrentVehicle(null);
+      return;
+    }
+
+    const last = vehicleDetections[0];
+    setCurrentVehicle(last);
+    infoScreenValidationAlls(last);
+  }, [vehicleDetections]);
+
+
+  const getLastVehicleInQueue = () => {
+    if (vehicleDetections.length > 0) {
+      vehicleDetection = vehicleDetections[0];
+      infoScreenValidationAlls(vehicleDetection);
+      console.log(' Véhicule actuel dans la queue:', vehicleDetection);
+    } else {
+      vehicleDetection = null;
+    }
+  }
+
+
+  const handleVehicleClassification = (vehicle: VehicleDetections) => {
+    if (mode !== "automatic") return;
+    console.log(' Véhicule reçu voie:', vehicle.device);
+    if (vehicle.device == vacation?.lane?.name) {
+      console.log('Handling vehicle:', vehicle);
+      setDetect(true);
+
+      // ✅ MISE À JOUR IMMUTABLE
+      setVehicleDetections(prev => [vehicle, ...prev]);
+      ////saveVehiclesToStorage();
+      /// getLastVehicleInQueue();
+    }
+  };
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -151,24 +303,23 @@ function BoothContent() {
 
     return () => clearInterval(timer);
   }, []);
+
   const isUp = useServerStatus(config);
 
-  ////console.log("isUp",isUp);
   useEffect(() => {
-    ///SyncListener();
     if (user) {
       loadData();
     }
   }, [user]);
+
   useEffect(() => {
     const interval = setInterval(() => {
       refresh();
-     /// syncLocalTransactions();
     }, 5000);
 
     return () => clearInterval(interval);
   }, [isUp]);
-  // Voice recognition setup
+
   useEffect(() => {
     if (typeof window !== "undefined" && "webkitSpeechRecognition" in window) {
       const recognition = new (window as any).webkitSpeechRecognition();
@@ -191,45 +342,34 @@ function BoothContent() {
   const handleVoiceCommand = (command: string) => {
     console.log("Voice command:", command);
 
-    // Category selection
     const categoryMatch = command.match(/catégorie\s+(\d+)|select\s+(\d+)/);
     if (categoryMatch) {
       const categoryIndex = parseInt(categoryMatch[1] || categoryMatch[2]) - 1;
       if (categories[categoryIndex]) {
         setSelectedCategory(categories[categoryIndex].id);
-        // speak(`Catégorie ${categories[categoryIndex].label} sélectionnée`);
       }
       return;
     }
 
-    // Transaction confirmation
     if (command.includes("confirmer") || command.includes("valider")) {
       if (selectedCategory) {
         handleTransaction(selectedCategory);
-        //speak("Transaction validée");
-      } else {
-        //speak("Veuillez d'abord sélectionner une catégorie");
       }
       return;
     }
 
-    // Mode switching
     if (command.includes("automatique")) {
       setMode("automatic");
-      // speak("Mode automatique activé");
       return;
     }
 
     if (command.includes("manuel")) {
       setMode("manual");
-      //speak("Mode manuel activé");
       return;
     }
 
-    // Emergency mode
     if (command.includes("urgence") || command.includes("emergency")) {
       setEmergencyMode(true);
-      /// speak("Mode urgence activé");
       return;
     }
   };
@@ -248,7 +388,6 @@ function BoothContent() {
     }
   };
 
-  // Gesture handling
   const handleTouchStart = (e: React.TouchEvent) => {
     setTouchStartX(e.touches[0].clientX);
     setTouchStartY(e.touches[0].clientY);
@@ -262,7 +401,6 @@ function BoothContent() {
     const deltaX = touchEndX - touchStartX;
     const deltaY = touchEndY - touchStartY;
 
-    // Minimum swipe distance
     const minSwipeDistance = 50;
 
     if (
@@ -270,7 +408,6 @@ function BoothContent() {
       Math.abs(deltaX) > minSwipeDistance
     ) {
       if (deltaX > 0) {
-        // Swipe right - previous category
         const currentIndex = categories.findIndex(
           (c) => c.id === selectedCategory
         );
@@ -279,7 +416,6 @@ function BoothContent() {
         setSelectedCategory(categories[prevIndex].id);
         speak(`Catégorie ${categories[prevIndex].label}`);
       } else {
-        // Swipe left - next category
         const currentIndex = categories.findIndex(
           (c) => c.id === selectedCategory
         );
@@ -298,7 +434,6 @@ function BoothContent() {
     try {
       setLoading(true);
 
-      // Find cashier ID from user
       const cashierId = user?.id;
       const sessionData = localStorage.getItem("session");
       const sessions = sessionData ? JSON.parse(sessionData) : null;
@@ -308,18 +443,14 @@ function BoothContent() {
         return;
       }
 
-      // Load active vacation
       const activeVacation = await vacationService.getActiveByCashier(
         sessions.id
       );
 
       if (!activeVacation) {
-        // No active vacation - redirect to vacation start
         router.push("/lane/no-vacation");
         return;
       }
-
-      ///console.log("cativation", activeVacation);
 
       setVacation(activeVacation);
       if (activeVacation.lane?.type === "automatic") {
@@ -339,10 +470,8 @@ function BoothContent() {
 
       setRevenue(activeVacation.totalRevenue || 0);
       setTransactionCount(activeVacation.transactionCount || 0);
-      // Initialize telepeage passages count (will be 0 for now)
       setTelepeagePassagesCount(0);
 
-      // Load categories
       const cats = await categoryService.getAll();
       setCategories(cats);
     } catch (error) {
@@ -352,6 +481,25 @@ function BoothContent() {
     }
   };
 
+  const updateLastVehicleInQueue = () => {
+    setVehicleDetections(prev => {
+      if (prev.length === 0) {
+        setCurrentVehicle(null);
+        return prev;
+      }
+
+      const updated = prev.slice(1);
+      setCurrentVehicle(updated.length > 0 ? updated[0] : null);
+      return updated;
+    });
+  };
+
+
+  const handleVehicleDetection = (vehicle: VehicleDetections) => {
+    setVehicleDetections(prev => [...prev, vehicle]);
+    updateLastVehicleInQueue();
+  };  
+  
   const handleTransaction = async (categoryId: string) => {
     if (!vacation) return;
 
@@ -359,7 +507,6 @@ function BoothContent() {
       const category = categories.find((c) => c.id === categoryId);
       if (!category) return;
 
-      // Create transaction
       if (isUp) {
         await transactionService.create({
           laneId: vacation.lane?.id,
@@ -373,7 +520,6 @@ function BoothContent() {
           timestamp: new Date(),
         });
       } else {
-
         const body = {
           laneId: vacation.lane?.id,
           caissierId: vacation.caissier?.id,
@@ -385,49 +531,25 @@ function BoothContent() {
           status: "completed",
           plateNumber: "",
           imageUrl: "",
-          ticketNumber: uuidv4(),    // <-- format exact souhaité
+          ticketNumber: uuidv4(),
           timestamp: new Date(),
         };
 
         const passage = await SafePassageStore.addPending(body);
-      /*   await fetch("/api/local", {
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-          body: JSON.stringify({
-            laneId: vacation.lane?.id,
-            cashierId: vacation.caissier?.id,
-            vacationId: vacation.id,
-            vehicleCategoryId: category.id,
-            amount: category.amount,
-            paymentMethod: "cash",
-            mode: mode === "mixed" ? "manual" : mode,
-            status: "completed",
-            plateNumber: "",
-          })
-        }); */
-
       }
 
-      // Update local state
       setRevenue((prev) => prev + category.amount);
       setTransactionCount((prev) => prev + 1);
-      // Increment telepeage passages count for automatic mode
       if (mode === "automatic") {
-        setTelepeagePassagesCount((prev) => prev + 1);
+        /// setTelepeagePassagesCount((prev) => prev + 1);
       }
       setSelectedCategory(null);
-
-      // Store last validated transaction
+      updateLastVehicleInQueue();
       setLastValidatedTransaction({
         category,
         amount: category.amount,
         timestamp: new Date(),
       });
-
-      // Show success feedback
-      // In real app, would show ticket print dialog
     } catch (error) {
       console.error("Error processing transaction:", error);
     }
@@ -445,15 +567,12 @@ function BoothContent() {
     } catch (error) {
       console.error("Error syncing local transactions:", error);
     }
-
   }
 
   const handleLogout = async (e: React.FormEvent) => {
     try {
-
       console.log("okoko", vacation);
       await logoutCaissier(vacation?.id!);
-
       router.push("/lane/login");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
@@ -463,7 +582,6 @@ function BoothContent() {
   };
 
   const handleSaveConfig = () => {
-    // In a real app, this would save to backend
     console.log("Saving configuration:", {
       avccAddress,
       anprAddress,
@@ -471,6 +589,7 @@ function BoothContent() {
     });
     setConfigModalOpen(false);
   };
+
   const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setError("");
@@ -486,7 +605,6 @@ function BoothContent() {
     }
     try {
       const response = await changePassword(vacation?.caissier?.email!, currentPassword, newPassword);
-      // Here you would call backend API to update password
       toast.success("Mot de passe changé avec succès !");
 
       setPasswordModalOpen(false);
@@ -600,14 +718,12 @@ function BoothContent() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* Emergency Mode Banner */}
       {emergencyMode && (
         <div className="bg-red-600 text-white text-center py-2 font-bold text-lg animate-pulse">
           🚨 MODE URGENCE - BOUTONS AGRANDIS - MESSAGES VOCAUX ACTIVES 🚨
         </div>
       )}
 
-      {/* Header */}
       <header
         className={`bg-white dark:bg-gray-800 shadow ${emergencyMode ? "bg-red-100 dark:bg-red-900" : ""}`}
       >
@@ -643,7 +759,6 @@ function BoothContent() {
             </div>
             <ThemeToggle />
 
-            {/* Notification Icon for Pending Passages */}
             <div className="relative">
               <Bell className="h-5 w-5" />
               {pending.length > 0 && (
@@ -653,7 +768,6 @@ function BoothContent() {
               )}
             </div>
 
-            {/* Network Status Indicator */}
             <div className="flex items-center space-x-2">
               {isUp ? (
                 <Wifi className="h-5 w-5 text-green-500" />
@@ -666,8 +780,6 @@ function BoothContent() {
                 {isUp ? "Connecté" : "Hors ligne"}
               </span>
             </div>
-
-          
 
             <Button
               variant="outline"
@@ -848,30 +960,27 @@ function BoothContent() {
         </div>
       </header>
 
-      {/* Main Content */}
       <div className="p-7">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Left Column - Vehicle Display and Controls */}
           <div className="space-y-3">
-            {/* Vehicle Display Frame */}
             <Card className="border-2 border-dashed border-gray-300 dark:border-gray-600">
               <CardHeader>
                 <CardTitle className="text-center">Image du Véhicule</CardTitle>
               </CardHeader>
               <CardContent className="h-80 bg-gray-50 dark:bg-gray-800 rounded-lg ">
                 <div className="h-full flex flex-col">
-                  {/* Vehicle Image Area - Takes most space */}
                   <div className="flex-1 flex items-center justify-center">
-                    {selectedCategory && mode === "manual" ? (
-                      <div className="text-center">
-                        {(() => {
-                          const category = categories.find(
-                            (c) => c.id === selectedCategory
-                          );
-                          if (!category) return null;
-                          return (
-                            <div
-                              className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 ${category.code === "CAT1"
+                    {selectedCategory && (mode === "manual" || mode === "automatic") ?
+                      (
+                        <div className="text-center">
+                          {(() => {
+                            const category = categories.find(
+                              (c) => c.id === selectedCategory
+                            );
+                            if (!category) return null;
+                            return (
+                              <div
+                                className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 ${category.code === "CAT1"
                                   ? "bg-green-100 dark:bg-green-900"
                                   : category.code === "CAT2"
                                     ? "bg-blue-100 dark:bg-blue-900"
@@ -880,28 +989,61 @@ function BoothContent() {
                                       : category.code === "CAT4"
                                         ? "bg-orange-100 dark:bg-orange-900"
                                         : "bg-red-100 dark:bg-red-900"
-                                }`}
-                            >
-                              <img src={category.icon} alt="" />
-                            </div>
-                          );
-                        })()}
-                        <p className="text-lg font-semibold">
-                          {
-                            categories.find((c) => c.id === selectedCategory)
-                              ?.label
-                          }
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="text-center text-muted-foreground">
-                        <Car className="h-16 w-16 mx-auto mb-2 opacity-50" />
-                        <p>En attente de détection...</p>
-                      </div>
-                    )}
+                                  }`}
+                              >
+                                <img
+                                  src={category.icon || ''}
+                                  alt=""
+                                />
+                              </div>
+                            );
+                          })()}
+                          <p className="text-lg font-semibold">
+                            {
+                              categories.find((c) => c.id === selectedCategory)
+                                ?.label
+                            }
+                          </p>
+                          <p className="text-center text-lg font-bold">
+                            {
+
+
+                              categories.find((c) => c.id === selectedCategory)
+                                ?.amount
+                            } FCFA
+
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="text-center text-muted-foreground">
+
+                          {(mode === "automatic" && currentVehicle) ? (
+                            <>
+                              <img
+                                src={('data:image/jpeg;base64,' + infoScreenValidation?.vehicleBase64) || ''}
+                                alt="Vehicle"
+                                className="w-full h-auto mb-2"
+                              />
+                              <p className="text-center text-lg font-semibold">
+                                {infoScreenValidation.type}
+                              </p>
+                              <p className="text-center text-lg font-bold">
+                                {infoScreenValidation.price} FCFA
+                              </p>
+                            </>
+                          ) : (
+                            <>
+                              <Car className="h-16 w-16 mx-auto mb-2 opacity-50" />
+                              <p>En attente de détection...</p>
+                            </>
+                          )}
+
+                        </div>
+                      )}
+
+
                   </div>
 
-                  {/* License Plate Detection - Bottom section */}
                   <div className="border-t border-gray-200 dark:border-gray-700 pt-3">
                     <div className="text-center">
                       <p className="text-xs text-muted-foreground mb-2">
@@ -924,7 +1066,6 @@ function BoothContent() {
               </CardContent>
             </Card>
 
-            {/* Validated Transaction Display */}
             <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
               <CardHeader>
                 <CardTitle className="text-center text-green-800 dark:text-blue-200">
@@ -941,17 +1082,17 @@ function BoothContent() {
                       <div className="flex items-center justify-center space-x-2">
                         <div
                           className={`h-8 w-8 rounded flex items-center justify-center ${lastValidatedTransaction.category.code === "CAT1"
-                              ? "bg-green-100 dark:bg-green-900"
+                            ? "bg-green-100 dark:bg-green-900"
+                            : lastValidatedTransaction.category.code ===
+                              "CAT2"
+                              ? "bg-blue-100 dark:bg-blue-900"
                               : lastValidatedTransaction.category.code ===
-                                "CAT2"
-                                ? "bg-blue-100 dark:bg-blue-900"
+                                "CAT3"
+                                ? "bg-yellow-100 dark:bg-yellow-900"
                                 : lastValidatedTransaction.category.code ===
-                                  "CAT3"
-                                  ? "bg-yellow-100 dark:bg-yellow-900"
-                                  : lastValidatedTransaction.category.code ===
-                                    "CAT4"
-                                    ? "bg-orange-100 dark:bg-orange-900"
-                                    : "bg-red-100 dark:bg-red-900"
+                                  "CAT4"
+                                  ? "bg-orange-100 dark:bg-orange-900"
+                                  : "bg-red-100 dark:bg-red-900"
                             }`}
                         >
                           {lastValidatedTransaction.category.axle &&
@@ -1002,12 +1143,9 @@ function BoothContent() {
                 )}
               </CardContent>
             </Card>
-
           </div>
 
-          {/* Right Column - Categories and Actions */}
           <div className="space-y-6">
-            {/* Mode Selection */}
             <div className="flex gap-4">
               <Button
                 disabled={type === "manual" && type !== "mixed"}
@@ -1019,7 +1157,6 @@ function BoothContent() {
                 }
                 onClick={() => {
                   setMode("automatic");
-                  //speak("Mode automatique activé");
                 }}
                 className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
               >
@@ -1038,7 +1175,6 @@ function BoothContent() {
                 }
                 onClick={() => {
                   setMode("manual");
-                  // speak("Mode manuel activé");
                 }}
                 className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
               >
@@ -1059,82 +1195,95 @@ function BoothContent() {
               </Alert>
             )}
 
-            {/* Vehicle Categories Grid */}
             <div>
               <h3
                 className={`font-semibold mb-4 ${emergencyMode ? "text-2xl" : "text-md"}`}
               >
                 Sélection de Catégorie
-                {emergencyMode && (
-                  <span className="block text-sm text-red-600">
-                    👆 Glissez pour changer de catégorie
-                  </span>
-                )}
+
               </h3>
               <div
                 className={`grid gap-2 ${emergencyMode ? "grid-cols-1" : "grid-cols-4"}`}
               >
-                {categories.map((category) => (
-                  <Card
-                    key={category.id}
-                    className={`cursor-pointer transition-all hover:shadow-lg hover:scale-105 bg-white/90 dark:bg-gray-700 border border-gray-200 dark:border-gray-800 ${selectedCategory === category.id
-                        ? "ring-2 ring-primary"
-                        : ""
-                      } ${emergencyMode ? "p-6" : "p-1"}`}
-                    onClick={() => {
-                      setSelectedCategory(category.id);
-                      // speak(`Catégorie ${category.label} sélectionnée`);
-                    }}
-                  >
-                    <div className="flex items-center justify-between mb-0">
-                      <div
-                        className={`rounded flex items-center justify-center ${emergencyMode ? "h-12 w-12" : "h-9 w-10"
-                          } ${category.code === "CAT1"
-                            ? "bg-green-100 dark:bg-green-900"
-                            : category.code === "CAT2"
-                              ? "bg-blue-100 dark:bg-blue-900"
-                              : category.code === "CAT3"
-                                ? "bg-yellow-100 dark:bg-yellow-900"
-                                : category.code === "CAT4"
-                                  ? "bg-orange-100 dark:bg-orange-900"
-                                  : "bg-red-100 dark:bg-red-900"
-                          }`}
-                      >
-                        <img src={category.icon} alt="" />
-                      </div>
-                      <Badge
-                        variant="secondary"
-                        className={`${emergencyMode ? "text-lg px-1 py-1" : "text-xs px-0 py-0"}`}
-                      >
-                        {category.code}
-                      </Badge>
-                    </div>
-                    <div>
-                    <h5
-                        className={`font-semibold ${emergencyMode ? "text-lg" : "text-md"}`}
-                      >
-                        {category.label}
-                      </h5> 
-                      <p
-                        className={`font-bold text-primary ${emergencyMode ? "text-xl" : "text-md"}`}
-                      >
-                        {category.amount.toFixed(2)} FCFA
-                      </p>
-                      {category.axle && (
-                        <p
-                          className={`text-muted-foreground ${emergencyMode ? "text-base" : "text-xs"}`}
+                {categories.map((category) => {
+                  const isDisabled = mode === "automatic" && !currentVehicle;
+
+                  return (
+                    <Card
+                      key={category.id}
+                      role="button"
+                      aria-disabled={isDisabled}
+                      tabIndex={isDisabled ? -1 : 0}
+                      className={`
+        transition-all
+        ${isDisabled
+                          ? "opacity-50 pointer-events-none cursor-not-allowed"
+                          : "cursor-pointer hover:shadow-lg hover:scale-105"}
+        bg-white/90 dark:bg-gray-700
+        border border-gray-200 dark:border-gray-800
+        ${selectedCategory === category.id ? "ring-2 ring-primary" : ""}
+        ${emergencyMode ? "p-6" : "p-1"}
+      `}
+                      onClick={() => {
+                        if (isDisabled) return;
+                        setSelectedCategory(category.id);
+                      }}
+                    >
+                      <div className="flex items-center justify-between mb-0">
+                        <div
+                          className={`rounded flex items-center justify-center
+            ${emergencyMode ? "h-12 w-12" : "h-9 w-10"}
+            ${category.code === "CAT1"
+                              ? "bg-green-100 dark:bg-green-900"
+                              : category.code === "CAT2"
+                                ? "bg-blue-100 dark:bg-blue-900"
+                                : category.code === "CAT3"
+                                  ? "bg-yellow-100 dark:bg-yellow-900"
+                                  : category.code === "CAT4"
+                                    ? "bg-orange-100 dark:bg-orange-900"
+                                    : "bg-red-100 dark:bg-red-900"
+                            }
+          `}
                         >
-                          {category.axle} essieux
+                          <img src={category.icon} alt="" />
+                        </div>
+
+                        <Badge
+                          variant="secondary"
+                          className="text-xs px-0 py-0"
+                        >
+                          {category.code}
+                        </Badge>
+                      </div>
+
+                      <div>
+                        <h5
+                          className={`font-semibold text-md`}
+                        >
+                          {category.label}
+                        </h5>
+
+                        <p
+                          className={`font-bold text-primary text-md`}
+                        >
+                          {category.amount.toFixed(2)} FCFA
                         </p>
-                      )}
-                    </div>
-                  </Card>
-                ))}
+
+                        {category.axle && (
+                          <p
+                            className={`text-muted-foreground text-xs `}
+                          >
+                            {category.axle} essieux
+                          </p>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Action Buttons */}
-            {selectedCategory && (
+            {(selectedCategory || currentVehicle) && (
               <div className="flex gap-4">
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
@@ -1168,7 +1317,7 @@ function BoothContent() {
                       <AlertDialogCancel>Annuler</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={async () => {
-                          await handleTransaction(selectedCategory);
+                          await handleTransaction(selectedCategory!);
                           printTicket();
                         }}
                       >
@@ -1187,42 +1336,40 @@ function BoothContent() {
               </div>
             )}
 
-            {/* Activation Controls - Collapsible */}
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-center">
-                    Contrôles d'Activation
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 gap-4">
-                    <Button
-                      size="lg"
-                      variant={licensePlateActive ? "default" : "outline"}
-                      onClick={() => setLicensePlateActive(!licensePlateActive)}
-                      className="flex items-center justify-center space-x-2"
-                    >
-                      <Car className="h-5 w-5" />
-                      <span>
-                        Plaque {licensePlateActive ? "Activée" : "Désactivée"}
-                      </span>
-                    </Button>
-                    <Button
-                      size="lg"
-                      variant={ledPanelActive ? "default" : "outline"}
-                      onClick={() => setLedPanelActive(!ledPanelActive)}
-                      className="flex items-center justify-center space-x-2"
-                    >
-                      <Settings className="h-5 w-5" />
-                      <span>
-                        Panneau LED {ledPanelActive ? "Activé" : "Désactivé"}
-                      </span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-center">
+                  Contrôles d'Activation
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-4">
+                  <Button
+                    size="lg"
+                    variant={licensePlateActive ? "default" : "outline"}
+                    onClick={() => setLicensePlateActive(!licensePlateActive)}
+                    className="flex items-center justify-center space-x-2"
+                  >
+                    <Car className="h-5 w-5" />
+                    <span>
+                      Plaque {licensePlateActive ? "Activée" : "Désactivée"}
+                    </span>
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant={ledPanelActive ? "default" : "outline"}
+                    onClick={() => setLedPanelActive(!ledPanelActive)}
+                    className="flex items-center justify-center space-x-2"
+                  >
+                    <Settings className="h-5 w-5" />
+                    <span>
+                      Panneau LED {ledPanelActive ? "Activé" : "Désactivé"}
+                    </span>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
 
-            {/* Quick Actions */}
             <div className="flex gap-4"></div>
           </div>
         </div>

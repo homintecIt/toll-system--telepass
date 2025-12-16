@@ -99,6 +99,19 @@ export interface VehicleDetection {
   plate?: string;
 }
 
+export interface VehicleDetections {
+  id: string;
+  createdAt: string; // ISO string
+  updatedAt: string; // ISO string;
+  vehicleType: string;
+  axleCount: number;
+  vehicleClass: string;
+  tarrif: number;
+  imageBase64?: string | null;
+  toTreat: boolean;
+  device: string;
+}
+
 export interface TransactionPage {
   content: Transaction[];
   totalElements: number;
