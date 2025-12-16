@@ -51,6 +51,7 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Cashier, User } from "@/types";
 import { cashierService, userService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
+import router from "next/router";
 
 export default function CashiersPage() {
   return (
