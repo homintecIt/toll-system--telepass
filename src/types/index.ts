@@ -133,7 +133,7 @@ export interface Transaction {
   vehicleCategoryId: string;
   category?: VehicleCategory;
   amount: number;
-  paymentMethod: "cash" | "card" | "electronic" | "subscription";
+  paymentMethod: "cash" | "card" | "exonore" | "gopass";
   mode: "automatic" | "manual";
   vehicleDetection?: VehicleDetection;
   plate?: string;
