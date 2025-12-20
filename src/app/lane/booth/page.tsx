@@ -1250,7 +1250,7 @@ function BoothContent() {
                 <div className="grid grid-cols-3 gap-4">
                   <div className="flex flex-col items-center space-y-2">
                     <h4 className="text-sm font-medium text-center text-white">
-                      Feux d'approche
+                      Feux d'affectation
                     </h4>
                     <Lightbulb className="h-8 w-8" />
                     <Button
