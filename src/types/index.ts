@@ -99,6 +99,19 @@ export interface VehicleDetection {
   plate?: string;
 }
 
+export interface VehicleDetections {
+  id: string;
+  createdAt: string; // ISO string
+  updatedAt: string; // ISO string;
+  vehicleType: string;
+  axleCount: number;
+  vehicleClass: string;
+  tarrif: number;
+  imageBase64?: string | null;
+  toTreat: boolean;
+  device: string;
+}
+
 export interface TransactionPage {
   content: Transaction[];
   totalElements: number;
@@ -120,7 +133,7 @@ export interface Transaction {
   vehicleCategoryId: string;
   category?: VehicleCategory;
   amount: number;
-  paymentMethod: "cash" | "card" | "electronic" | "subscription";
+  paymentMethod: "cash" | "card" | "exonore" | "gopass";
   mode: "automatic" | "manual";
   vehicleDetection?: VehicleDetection;
   plate?: string;

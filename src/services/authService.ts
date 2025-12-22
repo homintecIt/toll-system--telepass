@@ -59,16 +59,9 @@ export const authService = {
           Authorization: `Bearer ${tokens}`,
         },
       });
-      console.log("okooko",response)
+    
 
-
-      if (!response.ok) {
-        throw new Error("Identifiants invalides");
-      }
-
-      const apiData = await response.json();
-
-      return apiData;
+      return await response.json();
     } catch (error) {
       if (error instanceof Error) {
         throw error;

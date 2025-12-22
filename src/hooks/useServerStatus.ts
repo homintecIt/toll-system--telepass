@@ -13,7 +13,7 @@ export function useServerStatus(config: ServerConfig): boolean {
     const socketRef = useRef<WebSocket | null>(null);
 
     useEffect(() => {
-        if (!config?.urlServer) return;
+        if (!config?.urlServer) return  ;
 
         const connect = (): void => {
             const serverSocketUrl = config.urlServer!.replace(/^http/, "ws");
