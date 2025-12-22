@@ -14,7 +14,7 @@ interface ProtectedRouteProps {
 export function ProtectedRoute({ 
   children, 
   allowedRoles,
-  redirectTo = '/lane/login'
+  redirectTo = '/'
 }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, hasRole, user } = useAuth();
   const router = useRouter();

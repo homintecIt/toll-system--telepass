@@ -19,6 +19,19 @@ import {
 } from "@/services/apiService";
 import { VacationType, Lane, Cashier, Vacation } from "@/types";
 import { toast } from "sonner";
+import {
+  Calendar,
+  Clock,
+  User,
+  MapPin,
+  DollarSign,
+  Save,
+  X,
+  Loader2,
+  Briefcase,
+  Car,
+  CreditCard
+} from "lucide-react";
 
 interface VacationFormProps {
   vacation?: Vacation;
@@ -131,7 +144,7 @@ export function VacationForm({
     // Filter out lanes that already have active vacations
     return lanes.filter((lane) => {
       // For now, allow all lanes - in a real app, you'd check for conflicts
-      return lane.status === "active";
+      return lane.status === "online" || lane.status === "approved";
     });
   };
 
@@ -144,121 +157,164 @@ export function VacationForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4 h-full">
-      <div className="space-y-2">
-        <Label htmlFor="vacationType">Type de Vacation *</Label>
-        <Select
-          value={formData.vacationTypeId}
-          onValueChange={(value) =>
-            setFormData({ ...formData, vacationTypeId: value })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Sélectionner vacation" />
-          </SelectTrigger>
-          <SelectContent>
-            {vacationTypes.map((type) => (
-              <SelectItem key={type.id} value={type.id}>
-                {type.name} ({type.startTime} - {type.endTime})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+    <div className="max-w-2xl mx-auto">
+    
 
-      <div className="space-y-2">
-        <Label htmlFor="lane">Voie *</Label>
-        <Select
-          value={formData.laneId}
-          onValueChange={(value) => setFormData({ ...formData, laneId: value })}
-        >
-          <SelectTrigger>
-            <SelectValue placeholder=".      Sélectionner une voie" />
-          </SelectTrigger>
-          <SelectContent>
-            {lanes.map((lane) => (
-              <SelectItem key={lane.id} value={lane.id}>
-                {lane.name} - {lane.direction === "entry" ? "Entrée" : "Sortie"}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
+          <div className="space-y-6">
+            {/* Type de Vacation */}
+            <div className="space-y-3">
+              <Label htmlFor="vacationType" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Type de Vacation <span className="text-red-500 ml-1">*</span>
+              </Label>
+              <Select
+                value={formData.vacationTypeId}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, vacationTypeId: value })
+                }
+              >
+                <SelectTrigger className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500">
+                  <SelectValue placeholder="Sélectionner un type de vacation" />
+                </SelectTrigger>
+                <SelectContent className="rounded-lg border-2 border-gray-200 dark:border-gray-600">
+                  {vacationTypes.map((type) => (
+                    <SelectItem key={type.id} value={type.id} className="h-10 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                      <div className="flex items-center space-x-2">
+                        <Clock className="h-4 w-4 text-gray-500" />
+                        <span className="font-medium">{type.name}</span>
+                        <span className="text-gray-500 text-sm">({type.startTime} - {type.endTime})</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="cashier">Caissier *</Label>
-        <Select
-          value={formData.cashierId}
-          onValueChange={(value) =>
-            setFormData({ ...formData, cashierId: value })
-          }
-        >
-          <SelectTrigger>
-            <SelectValue placeholder="Sélectionner un caissier" />
-          </SelectTrigger>
-          <SelectContent>
-            {getAvailableCashiers().map((cashier) => (
-              <SelectItem key={cashier.id} value={cashier.id}>
-                {cashier.fullName} ({cashier.pseudo})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+            {/* Voie */}
+            <div className="space-y-3">
+              <Label htmlFor="lane" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Voie <span className="text-red-500 ml-1">*</span>
+              </Label>
+              <Select
+                value={formData.laneId}
+                onValueChange={(value) => setFormData({ ...formData, laneId: value })}
+              >
+                <SelectTrigger className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500">
+                  <SelectValue placeholder="Sélectionner une voie" />
+                </SelectTrigger>
+                <SelectContent className="rounded-lg border-2 border-gray-200 dark:border-gray-600">
+                  {lanes.map((lane) => (
+                    <SelectItem key={lane.id} value={lane.id} className="h-10 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                      <div className="flex items-center space-x-2">
+                        <Car className="h-4 w-4 text-gray-500" />
+                        <span className="font-medium">{lane.name}</span>
+                        <span className="text-gray-500 text-sm">- {lane.direction === "entry" ? "Entrée" : lane.direction === "exit" ? "Sortie" : "Inconnu"}</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="startTime">Date *</Label>
-        <Input
-          id="startTime"
-          type="date"
-          value={formData.startTime}
-          onChange={(e) =>
-            setFormData({ ...formData, startTime: e.target.value })
-          }
-          required
-        />
-      </div>
+            {/* Caissier */}
+            <div className="space-y-3">
+              <Label htmlFor="cashier" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Caissier <span className="text-red-500 ml-1">*</span>
+              </Label>
+              <Select
+                value={formData.cashierId}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, cashierId: value })
+                }
+              >
+                <SelectTrigger className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500">
+                  <SelectValue placeholder="Sélectionner un caissier" />
+                </SelectTrigger>
+                <SelectContent className="rounded-lg border-2 border-gray-200 dark:border-gray-600">
+                  {getAvailableCashiers().map((cashier) => (
+                    <SelectItem key={cashier.id} value={cashier.id} className="h-10 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                      <div className="flex items-center space-x-2">
+                        <User className="h-4 w-4 text-gray-500" />
+                        <span className="font-medium">{cashier.fullName}</span>
+                        <span className="text-gray-500 text-sm">({cashier.pseudo})</span>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
 
-      <div className="space-y-2">
-        <Label htmlFor="openingBalance">Solde d'Ouverture (CFA)</Label>
-        <Input
-          id="openingBalance"
-          type="number"
-          step="0.01"
-          min="0"
-          value={formData.openingBalance}
-          onChange={(e) =>
-            setFormData({
-              ...formData,
-              openingBalance: parseFloat(e.target.value) || 0,
-            })
-          }
-        />
-      </div>
+            {/* Date */}
+            <div className="space-y-3">
+              <Label htmlFor="startTime" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Date de Début <span className="text-red-500 ml-1">*</span>
+              </Label>
+              <Input
+                id="startTime"
+                type="date"
+                value={formData.startTime}
+                onChange={(e) =>
+                  setFormData({ ...formData, startTime: e.target.value })
+                }
+                required
+                className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500"
+              />
+            </div>
 
-      <div className="flex gap-4 pt-6 col-span-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          className="flex-1"
-        >
-          Annuler
-        </Button>
-        <Button
-          type="submit"
-          disabled={loading}
-          className="flex-1 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white"
-        >
-          {loading
-            ? isEditing
-              ? "Modification..."
-              : "Création..."
-            : isEditing
-              ? "Modifier la Vacation"
-              : "Créer la Vacation"}
-        </Button>
-      </div>
-    </form>
+            {/* Solde d'Ouverture */}
+            <div className="space-y-3">
+              <Label htmlFor="openingBalance" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Solde d'Ouverture (CFA)
+              </Label>
+              <Input
+                id="openingBalance"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.openingBalance}
+                onChange={(e) =>
+                  setFormData({
+                    ...formData,
+                    openingBalance: parseFloat(e.target.value) || 0,
+                  })
+                }
+                className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500"
+                placeholder="200.00"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Actions */}
+        <div className="flex justify-end space-x-4 pt-6">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onCancel}
+            className="px-8 py-3 border-2 border-gray-300 dark:border-gray-600 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg transition-all duration-200 font-medium"
+          >
+            Annuler
+          </Button>
+          <Button
+            type="submit"
+            disabled={loading}
+            className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-lg hover:shadow-xl transition-all duration-200 font-semibold"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {isEditing ? "Modification..." : "Création..."}
+              </>
+            ) : (
+              <>
+                <Save className="mr-2 h-4 w-4" />
+                {isEditing ? "Modifier la Vacation" : "Créer la Vacation"}
+              </>
+            )}
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }

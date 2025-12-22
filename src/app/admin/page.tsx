@@ -95,7 +95,7 @@ function DashboardContent() {
             <div className="flex items-center space-x-4">
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Connecté en tant que</p>
-                <p className="font-semibold">{user?.firstName} {user?.lastName}</p>
+                <p className="font-semibold">{user?.fullName} {user?.email}</p>
               </div>
               <div className="text-right">
                 <p className="text-sm text-muted-foreground">Heure</p>
@@ -208,7 +208,7 @@ function DashboardContent() {
                       <div className="text-sm">
                         <span className="text-muted-foreground">Caissier: </span>
                         <span className="font-medium">
-                          {laneStatus.currentCashier.user?.firstName} {laneStatus.currentCashier.user?.lastName}
+                          {laneStatus.currentCashier.fullName} 
                         </span>
                       </div>
                     )}

@@ -28,6 +28,7 @@ import {
   Route,
   Edit,
   Trash2,
+  Plus,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -68,6 +69,9 @@ import { toast } from "sonner";
 import { Calendar } from "@/components/ui/calendar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
+import { VacationCalendar } from "@/components/admin/VacationCalendar";
+import { VacationScheduleManager } from "@/components/admin/VacationScheduleManager";
+import { cn } from "@/lib/utils";
 
 function ScheduledVacationsContent() {
   const router = useRouter();
@@ -103,6 +107,15 @@ function ScheduledVacationsContent() {
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
 
+
+  const todayVacations = selectedDate ? vacations.filter((v) => {
+    const vacationDate = new Date(v.date);
+    return (
+      vacationDate.getFullYear() === selectedDate.getFullYear() &&
+      vacationDate.getMonth() === selectedDate.getMonth() &&
+      vacationDate.getDate() === selectedDate.getDate()
+    );
+  }) : [];
   useEffect(() => {
     loadData();
   }, []);
@@ -215,7 +228,7 @@ function ScheduledVacationsContent() {
   // Helper functions for calendar
   const getVacationsForDate = (date: Date) => {
     return vacations.filter((vacation) => {
-      const vacationDate = new Date(vacation.startDatetime);
+      const vacationDate = new Date(vacation.date);
       return (
         vacationDate.getFullYear() === date.getFullYear() &&
         vacationDate.getMonth() === date.getMonth() &&
@@ -225,11 +238,11 @@ function ScheduledVacationsContent() {
   };
 
   const datesWithVacations = vacations.map(
-    (vacation) => new Date(vacation.startDatetime)
+    (vacation) => new Date(vacation.date)
   );
 
   const handleDateClick = (date: Date | undefined) => {
-    if (date && getVacationsForDate(date).length > 0) {
+    if (date) {
       setSelectedDate(date);
       setIsCalendarModalOpen(true);
     }
@@ -656,43 +669,112 @@ function ScheduledVacationsContent() {
           </TabsContent>
 
           <TabsContent value="calendar">
-            <div className="max-w-4xl mx-auto">
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Calendrier des Vacations
-                </h2>
+             <div className="space-y-6 p-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Gestion des vacations</h1>
+          <p className="text-sm text-muted-foreground">Planifiez et gérez les vacations des caissiers</p>
+        </div>
+        <Button  
+        onClick={handleCreate}
+        
+        >
+          <Plus className="mr-2 h-4 w-4" />
+          Nouvelle vacation
+        </Button>
+      </div>
 
-                <p className="text-gray-600 dark:text-gray-300">
-                  Cliquez sur une date pour voir les vacations programmées
-                </p>
-              </div>
+      <div className="grid gap-6 lg:grid-cols-4">
+        {/* Calendar & Schedule Manager */}
+        <div className="space-y-1 lg:col-span-2">
+          <VacationCalendar vacations={vacations} onDateSelect={(date) => setSelectedDate(date instanceof Date ? date : new Date(date))} selectedDate={selectedDate ?? undefined} />
 
-              <Card>
-                <CardContent className="p-6">
-                  <Calendar
-                    mode="single"
-                    selected={selectedDate}
-                    onSelect={handleDateClick}
-                    modifiers={{
-                      hasVacations: datesWithVacations,
-                    }}
-                    modifiersClassNames={{
-                      hasVacations:
-                        "bg-amber-100 text-amber-900 font-semibold dark:bg-amber-900/30 dark:text-amber-100",
-                    }}
-                    className="rounded-md border"
-                  />
+          {/* Today's Vacations */}
+         
+        </div>
 
-                  <div className="mt-4 text-sm text-gray-600 dark:text-gray-400">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-4 h-4 bg-amber-100 border border-amber-300 rounded dark:bg-amber-900/30"></div>
+        {/* Vacation Schedules Manager */}
+       <div className="space-y-1 lg:col-span-2">
 
-                      <span>Jours avec des vacations programmées</span>
+           <Card className={cn(
+             "transition-all duration-300",
+             selectedDate && "ring-2 ring-blue-300 shadow-lg "
+           )}>
+            <CardHeader className={cn(
+              "transition-all duration-300",
+              selectedDate && "bg-blue-50 dark:bg-blue-950/20"
+            )}>
+              <CardTitle className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <CalendarIcon className="h-5 w-5" />
+                  <span className={cn(
+                    "transition-all duration-300",
+                    selectedDate ? "text-blue-700 dark:text-blue-300 font-semibold" : "text-muted-foreground"
+                  )}>
+                    {selectedDate ? `Vacations du ${new Date(selectedDate as Date).toLocaleDateString("fr-FR")}` : "Sélectionnez une date"}
+                  </span>
+                </div>
+                <Badge variant={selectedDate ? "default" : "secondary"} className={cn(
+                  "transition-all duration-300",
+                  selectedDate && "bg-blue-600"
+                )}>
+                  {todayVacations.length} vacation{todayVacations.length !== 1 ? 's' : ''}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {todayVacations.length === 0 ? (
+                <div className="py-8 text-center text-muted-foreground">Aucune vacation pour cette date</div>
+              ) : (
+                <div className="space-y-3">
+                  {todayVacations.map((vacation) => (
+                    <div
+                      key={vacation.id}
+                      className="flex items-center justify-between rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <p className="font-semibold">{vacation.caissier?.fullName}</p>
+                          <Badge
+                            variant={
+                              vacation.status === "active"
+                                ? "default"
+                                : vacation.status === "closed"
+                                  ? "secondary"
+                                  : "outline"
+                            }
+                            className="capitalize"
+                          >
+                            {vacation.status === "active"
+                              ? "Active"
+                              : vacation.status === "closed"
+                                ? "Terminée"
+                                : "Programmée"}
+                          </Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">{vacation.lane?.name}</p>
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Clock className="h-3 w-3" />
+                          {vacation.vacationType?.startTime} - {vacation.vacationType?.endTime}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm text-muted-foreground">Solde ouverture</p>
+                        <p className="text-xl font-bold text-primary">{vacation.openingBalance.toFixed(2)} CFA</p>
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      {/* Create Vacation Dialog */}
+   
+    </div>
           </TabsContent>
         </Tabs>
       </div>
