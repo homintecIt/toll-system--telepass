@@ -1,5 +1,5 @@
 # --- Étape 1 : Build de l'application ---
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -10,12 +10,12 @@ COPY . .
 RUN npm run build
 
 # --- Étape 2 : Exécuter avec un serveur optimisé ---
-FROM node:18-alpine AS runner
+FROM node:20-alpine AS runner
 
 WORKDIR /app
 
-ENV NODE_ENV production
-ENV PORT 3000
+ENV NODE_ENV=production
+ENV PORT=3000
 EXPOSE 3000
 
 COPY --from=builder /app/public ./public

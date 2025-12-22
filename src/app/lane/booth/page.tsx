@@ -405,6 +405,8 @@ function BoothContent() {
             mode: mode === "mixed" ? "manual" : mode,
             status: "completed",
             plateNumber: "",
+            imageUrl: "",
+            ticketNumber: uuidv4(),
           })
         }); */
 
