@@ -4,7 +4,8 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm install -g npm@11.7.0
+RUN npm ci
 
 COPY . .
 RUN npm run build
