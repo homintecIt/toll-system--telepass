@@ -642,7 +642,6 @@ function BoothContent() {
       router.push("/lane/login");
     } catch (err) {
       router.push("/lane/login");
-
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {
       setLoading(false);
@@ -1172,7 +1171,7 @@ function BoothContent() {
                 <CardHeader className="bg-gradient-to-r from-green-600 via-blue-600 to-green-800 py-1 rounded-t-lg border-b border-green-300 dark:border-green-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <CheckCircle className="h-4 w-4" />
-                    <span>Dernière Transaction</span>
+                    <span>Dernière Transaction Validée</span>
                   </CardTitle>
                 </CardHeader>
 
@@ -1249,7 +1248,7 @@ function BoothContent() {
                 <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <Settings className="h-4 w-4" />
-                    <span>Équipements de Contrôle</span>
+                    <span>Contrôle des Équipements</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-2">
@@ -1297,7 +1296,7 @@ function BoothContent() {
 
           </div>
 
-          {/* Colonne 2 : Équipements de Contrôle, Dernière Transaction et Mode de paiement */}
+          {/* Colonne 2 : Contrôle des Équipements, Dernière Transaction Validée et Méthode de Paiement */}
           <div className="space-y-0.5">
 
 
