@@ -727,15 +727,19 @@ function BoothContent() {
             <h1>${vacation?.lane?.toll?.name}</h1>
             <p>Poste ${vacation?.lane?.name}</p>
           </div>
-          <div class="content">
-            <div class="row">
-              <span>Caissier:</span>
-              <span> ${vacation?.caissier?.pseudo}</span>
-            </div>
-            <div class="row">
-              <span>Catégorie:</span>
-              <span>${category.label}</span>
-            </div>
+        <div class="content">
+          <div class="row">
+            <span>Caissier:</span>
+            <span> ${vacation?.caissier?.pseudo}</span>
+          </div>
+          <div class="row">
+            <span>Date:</span>
+            <span>${new Date().toLocaleDateString("fr-FR")} ${new Date().toLocaleTimeString("fr-FR")}</span>
+          </div>
+          <div class="row">
+            <span>Catégorie:</span>
+            <span>${category.label}</span>
+          </div>
             <div class="row">
               <span>Plaque:</span>
               <span>AB-123-CD</span>
@@ -784,24 +788,37 @@ function BoothContent() {
 
   return (
     <div
-      className="min-h-screen bg-gray-100 dark:bg-gray-900"
+      className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <header
-        className={`fixed top-0 left-0 right-0 z-50  bg-white dark:bg-gray-800 shadow`}
-      >
-        <div className="px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <h1 className="text-2xl font-bold">
-              {vacation?.lane?.toll?.name}/ {vacation?.lane?.name}
-            </h1>
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-pink-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-cyan-400/10 to-blue-400/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+      </div>
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md shadow-lg border-b border-gray-200/50 dark:border-gray-700/50">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
+            <div className="flex items-center space-x-3">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                <Car className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+              </div>
+              <div>
+                <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  {vacation?.lane?.toll?.name}
+                </h1>
+                <p className="text-xs sm:text-sm text-muted-foreground">{vacation?.lane?.name}</p>
+              </div>
+            </div>
             <Badge
               variant={
                 vacation?.status === "open" || vacation?.status === "active"
                   ? "default"
                   : "secondary"
               }
+              className="shadow-sm self-start sm:self-auto"
             >
               {vacation?.lane?.status === "open" ||
               vacation?.status === "active"
@@ -810,36 +827,36 @@ function BoothContent() {
             </Badge>
           </div>
 
-          <div className="flex items-center space-x-4">
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Caissier</p>
-              <p className="font-semibold">{vacation?.caissier?.fullName}</p>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto justify-end">
+            <div className="text-left sm:text-right">
+              <p className="text-xs sm:text-sm text-muted-foreground">Caissier</p>
+              <p className="font-semibold text-sm sm:text-base">{vacation?.caissier?.fullName}</p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-muted-foreground">Heure</p>
-              <p className="font-mono font-semibold">
+            <div className="text-left sm:text-right">
+              <p className="text-xs sm:text-sm text-muted-foreground">Heure</p>
+              <p className="font-mono font-semibold text-base sm:text-lg">
                 {currentTime.toLocaleTimeString("fr-FR")}
               </p>
             </div>
             <ThemeToggle />
 
             <div className="relative">
-              <Bell className="h-5 w-5" />
+              <Bell className="h-4 w-4 sm:h-5 sm:w-5 hover:text-blue-500 transition-colors" />
               {pending.length > 0 && (
-                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                <span className="absolute -top-2 -right-2 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center shadow-lg animate-pulse">
                   {pending.length}
                 </span>
               )}
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1 sm:py-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
               {isUp ? (
-                <Wifi className="h-5 w-5 text-green-500" />
+                <Wifi className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
               ) : (
-                <WifiOff className="h-5 w-5 text-red-500" />
+                <WifiOff className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
               )}
               <span
-                className={`text-sm font-medium ${isUp ? "text-green-600" : "text-red-600"}`}
+                className={`text-xs sm:text-sm font-medium ${isUp ? "text-green-600" : "text-red-600"}`}
               >
                 {isUp ? "Connecté" : "Hors ligne"}
               </span>
@@ -849,6 +866,7 @@ function BoothContent() {
               variant="outline"
               size="sm"
               onClick={() => setShowControls(!showControls)}
+              className="hidden sm:flex"
             >
               <Sliders className="h-4 w-4" />
             </Button>
@@ -861,7 +879,7 @@ function BoothContent() {
                   <Lock className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-[425px] mx-4">
                 <DialogHeader>
                   <DialogTitle>Changer le mot de passe</DialogTitle>
                   <DialogDescription>
@@ -870,8 +888,8 @@ function BoothContent() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="current" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="current" className="sm:text-right">
                       Actuel
                     </Label>
                     <Input
@@ -879,12 +897,12 @@ function BoothContent() {
                       type="password"
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="Mot de passe actuel"
                     />
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="new" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="new" className="sm:text-right">
                       Nouveau
                     </Label>
                     <Input
@@ -892,12 +910,12 @@ function BoothContent() {
                       type="password"
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="Nouveau mot de passe"
                     />
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="confirm" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="confirm" className="sm:text-right">
                       Confirmer
                     </Label>
                     <Input
@@ -905,19 +923,20 @@ function BoothContent() {
                       type="password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="Confirmer le mot de passe"
                     />
                   </div>
                 </div>
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-col sm:flex-row justify-end gap-2">
                   <Button
                     variant="outline"
                     onClick={() => setPasswordModalOpen(false)}
+                    className="w-full sm:w-auto"
                   >
                     Annuler
                   </Button>
-                  <Button onClick={handleChangePassword}>
+                  <Button onClick={handleChangePassword} className="w-full sm:w-auto">
                     <Save className="h-4 w-4 mr-2" />
                     Changer
                   </Button>
@@ -930,7 +949,7 @@ function BoothContent() {
                   <Settings className="h-4 w-4" />
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-[425px]">
+              <DialogContent className="sm:max-w-[425px] mx-4">
                 <DialogHeader>
                   <DialogTitle>Configuration des Adresses</DialogTitle>
                   <DialogDescription>
@@ -938,51 +957,52 @@ function BoothContent() {
                   </DialogDescription>
                 </DialogHeader>
                 <div className="grid gap-4 py-4">
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="avcc" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="avcc" className="sm:text-right">
                       AVCC
                     </Label>
                     <Input
                       id="avcc"
                       value={avccAddress}
                       onChange={(e) => setAvccAddress(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="192.168.1.100"
                     />
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="anpr" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="anpr" className="sm:text-right">
                       ANPR
                     </Label>
                     <Input
                       id="anpr"
                       value={anprAddress}
                       onChange={(e) => setAnprAddress(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="192.168.1.101"
                     />
                   </div>
-                  <div className="grid grid-cols-4 items-center gap-4">
-                    <Label htmlFor="panel" className="text-right">
+                  <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
+                    <Label htmlFor="panel" className="sm:text-right">
                       Panneau
                     </Label>
                     <Input
                       id="panel"
                       value={panelAddress}
                       onChange={(e) => setPanelAddress(e.target.value)}
-                      className="col-span-3"
+                      className="col-span-1 sm:col-span-3"
                       placeholder="192.168.1.102"
                     />
                   </div>
                 </div>
-                <div className="flex justify-end gap-2">
+                <div className="flex flex-col sm:flex-row justify-end gap-2">
                   <Button
                     variant="outline"
                     onClick={() => setConfigModalOpen(false)}
+                    className="w-full sm:w-auto"
                   >
                     Annuler
                   </Button>
-                  <Button onClick={handleSaveConfig}>
+                  <Button onClick={handleSaveConfig} className="w-full sm:w-auto">
                     <Save className="h-4 w-4 mr-2" />
                     Sauvegarder
                   </Button>
@@ -994,26 +1014,26 @@ function BoothContent() {
               onOpenChange={setLogoutModalOpen}
             >
               <AlertDialogTrigger asChild>
-                <Button variant="outline">
-                  <LogOut className="h-4 w-4 mr-2" />
-                  Déconnexion
+                <Button variant="outline" className="text-xs sm:text-sm">
+                  <LogOut className="h-4 w-4 mr-1 sm:mr-2" />
+                  <span className="hidden sm:inline">Déconnexion</span>
                 </Button>
               </AlertDialogTrigger>
-              <AlertDialogContent>
+              <AlertDialogContent className="mx-4">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Confirmer la déconnexion</AlertDialogTitle>
                   <AlertDialogDescription>
                     Êtes-vous sûr de vouloir vous déconnecter ?
                   </AlertDialogDescription>
                 </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Annuler</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleLogout}>
+                <AlertDialogFooter className="flex-col sm:flex-row gap-2">
+                  <AlertDialogCancel className="w-full sm:w-auto">Annuler</AlertDialogCancel>
+                  <AlertDialogAction onClick={handleLogout} className="w-full sm:w-auto">
                     PRENDRE UNE PAUSE
                   </AlertDialogAction>
                   <AlertDialogAction
                     onClick={handleLogout}
-                    className="bg-red-600 hover:bg-red-700"
+                    className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
                   >
                     FIN DE SESSION
                   </AlertDialogAction>
@@ -1024,31 +1044,33 @@ function BoothContent() {
         </div>
       </header>
 
-      <div className="py-23 px-4">
-        <div className="grid grid-cols-2 gap-4">
+      <div className="pt-20 sm:pt-24 pb-20 px-4">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Colonne 1 : Image du Véhicule et Sélection de Catégorie */}
           <div className="space-y-4">
-            <Card className="border-2 border-dashed border-blue-400 dark:border-gray-600 p-1">
-              <CardHeader>
-                <CardTitle className="text-center">Image du Véhicule</CardTitle>
+            <Card className="border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-center flex items-center justify-center space-x-2">
+                  <Car className="h-5 w-5 text-blue-500" />
+                  <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    Image du Véhicule
+                  </span>
+                </CardTitle>
               </CardHeader>
-              <CardContent className="h-90 bg-gray-50 dark:bg-gray-800 rounded-lg">
-                <div className="h-full flex flex-col">
+              <CardContent className="h-64 sm:h-80 lg:h-92 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/20 rounded-lg relative overflow-hidden pb-2">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-400/5 to-purple-400/5"></div>
+                <div className="h-full flex flex-col relative z-10">
                   <div className="flex-1 flex items-center justify-center">
-                    {selectedCategory &&
-                    (mode === "manual" || mode === "automatic") ? (
-                      <div className="text-center">
+                    {selectedCategory && mode !== "mixed" ? (
+                      <div className="text-center animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
                         {(() => {
                           const category = categories.find(
                             (c) => c.id === selectedCategory
                           );
                           if (!category) return null;
                           return (
-                            <div
-                              className={`h-24 w-24 rounded-lg flex items-center justify-center mx-auto mb-4 bg-red-100 dark:bg-red-900"
-                              `}
-                            >
-                              <img src={category.icon || ""} alt="" />
+                            <div className="h-28 w-28 rounded-xl flex items-center justify-center mx-auto mb-4 bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-lg border border-blue-200 dark:border-blue-700">
+                              <img src={category.icon || ""} alt="" className="h-16 w-16" />
                             </div>
                           );
                         })()}
@@ -1056,80 +1078,86 @@ function BoothContent() {
                     ) : (
                       <div className="text-center text-muted-foreground">
                         {mode === "automatic" && currentVehicle ? (
-                          <>
+                          <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
                             <img
                               src={
                                 "data:image/jpeg;base64," +
                                   infoScreenValidation?.vehicleBase64 || ""
                               }
                               alt="Vehicle"
-                              className="w-full h-70 0 mb-2"
+                              className="w-full h-70 object-cover rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
                             />
-                          </>
+                          </div>
                         ) : (
-                          <>
-                            <Car className="h-16 w-16 mx-auto mb-2 opacity-50" />
-                            <p>En attente de détection...</p>
-                          </>
+                          <div className="animate-pulse">
+                            <Car className="h-20 w-20 mx-auto mb-4 text-blue-400 opacity-60" />
+                            <p className="text-lg font-medium">En attente de détection...</p>
+                            <div className="mt-4 flex justify-center space-x-1">
+                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
+                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce delay-100"></div>
+                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce delay-200"></div>
+                            </div>
+                          </div>
                         )}
                       </div>
                     )}
                   </div>
-                  <div className="border-t border-gray-200 dark:border-gray-700 pt-1">
-                    <div className="grid grid-cols-3 gap-2 text-center">
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">
+                  <div className="border-t border-gray-200/50 dark:border-gray-700/50 pt-4">
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div className="">
+                        <p className="text-xs text-muted-foreground font-medium">
                           Catégorie
                         </p>
-
-                        <p className="text-center text-lg font-semibold">
-                          {selectedCategory
-                            ? categories.find((c) => c.id === selectedCategory)
-                                ?.label
-                            : detect
-                              ? infoScreenValidation.type
-                              : ""}
-                        </p>
-
-                        <p className="text-4xl font-bold text-red-500 text-center">
+                        <div className="bg-white/80 dark:bg-gray-700/80 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
+                          <p className="text-center text-lg font-bold text-gray-800 dark:text-gray-200">
+                            {selectedCategory
+                              ? categories.find((c) => c.id === selectedCategory)
+                                  ?.label
+                              : detect
+                                ? infoScreenValidation.type
+                                : ""}
+                          </p>
+                          <p className="text-xl font-bold text-red-500 text-center">
                           {selectedCategory ? " " : detect ? " " : "!"}
                         </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">
+                      <div className="">
+                        <p className="text-xs text-muted-foreground font-medium">
                           Prix
                         </p>
-
-                        <p className="text-center text-lg font-bold">
-
-                           {selectedCategory
-                            ? categories.find((c) => c.id === selectedCategory)
-                                ?.amount + " FCFA"
-                            : detect
-                              ? infoScreenValidation.price + " FCFA"
-                              : ""}
-                              
-                        </p>
-
-                        <p className="text-4xl font-bold text-red-500 text-center">
+                        <div className="bg-white/80 dark:bg-gray-700/80 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
+                          <p className="text-center text-lg font-bold text-green-600 dark:text-green-400">
+                            {selectedCategory
+                              ? categories.find((c) => c.id === selectedCategory)
+                                  ?.amount + " FCFA"
+                              : detect
+                                ? infoScreenValidation.price + " FCFA"
+                                : ""}
+                          </p>
+                         <p className="text-xl font-bold text-red-500 text-center">
                           {selectedCategory ? " " : detect ? " " : "!"}
                         </p>
+                        </div>
                       </div>
-                      <div>
-                        <p className="text-xs text-muted-foreground mb-2">
+
+                      <div className="">
+                        <p className="text-xs text-muted-foreground font-medium">
                           Plaque détectée
                         </p>
                         {mode === "automatic" ? (
-                          <div className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded px-3 py-1 inline-block">
-                            <p className="text-lg font-mono font-bold text-gray-800 dark:text-gray-200">
+                          <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/50 dark:to-purple-900/50 border border-blue-200 dark:border-blue-700 rounded-lg px-4  shadow-sm">
+                            <p className="text-xl font-mono font-bold text-gray-800 dark:text-gray-200 text-center">
                               AB-123-CD
                             </p>
                           </div>
                         ) : (
-                          <p className="text-xs text-muted-foreground">
-                            Mode manuel
-                          </p>
+                          <div className="bg-gray-100 dark:bg-gray-700 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
+                            <p className="text-xl text-muted-foreground text-center">
+                              Mode manuel
+                            </p>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -1138,19 +1166,150 @@ function BoothContent() {
               </CardContent>
             </Card>
 
-            <div className="flex gap-6">
+           
+            <div className="grid grid-cols-2 gap-2">
+              <Card className="border-2 border-gradient-to-r from-green-400 to-blue-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-green-600 via-blue-600 to-green-800 py-1 rounded-t-lg border-b border-green-300 dark:border-green-700">
+                  <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
+                    <CheckCircle className="h-4 w-4" />
+                    <span>Dernière Transaction</span>
+                  </CardTitle>
+                </CardHeader>
+
+                <CardContent className="bg-gradient-to-br from-white to-green-50/30 dark:from-gray-900 dark:to-green-900/10 p-2">
+                  <div className="grid grid-cols-2 gap-2 text-center">
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Catégorie
+                      </p>
+                      {lastValidatedTransaction ? (
+                        <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
+                          <div className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-gray-700/80 rounded-md p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
+                            <div className="h-5 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-sm">
+                              {lastValidatedTransaction.category.axle &&
+                              lastValidatedTransaction.category.axle <= 2 ? (
+                                <Car className="h-3 w-3 text-blue-600" />
+                              ) : (
+                                <Truck className="h-3 w-3 text-purple-600" />
+                              )}
+                            </div>
+                            <span className="font-medium text-xs text-gray-800 dark:text-gray-200">
+                              {lastValidatedTransaction.category.label}
+                            </span>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="animate-pulse">
+                          <div className="h-8 w-8 mx-auto rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center">
+                            <AlertCircle className="h-4 w-4 text-red-500" />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">Aucune</p>
+                        </div>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Montant
+                      </p>
+                      {lastValidatedTransaction ? (
+                        <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
+                          <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-md p-1 shadow-sm border border-green-200/50 dark:border-green-600/50">
+                            <p className="text-sm font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                              {lastValidatedTransaction.amount.toFixed(2)} FCFA
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="animate-pulse">
+                          <div className="h-8 w-8 mx-auto rounded-full bg-red-100 dark:bg-red-900 flex items-center justify-center">
+                            <XCircle className="h-4 w-4 text-red-500" />
+                          </div>
+                          <p className="text-xs text-muted-foreground mt-1">Aucun</p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <div className="mt-2 pt-2 border-t border-green-200/50 dark:border-green-700/50">
+                    <div className="text-center space-y-1">
+                      <p className="text-xs font-medium text-muted-foreground">
+                        Passages Télépeage
+                      </p>
+                      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-md p-1 shadow-sm border border-blue-200/50 dark:border-blue-600/50">
+                        <p className="text-sm font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                          {telepeagePassagesCount}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                </CardContent>
+              </Card>
+
+              <Card className="border-blue-400 dark:border-blue-800 bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+                  <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
+                    <Settings className="h-4 w-4" />
+                    <span>Équipements de Contrôle</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-2">
+                  <div className="grid grid-cols-3 gap-2">
+                    <div className="flex flex-col items-center space-y-1 bg-gray-50 dark:bg-gray-700/50 rounded-md p-2 border border-gray-200 dark:border-gray-600">
+                      <Lightbulb className={`h-6 w-6 ${approachLightsActive ? 'text-yellow-500 animate-pulse' : 'text-gray-400'}`} />
+                      <p className="text-xs font-medium text-gray-800 dark:text-gray-200 text-center">Feux</p>
+                      <Button
+                        size="sm"
+                        variant={approachLightsActive ? "default" : "outline"}
+                        onClick={() => setApproachLightsActive(!approachLightsActive)}
+                        className={`w-full text-xs py-1 ${approachLightsActive ? 'bg-green-600 hover:bg-green-700 text-white' : 'text-gray-700 dark:text-gray-300'}`}
+                      >
+                        {approachLightsActive ? "ON" : "OFF"}
+                      </Button>
+                    </div>
+                    <div className="flex flex-col items-center space-y-1 bg-gray-50 dark:bg-gray-700/50 rounded-md p-2 border border-gray-200 dark:border-gray-600">
+                      <Lightbulb className={`h-6 w-6 ${passageLightActive ? 'text-green-500 animate-pulse' : 'text-gray-400'}`} />
+                      <p className="text-xs font-medium text-gray-800 dark:text-gray-200 text-center">Passage</p>
+                      <Button
+                        size="sm"
+                        variant={passageLightActive ? "default" : "outline"}
+                        onClick={() => setPassageLightActive(!passageLightActive)}
+                        className={`w-full text-xs py-1 ${passageLightActive ? 'bg-green-600 hover:bg-green-700 text-white' : 'text-gray-700 dark:text-gray-300'}`}
+                      >
+                        {passageLightActive ? "ON" : "OFF"}
+                      </Button>
+                    </div>
+                    <div className="flex flex-col items-center space-y-1 bg-gray-50 dark:bg-gray-700/50 rounded-md p-2 border border-gray-200 dark:border-gray-600">
+                      <DoorOpen className={`h-6 w-6 ${barrierActive ? 'text-green-500' : 'text-red-500'}`} />
+                      <p className="text-xs font-medium text-gray-800 dark:text-gray-200 text-center">Barrière</p>
+                      <Button
+                        size="sm"
+                        variant={barrierActive ? "default" : "outline"}
+                        onClick={() => setBarrierActive(!barrierActive)}
+                        className={`w-full text-xs py-1 ${barrierActive ? 'bg-green-600 hover:bg-green-700 text-white' : 'text-gray-700 dark:text-gray-300'}`}
+                      >
+                        {barrierActive ? "ON" : "OFF"}
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+          </div>
+
+          {/* Colonne 2 : Équipements de Contrôle, Dernière Transaction et Mode de paiement */}
+          <div className="space-y-0.5">
+
+
+ <div className="flex gap-6">
               <Button
-                disabled={type === "manual" && type !== "mixed"}
+                disabled={type === "manual"}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={
-                  mode === "automatic" || type === "automatic"
-                    ? "blue-night"
-                    : "outline"
-                }
+                variant={mode === "automatic" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("automatic");
                 }}
-                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
+                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""} transition-all duration-300 hover:scale-105 hover:shadow-lg`}
               >
                 <CheckCircle
                   className={`mr-2 ${emergencyMode ? "h-8 w-8" : "h-5 w-5"}`}
@@ -1158,17 +1317,13 @@ function BoothContent() {
                 Mode Automatique
               </Button>
               <Button
-                disabled={type === "automatic" && type !== "mixed"}
+                disabled={type === "automatic"}
                 size={emergencyMode ? "lg" : "lg"}
-                variant={
-                  mode === "manual" || type === "manual"
-                    ? "blue-night"
-                    : "outline"
-                }
+                variant={mode === "manual" ? "blue-night" : "outline"}
                 onClick={() => {
                   setMode("manual");
                 }}
-                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""}`}
+                className={`flex-1 ${emergencyMode ? "text-xl py-6" : ""} transition-all duration-300 hover:scale-105 hover:shadow-lg`}
               >
                 <Settings
                   className={`mr-2 ${emergencyMode ? "h-8 w-8" : "h-5 w-8"}`}
@@ -1193,9 +1348,10 @@ function BoothContent() {
               >
                 Sélection de Catégorie
               </h3>
-              <div className={`grid gap-4 grid-cols-7 `}>
-                {categories.map((category) => {
+              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+                {categories.map((category, index) => {
                   const isDisabled = mode === "automatic" && !currentVehicle;
+                  const isSelected = selectedCategory === category.id;
                   return (
                     <Card
                       key={category.id}
@@ -1203,280 +1359,179 @@ function BoothContent() {
                       aria-disabled={isDisabled}
                       tabIndex={isDisabled ? -1 : 0}
                       className={`
-            transition-all duration-300 ease-in-out
-            ${
-              isDisabled
-                ? "opacity-50 pointer-events-none cursor-not-allowed"
-                : "cursor-pointer hover:shadow-xl hover:scale-105 hover:-translate-y-1"
-            }
-            bg-gradient-to-br from-white to-gray-50 dark:from-gray-800 dark:to-gray-900
-            border border-gray-200 dark:border-gray-700
-            rounded-xl shadow-md hover:shadow-lg
-            ${selectedCategory === category.id ? "ring-2 ring-primary ring-opacity-50" : ""}
-            ${emergencyMode ? "p-6" : "p-1"}
-          `}
+                        relative overflow-hidden transition-all duration-300 ease-in-out transform
+                        ${isDisabled
+                          ? "opacity-50 pointer-events-none cursor-not-allowed grayscale"
+                          : "cursor-pointer hover:shadow-2xl hover:scale-110 hover:-translate-y-2 active:scale-95"
+                        }
+                        ${isSelected
+                          ? "ring-4 ring-blue-400 ring-opacity-60 shadow-2xl scale-105 -translate-y-1"
+                          : "hover:ring-2 hover:ring-blue-300 hover:ring-opacity-40"
+                        }
+                        bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 dark:from-gray-800 dark:via-blue-900/20 dark:to-purple-900/20
+                        border-2 border-gray-200/60 dark:border-gray-700/60
+                        rounded-2xl shadow-lg backdrop-blur-sm
+                        ${emergencyMode ? "p-4 sm:p-6" : "p-2 sm:p-3"}
+                        ${isSelected ? "bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 dark:from-blue-800/50 dark:via-purple-800/50 dark:to-pink-800/50" : ""}
+                      `}
                       onClick={() => {
                         if (isDisabled) return;
                         setSelectedCategory(category.id);
                       }}
+                      style={{
+                        animationDelay: `${index * 50}ms`
+                      }}
                     >
-                      <div className="flex flex-col items-center text-center space-y-1">
-                        <div
-                          className={`rounded-full flex items-center justify-center shadow-inner
-                h-12 w-20
-              `}
-                        >
-                          <img src={category.icon} alt="" className="h-6 w-6" />
+                      {isSelected && (
+                        <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 to-purple-400/10 rounded-2xl animate-pulse"></div>
+                      )}
+                      <div className="relative z-10 flex flex-col items-center text-center space-y-2">
+                        <div className={`
+                          rounded-2xl flex items-center justify-center shadow-lg transition-all duration-300
+                          ${isSelected
+                            ? "bg-gradient-to-br from-blue-500 to-purple-600 shadow-blue-400/50"
+                            : "bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600"
+                          }
+                          ${emergencyMode ? "h-16 w-24" : "h-14 w-20"}
+                        `}>
+                          <img
+                            src={category.icon}
+                            alt=""
+                            className={`transition-all duration-300 ${isSelected ? "brightness-0 invert" : ""} ${emergencyMode ? "h-8 w-8" : "h-7 w-7"}`}
+                          />
                         </div>
 
-                        <div className="space-y-0">
-                          <h5
-                            className={`font-semibold text-md text-gray-800 dark:text-gray-200`}
-                          >
+                        <div className="space-y-1">
+                          <h5 className={`
+                            font-bold transition-all duration-300
+                            ${isSelected
+                              ? "text-blue-700 dark:text-blue-300"
+                              : "text-gray-800 dark:text-gray-200"
+                            }
+                            ${emergencyMode ? "text-base sm:text-lg" : "text-xs sm:text-sm"}
+                          `}>
                             {category.label}
                           </h5>
 
                           {category.axle && (
-                            <p className={`text-muted-foreground text-xs`}>
+                            <p className={`
+                              text-xs font-medium transition-all duration-300
+                              ${isSelected
+                                ? "text-blue-600 dark:text-blue-400"
+                                : "text-muted-foreground"
+                              }
+                            `}>
                               {category.axle} essieux
                             </p>
                           )}
                         </div>
+
+                        {isSelected && (
+                          <div className="absolute -top-1 -right-1 bg-gradient-to-r from-green-400 to-blue-500 rounded-full p-1 shadow-lg animate-in fade-in-50 zoom-in-50 duration-300">
+                            <CheckCircle className="h-4 w-4 text-white" />
+                          </div>
+                        )}
                       </div>
                     </Card>
                   );
                 })}
               </div>
             </div>
-          </div>
 
-          {/* Colonne 2 : Dernière Transaction Validée, Contrôles d'Activation et Mode de paiement */}
-          <div className="space-y-6">
-            <Card className="border-blue-400  dark:border-blue-800">
-              <CardHeader
-                className="
-  bg-gradient-to-r from-blue-900 to-blue-900
-  dark:from-blue-950 dark:to-blue-800
-  py-2
-  space-y-2
-  rounded-t-lg
-  border-b border-blue-300 dark:border-blue-700
-"
-              >
-                <CardTitle className="text-center text-white">
-                  Contrôles d'Activation
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="">
-                <div className="grid grid-cols-3 gap-4">
-                  <div className="flex flex-col items-center space-y-2">
-                    <h4 className="text-sm font-medium text-center text-white">
-                      Feux d'affectation
-                    </h4>
-                    <Lightbulb className="h-8 w-8" />
-                    <Button
-                      size="sm"
-                      variant={approachLightsActive ? "default" : "outline"}
-                      onClick={() =>
-                        setApproachLightsActive(!approachLightsActive)
-                      }
-                    >
-                      {approachLightsActive ? "Activés" : "Désactivés"}
-                    </Button>
-                  </div>
-                  <div className="flex flex-col items-center space-y-2">
-                    <h4 className="text-sm font-medium text-center text-white">
-                      Feu de passage
-                    </h4>
-                    <Lightbulb className="h-8 w-8" />
-                    <Button
-                      size="sm"
-                      variant={passageLightActive ? "default" : "outline"}
-                      onClick={() => setPassageLightActive(!passageLightActive)}
-                    >
-                      {passageLightActive ? "Activé" : "Désactivé"}
-                    </Button>
-                  </div>
-                  <div className="flex flex-col items-center space-y-2">
-                    <h4 className="text-sm font-medium text-center text-white">
-                      Barrière
-                    </h4>
-                    <DoorOpen className="h-8 w-8" />
-                    <Button
-                      size="sm"
-                      variant={barrierActive ? "default" : "outline"}
-                      onClick={() => setBarrierActive(!barrierActive)}
-                    >
-                      {barrierActive ? "Ouverte" : "Fermée"}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-blue-200  dark:border-blue-800">
-              <CardHeader
-                className="
-  bg-gradient-to-r from-blue-900 to-blue-900
-  dark:from-blue-950 dark:to-blue-800
-  py-2
-  space-y-2
-  rounded-t-lg
-  border-b border-blue-300 dark:border-blue-700
-"
-              >
-                <CardTitle className="text-center text-white dark:text-blue-200">
-                  Dernière Transaction Validée
+
+
+
+
+            <Card className="border-2 border-gradient-to-r from-blue-400 to-purple-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mt-[10px]">
+              <CardHeader className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 py-2 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+                <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-3">
+                  <CreditCard className="h-4 w-4" />
+                  <span>Mode de paiement</span>
                 </CardTitle>
               </CardHeader>
 
-              <CardContent className="bg-white dark:bg-gray-900">
-                <div className="grid grid-cols-2 gap-2 text-center">
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-1">
-                      Catégorie
-                    </p>
-                    {lastValidatedTransaction ? (
-                      <div className="flex items-center justify-center space-x-2">
-                        <div
-                          className={`h-8 w-8 rounded flex items-center justify-center bg-red-100 dark:bg-red-900`}
-                        >
-                          {lastValidatedTransaction.category.axle &&
-                          lastValidatedTransaction.category.axle <= 2 ? (
-                            <Car className="h-4 w-4" />
-                          ) : (
-                            <Truck className="h-4 w-4" />
-                          )}
-                        </div>
-                        <span className="font-semibold">
-                          {lastValidatedTransaction.category.label}
-                        </span>
-                      </div>
-                    ) : (
-                      <p className="text-4xl font-bold text-red-500">!</p>
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground mb-0">
-                      Montant
-                    </p>
-                    {lastValidatedTransaction ? (
-                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">
-                        {lastValidatedTransaction.amount.toFixed(2)} FCFA
-                      </p>
-                    ) : (
-                      <p className="text-4xl font-bold text-red-500">!</p>
-                    )}
-                  </div>
-                </div>
-                <div className="mt-4 pt-4 border-t border-green-200 dark:border-green-700">
-                  <div className="text-center">
-                    <p className="text-sm text-muted-foreground mb-0">
-                      Passages Télépeage
-                    </p>
-                    <p className="text-xl font-bold text-blue-600 dark:text-blue-400">
-                      {telepeagePassagesCount}
-                    </p>
-                  </div>
-                </div>
-                {lastValidatedTransaction && (
-                  <p className="text-xs text-center text-muted-foreground mt-2">
-                    Validé à{" "}
-                    {lastValidatedTransaction.timestamp.toLocaleTimeString(
-                      "fr-FR"
-                    )}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card className="border-blue-400 dark:border-blue-800">
-              <CardHeader
-                className="
-  bg-gradient-to-r from-blue-900 to-blue-900
-  dark:from-blue-950 dark:to-blue-800
-  py-2
-  space-y-2
-  rounded-t-lg
-  border-b border-blue-300 dark:border-blue-700
-"
-              >
-                <CardTitle className="text-center text-white text-lg font-semibold">
-                  Mode de paiement
-                </CardTitle>
-              </CardHeader>
-
-              <CardContent className="bg-white dark:bg-gray-900 pt-3 space-y-2">
-                <div className="grid grid-cols-2 gap-4">
+              <CardContent className="bg-gradient-to-br from-white to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10 p-3 space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {/* CASH */}
                   <Button
-                    size="lg"
-                    disabled={selectedCategory == "" || detect !== true}
-
+                    size="default"
+                    disabled={!selectedCategory || (mode === "automatic" && !detect)}
                     variant={paymentMethod === "cash" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("cash");
                       setPaymentDialogOpen(true);
                     }}
-                    className={`w-full border-green-500 ${
-                      paymentMethod === "cash" &&
-                      "bg-green-600 hover:bg-green-700 text-white"
-                    }`}
+                    className={`
+                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      border-2 border-green-400 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20
+                      ${paymentMethod === "cash"
+                        ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg ring-4 ring-green-400/50"
+                        : "text-green-700 dark:text-green-300 hover:from-green-100 hover:to-emerald-100 dark:hover:from-green-800/50 dark:hover:to-emerald-800/50"
+                      }
+                    `}
                   >
-                    <DollarSign className="h-5 w-5 mr-2" />
+                    <DollarSign className={`h-4 w-4 mr-2 ${paymentMethod === "cash" ? "animate-pulse" : ""}`} />
                     Cash
                   </Button>
 
                   {/* EXONORE */}
                   <Button
-                    size="lg"
-                    disabled={selectedCategory == "" || detect !== true}
-
-                    variant={
-                      paymentMethod === "exonore" ? "default" : "outline"
-                    }
+                    size="default"
+                    disabled={!selectedCategory || (mode === "automatic" && !detect)}
+                    variant={paymentMethod === "exonore" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("exonore");
                       setPaymentDialogOpen(true);
                     }}
-                    className={`w-full border-blue-500 ${
-                      paymentMethod === "exonore" &&
-                      "bg-blue-600 hover:bg-blue-700 text-white"
-                    }`}
+                    className={`
+                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      border-2 border-blue-400 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20
+                      ${paymentMethod === "exonore"
+                        ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg ring-4 ring-blue-400/50"
+                        : "text-blue-700 dark:text-blue-300 hover:from-blue-100 hover:to-indigo-100 dark:hover:from-blue-800/50 dark:hover:to-indigo-800/50"
+                      }
+                    `}
                   >
-                    <ShieldCheck className="h-5 w-5 mr-2" />
+                    <ShieldCheck className={`h-4 w-4 mr-2 ${paymentMethod === "exonore" ? "animate-pulse" : ""}`} />
                     Exonore
                   </Button>
 
                   {/* GOPASS */}
                   <Button
-                    size="lg"
+                    size="default"
                     disabled={!currentVehicle}
                     variant={paymentMethod === "gopass" ? "default" : "outline"}
                     onClick={() => setPaymentMethod("gopass")}
-                    className={`w-full border-purple-500 ${
-                      paymentMethod === "gopass" &&
-                      "bg-purple-600 hover:bg-purple-700 text-white"
-                    }`}
+                    className={`
+                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      border-2 border-purple-400 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20
+                      ${paymentMethod === "gopass"
+                        ? "bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg ring-4 ring-purple-400/50"
+                        : "text-purple-700 dark:text-purple-300 hover:from-purple-100 hover:to-pink-100 dark:hover:from-purple-800/50 dark:hover:to-pink-800/50"
+                      }
+                    `}
                   >
-                    <CreditCard className="h-5 w-5 mr-2" />
+                    <CreditCard className={`h-4 w-4 mr-2 ${paymentMethod === "gopass" ? "animate-pulse" : ""}`} />
                     GoPass
                   </Button>
 
                   {/* ANNULER */}
                   <Button
-                    size="lg"
+                    size="default"
                     variant="outline"
-                    className="w-full border-red-500 text-red-600 hover:bg-red-600 hover:text-white"
-                    onClick={() => setSelectedCategory(null)}
+                    className="w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg border-2 border-red-400 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 text-red-700 dark:text-red-300 hover:from-red-100 hover:to-rose-100 dark:hover:from-red-800/50 dark:hover:to-rose-800/50 hover:text-red-800 dark:hover:text-red-200"
+                    onClick={() => {
+                      setSelectedCategory(null);
+                      ////speak("Sélection annulée");
+                    }}
                   >
-                    <XCircle className="h-5 w-5 mr-2" />
+                    <XCircle className="h-4 w-4 mr-2" />
                     Annuler
                   </Button>
                 </div>
               </CardContent>
             </Card>
-
-            {/* Payment Confirmation Dialog */}
+              {/* Payment Confirmation Dialog */}
 
             {(selectedCategory || currentVehicle) && (
               <AlertDialog
@@ -1544,6 +1599,27 @@ function BoothContent() {
           </div>
         </div>
       </div>
+
+      {/* Footer */}
+      <footer className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-lg border-t border-gray-200/50 dark:border-slate-700/50">
+        <div className="px-4 sm:px-6 py-2 sm:py-3 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-0 text-xs sm:text-sm">
+          <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4">
+            <div className="flex items-center space-x-2 text-muted-foreground">
+              <ShieldCheck className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span className="text-center sm:text-left">Système de Péage Automatique</span>
+            </div>
+            <div className="text-muted-foreground text-center sm:text-left">
+              Version 1.0.0
+            </div>
+          </div>
+          <div className="flex items-center space-x-2 sm:space-x-4 text-muted-foreground">
+            <div className="flex items-center space-x-1 sm:space-x-2">
+              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span>{currentTime.toLocaleDateString("fr-FR")}</span>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

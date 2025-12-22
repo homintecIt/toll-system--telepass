@@ -48,7 +48,7 @@ export function useVehicleSocket() {
       throw new Error('Configuration URL manquante');
     } */
    // const serverSocketUrl = config.urlAvcc.replace(/^http/, 'ws');
-    return `ws://127.0.0.1:8085/api/vehicle-classifications`;
+    return `ws://192.168.188.9:8085/api/vehicle-classifications`;
   };
 
   const connect = (): void => {
