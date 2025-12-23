@@ -48,7 +48,15 @@ import {
   transactionService,
   settlementService,
 } from "@/services/apiService";
-import { Vacation, Lane, Cashier, VacationType, Settlement } from "@/types";
+import {
+  Vacation,
+  Lane,
+  Cashier,
+  VacationType,
+  Settlement,
+  SessionReport,
+  Page,
+} from "@/types";
 import {
   Pagination,
   PaginationContent,
@@ -59,6 +67,7 @@ import {
 } from "@/components/ui/pagination";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { toast } from "sonner";
+import { date } from "zod";
 
 interface VacationSummary {
   vacation: Vacation;
@@ -82,7 +91,15 @@ function VacationSummaryContent() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const itemsPerPage = 10;
-
+  const [q, setQ] = useState({
+    sessionId: "", // Default to closed vacations for summaries
+    voie: "",
+    caissier: "",
+    date: "",
+  });
+;
+  const [date, setDate] = useState("");
+  const [page, setPage] = useState(0);
   // Filter states
   const [filters, setFilters] = useState({
     status: "closed", // Default to closed vacations for summaries
@@ -98,6 +115,7 @@ function VacationSummaryContent() {
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
+  const [data, setData] = useState<SessionReport[]>([]);
 
   // Summary stats
   const [summaryStats, setSummaryStats] = useState({
@@ -114,9 +132,59 @@ function VacationSummaryContent() {
   }, []);
 
   useEffect(() => {
+    loadSummaryStats();
+  },  [currentPage, q]);
+
+  const loadSummaryStats = async (page: number = currentPage) => {
+    try {
+      setLoading(true);
+
+      const summaryStats: Page<SessionReport> = await transactionService.getSessionReports(page,10,q.sessionId,q.voie,q.caissier,q.date
+      );
+
+      const normalizedData = summaryStats.content.map((item) => ({
+        ...item,
+        categories:
+          typeof item.categories === "string"
+            ? JSON.parse(item.categories)
+            : (item.categories ?? []),
+      }));
+
+
+      setData(normalizedData);
+      setTotalPages(summaryStats.totalPages);
+      const stats = normalizedData.reduce(
+        (acc, summary) => ({
+          totalVacations: acc.totalVacations + 1,
+          totalRevenue: acc.totalRevenue + summary.recettesSysteme,
+          totalTransactions: acc.totalTransactions + summary.transactions,
+          totalSystemAmount: acc.totalSystemAmount + summary.recettesSysteme,
+          totalDeclaredAmount: acc.totalDeclaredAmount + summary.recettesDeclare,
+          totalDifference: acc.totalDifference + summary.ecart,
+        }),
+        {
+          totalVacations: 0,
+          totalRevenue: 0,
+          totalTransactions: 0,
+          totalSystemAmount: 0,
+          totalDeclaredAmount: 0,
+          totalDifference: 0,
+        }
+      );
+
+      setSummaryStats(stats);
+    } catch (error) {
+      console.error("Error loading data:", error);
+    }
+     finally {
+      setLoading(false);
+    }
+  };
+/* 
+  useEffect(() => {
     loadVacationSummaries();
   }, [currentPage, filters]);
-
+ */
   const loadData = async () => {
     try {
       const [lanesData, cashiersData, vacationTypesData] = await Promise.all([
@@ -127,6 +195,8 @@ function VacationSummaryContent() {
       setLanes(lanesData);
       setCashiers(cashiersData);
       setVacationTypes(vacationTypesData);
+
+      
     } catch (error) {
       console.error("Error loading data:", error);
     }
@@ -153,17 +223,24 @@ function VacationSummaryContent() {
         vacationData.data.map(async (vacation: Vacation) => {
           try {
             // Get transactions for this vacation
-            const transactions = await transactionService.getAllTransactionByFilters({
-              date: vacation.date.toISOString().split('T')[0],
-              cashierId: vacation.caissierId,
-              laneId: vacation.laneId,
-            });
+            const transactions =
+              await transactionService.getAllTransactionByFilters({
+                date: vacation.date.toISOString().split("T")[0],
+                cashierId: vacation.caissierId,
+                laneId: vacation.laneId,
+              });
 
             // Calculate category breakdown
-            const categoryMap = new Map<string, { count: number; amount: number }>();
+            const categoryMap = new Map<
+              string,
+              { count: number; amount: number }
+            >();
             transactions.content.forEach((transaction) => {
               const categoryName = transaction.category?.label || "Inconnu";
-              const existing = categoryMap.get(categoryName) || { count: 0, amount: 0 };
+              const existing = categoryMap.get(categoryName) || {
+                count: 0,
+                amount: 0,
+              };
               categoryMap.set(categoryName, {
                 count: existing.count + 1,
                 amount: existing.amount + transaction.amount,
@@ -196,16 +273,27 @@ function VacationSummaryContent() {
 
             return {
               vacation,
-              totalRevenue: transactions.content.reduce((sum, t) => sum + t.amount, 0),
+              totalRevenue: transactions.content.reduce(
+                (sum, t) => sum + t.amount,
+                0
+              ),
               transactionCount: transactions.totalElements,
               categoryBreakdown,
               settlement,
-              systemAmount: transactions.content.reduce((sum, t) => sum + t.amount, 0),
+              systemAmount: transactions.content.reduce(
+                (sum, t) => sum + t.amount,
+                0
+              ),
               declaredAmount: settlement?.declaredRevenue || 0,
-              difference: (settlement?.declaredRevenue || 0) - transactions.content.reduce((sum, t) => sum + t.amount, 0),
+              difference:
+                (settlement?.declaredRevenue || 0) -
+                transactions.content.reduce((sum, t) => sum + t.amount, 0),
             };
           } catch (error) {
-            console.error(`Error loading summary for vacation ${vacation.id}:`, error);
+            console.error(
+              `Error loading summary for vacation ${vacation.id}:`,
+              error
+            );
             return {
               vacation,
               totalRevenue: 0,
@@ -282,7 +370,7 @@ function VacationSummaryContent() {
       "Nombre Transactions": summary.transactionCount,
       "Montant Système": summary.systemAmount,
       "Montant Déclaré": summary.declaredAmount,
-      "Écart": summary.difference,
+      Écart: summary.difference,
     }));
 
     const csvString = [
@@ -335,8 +423,12 @@ function VacationSummaryContent() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-blue-100 text-sm font-medium">Total Vacations</p>
-                    <p className="text-2xl font-bold">{summaryStats.totalVacations}</p>
+                    <p className="text-blue-100 text-sm font-medium">
+                      Total Vacations
+                    </p>
+                    <p className="text-2xl font-bold">
+                      {summaryStats.totalVacations}
+                    </p>
                   </div>
                   <Calculator className="h-8 w-8 text-blue-200" />
                 </div>
@@ -347,8 +439,12 @@ function VacationSummaryContent() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-green-100 text-sm font-medium">Recettes Totales</p>
-                    <p className="text-2xl font-bold">{summaryStats.totalRevenue.toFixed(2)} CFA</p>
+                    <p className="text-green-100 text-sm font-medium">
+                      Recettes Totales
+                    </p>
+                    <p className="text-2xl font-bold">
+                      {summaryStats.totalRevenue.toFixed(2)} CFA
+                    </p>
                   </div>
                   <DollarSign className="h-8 w-8 text-green-200" />
                 </div>
@@ -359,8 +455,12 @@ function VacationSummaryContent() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-purple-100 text-sm font-medium">Transactions</p>
-                    <p className="text-2xl font-bold">{summaryStats.totalTransactions}</p>
+                    <p className="text-purple-100 text-sm font-medium">
+                      Transactions
+                    </p>
+                    <p className="text-2xl font-bold">
+                      {summaryStats.totalTransactions}
+                    </p>
                   </div>
                   <Receipt className="h-8 w-8 text-purple-200" />
                 </div>
@@ -371,8 +471,12 @@ function VacationSummaryContent() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-orange-100 text-sm font-medium">Écart Total</p>
-                    <p className="text-2xl font-bold">{summaryStats.totalDifference.toFixed(2)} CFA</p>
+                    <p className="text-orange-100 text-sm font-medium">
+                      Écart Total
+                    </p>
+                    <p className="text-2xl font-bold">
+                      {summaryStats.totalDifference.toFixed(2)} CFA
+                    </p>
                   </div>
                   <TrendingUp className="h-8 w-8 text-orange-200" />
                 </div>
@@ -396,7 +500,9 @@ function VacationSummaryContent() {
                     id="search"
                     placeholder="Caissier, voie..."
                     value={filters.search}
-                    onChange={(e) => handleFilterChange("search", e.target.value)}
+                    onChange={(e) =>
+                      handleFilterChange("search", e.target.value)
+                    }
                   />
                 </div>
 
@@ -404,7 +510,9 @@ function VacationSummaryContent() {
                   <Label htmlFor="status">Statut</Label>
                   <Select
                     value={filters.status}
-                    onValueChange={(value) => handleFilterChange("status", value)}
+                    onValueChange={(value) =>
+                      handleFilterChange("status", value)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Tous les statuts" />
@@ -421,20 +529,23 @@ function VacationSummaryContent() {
                   <Label htmlFor="lane">Voie</Label>
                   <Select
                     value={filters.laneId}
-                    onValueChange={(value) => handleFilterChange("laneId", value)}
+                    onValueChange={(value) =>
+                      handleFilterChange("laneId", value)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Toutes les voies" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="all">Toutes les voies</SelectItem>
-                      {lanes.map((lane) => (
-                        lane.id && (
-                          <SelectItem key={lane.id} value={lane.id}>
-                            {lane.name}
-                          </SelectItem>
-                        )
-                      ))}
+                      {lanes.map(
+                        (lane) =>
+                          lane.id && (
+                            <SelectItem key={lane.id} value={lane.id}>
+                              {lane.name}
+                            </SelectItem>
+                          )
+                      )}
                     </SelectContent>
                   </Select>
                 </div>
@@ -443,7 +554,9 @@ function VacationSummaryContent() {
                   <Label htmlFor="cashier">Caissier</Label>
                   <Select
                     value={filters.caissierId}
-                    onValueChange={(value) => handleFilterChange("caissierId", value)}
+                    onValueChange={(value) =>
+                      handleFilterChange("caissierId", value)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Tous les caissiers" />
@@ -480,7 +593,8 @@ function VacationSummaryContent() {
             <CardHeader>
               <CardTitle>Détail des Vacations</CardTitle>
               <CardDescription>
-                Résumé détaillé des recettes, transactions et répartition par catégorie de véhicule
+                Résumé détaillé des recettes, transactions et répartition par
+                catégorie de véhicule
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -502,76 +616,99 @@ function VacationSummaryContent() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {vacations.map((summary) => (
-                      <TableRow key={summary.vacation.id}>
+                    {data.map((summary) => (
+                      <TableRow key={summary.sessionId}>
+                        {/* Date */}
                         <TableCell>
-                          {new Date(summary.vacation.date).toLocaleDateString("fr-FR")}
+                          {summary.date}
                         </TableCell>
+
+                        {/* Caissier */}
                         <TableCell>
-                          <div>
-                            <p className="font-medium">
-                              {summary.vacation.caissier?.fullName}
-                            </p>
-                            <p className="text-sm text-gray-500">
-                              {summary.vacation.caissier?.pseudo}
-                            </p>
-                          </div>
+                          <p className="font-medium">{summary.caissier}</p>
                         </TableCell>
-                        <TableCell>{summary.vacation.lane?.name}</TableCell>
-                        <TableCell>{summary.vacation.vacationType?.name}</TableCell>
+
+                        {/* Voie */}
+                        <TableCell>{summary.voie}</TableCell>
+
+                        {/* Type */}
+                        <TableCell>{summary.type}</TableCell>
+
+                        {/* Recettes */}
                         <TableCell className="text-right font-medium">
-                          {summary.totalRevenue.toFixed(2)} CFA
+                          {summary.recettesSysteme} CFA
                         </TableCell>
+
+                        {/* Transactions */}
                         <TableCell className="text-right">
-                          {summary.transactionCount}
+                          {summary.transactions}
                         </TableCell>
+
+                        {/* Catégories */}
                         <TableCell className="text-center">
                           <div className="space-y-1">
-                            {summary.categoryBreakdown.length > 0 ? (
-                              summary.categoryBreakdown.map((category, index) => (
-                                <div key={index} className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">
-                                  <span className="font-medium">{category.categoryName}:</span> {category.count} ({category.amount.toFixed(0)} CFA)
+                            {summary.categories.length > 0 ? (
+                              summary.categories.map((category: any) => (
+                                <div
+                                  key={category.categoryId}
+                                  className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded"
+                                >
+                                  <span className="font-medium">
+                                    {category.categoryName}
+                                  </span>
+                                  : {category.count} (
+                                  {category.amount} CFA)
                                 </div>
                               ))
                             ) : (
-                              <span className="text-gray-500">Aucune donnée</span>
+                              <span className="text-gray-500">
+                                Aucune donnée
+                              </span>
                             )}
                           </div>
                         </TableCell>
+
+                        {/* Système */}
                         <TableCell className="text-right">
-                          {summary.systemAmount.toFixed(2)} CFA
+                          {summary.recettesSysteme  ?? 0} CFA
                         </TableCell>
+
+                        {/* Déclaré */}
                         <TableCell className="text-right">
-                          {summary.declaredAmount.toFixed(2)} CFA
+                          {summary.recettesDeclare ?? 0} CFA
                         </TableCell>
+
+                        {/* Écart */}
                         <TableCell className="text-right">
                           <span
                             className={`font-medium ${
-                              summary.difference === 0
+                              summary.ecart === 0
                                 ? "text-green-600"
-                                : summary.difference > 0
-                                ? "text-blue-600"
-                                : "text-red-600"
+                                : summary.ecart > 0
+                                  ? "text-blue-600"
+                                  : "text-red-600"
                             }`}
                           >
-                            {summary.difference.toFixed(2)} CFA
+                            {summary.ecart  ?? 0} CFA
                           </span>
                         </TableCell>
+
+                        {/* Statut */}
                         <TableCell>
                           <Badge
                             variant={
-                              summary.vacation.status === "closed"
+                              summary.statut === "CLOSED"
                                 ? "default"
-                                : summary.vacation.status === "active"
-                                ? "secondary"
-                                : "outline"
+                                : summary.statut === "ACTIVE"
+                                  ? "secondary"
+                                  : "outline"
                             }
                           >
-                            {summary.vacation.status === "closed"
+                            {summary.statut === "CLOSED"
                               ? "Fermée"
-                              : summary.vacation.status === "active"
-                              ? "Active"
-                              : "Programmée"}
+                              : summary.statut === "ACTIVE"
+                                ? "Active"
+                                : "Programmée"}
                           </Badge>
                         </TableCell>
                       </TableRow>
@@ -580,7 +717,7 @@ function VacationSummaryContent() {
                 </Table>
               </div>
 
-              {vacations.length === 0 && (
+              {data.length === 0 && (
                 <div className="text-center py-12">
                   <Calculator className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
@@ -627,9 +764,7 @@ function VacationSummaryContent() {
                   <PaginationItem>
                     <PaginationNext
                       onClick={() =>
-                        setCurrentPage(
-                          Math.min(totalPages, currentPage + 1)
-                        )
+                        setCurrentPage(Math.min(totalPages, currentPage + 1))
                       }
                       className={
                         currentPage === totalPages

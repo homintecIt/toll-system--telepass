@@ -493,3 +493,32 @@ export interface EquipmentIncident {
 }
 
 
+export interface CategoryStat {
+  categoryId: string;
+  categoryName: string;
+  amount: number;
+  count: number;
+}
+
+export interface SessionReport {
+  sessionId: string;
+  date: string;
+  caissier: string;
+  voie: string;
+  type: string;
+  transactions: number;
+  categories: CategoryStat[] | string;
+  recettesSysteme: number;
+  recettesDeclare: number;
+  ecart: number;
+  statut: string;
+}
+
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;
+}
+

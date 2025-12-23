@@ -23,6 +23,7 @@ import {
   VacationSessionResponseLogDTO,
   ReponseSaveSettlement,
   Hardware,
+  SessionReport,
 } from "@/types";
 import {
   mockVehicleCategories,
@@ -829,7 +830,6 @@ export const transactionService = {
     let filtered = [...transactions];
 
     if (filters) {
-     
       if (filters.laneId) {
         filtered = filtered.filter((t) => t.laneId === filters.laneId);
       }
@@ -854,25 +854,25 @@ export const transactionService = {
     return filtered;
   },
 
-   async getAllTransactionByFilters(transactionFilters: {
-    date? : string,
+  async getAllTransactionByFilters(transactionFilters: {
+    date?: string;
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
     vehicleCategoryId?: string;
-    mode? :string;
-    priceMIn?: number,
-    priceMax?: number,
-    page?: number,
-    size?: number,
+    mode?: string;
+    priceMIn?: number;
+    priceMax?: number;
+    page?: number;
+    size?: number;
   }): Promise<TransactionPage> {
-     try {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      throw new Error("Utilisateur non authentifié");
-    }
-  
-   const response = await fetch(`${API_URL}/api/reports/passages`, {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/reports/passages`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -884,24 +884,89 @@ export const transactionService = {
       if (!response.ok) {
         const errorData = await response.json().catch(() => null);
         throw new Error(
-          errorData?.message || "Erreur lors de la récupération des voies actives"
+          errorData?.message ||
+            "Erreur lors de la récupération des voies actives"
         );
       }
 
-    const transactionData/* : Transaction[] */ = await response.json();
-    return transactionData;
-
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+      const transactionData /* : Transaction[] */ = await response.json();
+      return transactionData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
     }
-    throw new Error("Erreur de connexion");
-  }
   },
+
+  async getSessionReportView(): Promise<SessionReport[]> {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/reports/sessions`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message ||
+            "Erreur lors de la récupération des voies actives"
+        );
+      }
+
+      const transactionData /* : Transaction[] */ = await response.json();
+      return transactionData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
+  async getSessionReports(page = 0, size = 10, sessionId?:string, voie?:string,caissier?:string, date?:string) {
+    
+    const params = new URLSearchParams();
+
+    if (page !== undefined ) params.append("page", page.toString());
+    if (size !== undefined) params.append("size", size.toString());
+    if (sessionId !== undefined && sessionId !== "") params.append("sessionId", sessionId);
+    if (voie !== undefined && voie!=="") params.append("voie", voie);
+    if (caissier !== undefined && caissier !== "") params.append("caissier", caissier);
+    if (date !== undefined && date !== "") params.append("date", date);
+
+     const token = localStorage.getItem("authToken");
+     if (!token) {
+       throw new Error("Utilisateur non authentifié");
+     }
+
+     const res = await fetch(
+       `${API_URL}/api/reports/sessions/paginate?${params}`,
+       {
+         method: "GET",
+         headers: {
+           "Content-Type": "application/json",
+           Authorization: `Bearer ${token}`,
+         },
+       }
+     );
+
+    if (!res.ok) throw new Error("Failed to fetch");
+
+    return res.json();
+  },
+
   async create(
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
-  
     const body = {
       laneId: data.laneId,
       sessionId: data.vacationId,
@@ -931,9 +996,9 @@ export const transactionService = {
     return response.json();
   },
 
-    async synchAfterServerIsAvaible(
-    data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">): Promise<Transaction> {
-  
+  async synchAfterServerIsAvaible(
+    data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
+  ): Promise<Transaction> {
     const body = {
       laneId: data.laneId,
       sessionId: data.vacationId,
