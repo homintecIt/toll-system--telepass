@@ -126,7 +126,7 @@ function DashboardContent() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+       <div className="p-6 space-y-6">
         {/* Welcome Banner */}
    
    
@@ -272,7 +272,7 @@ function DashboardContent() {
 
         {/* Lane Status Grid */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden transition-all duration-300 hover:shadow-md">
-          <div className="p-6">
+          <div className="p-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
               <div className="mb-4 sm:mb-0">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white flex items-center">
@@ -414,11 +414,21 @@ function DashboardContent() {
                 return (
                   <div 
                     key={laneStatus.laneId} 
-                    className={`group relative overflow-hidden rounded-xl border ${border} bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm transition-all duration-300 hover:shadow-md hover:-translate-y-0.5 cursor-pointer`}
+                    className="group relative overflow-hidden rounded-xl border border-gray-200 dark:border-gray-700 bg-white/50 dark:bg-gray-800/50 backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5 cursor-pointer"
                     onClick={() => router.push(`/admin/lanes/${laneStatus.laneId}`)}
                   >
-                    {/* Bande de couleur d'état */}
-                    <div className={`absolute top-0 left-0 h-full w-1.5 ${highlight}`}></div>
+                    {/* Bande de couleur d'état avec indicateur de statut */}
+                    <div className="absolute top-0 left-0 h-full w-1.5 flex flex-col">
+                      <div className={`flex-1 ${highlight}`}></div>
+                      <div className="w-full flex justify-center py-1">
+                        <div className={`w-2 h-2 rounded-full ${
+                          status === 'online' ? 'bg-emerald-500' : 
+                          status === 'occupied' ? 'bg-blue-500' : 
+                          status === 'error' ? 'bg-red-500' : 
+                          'bg-gray-400'
+                        }`}></div>
+                      </div>
+                    </div>
                     
                     {/* Animation de pulsation pour les statuts importants */}
                     {pulse && (
@@ -518,7 +528,7 @@ function DashboardContent() {
         </div>
 
         {/* Quick Actions */}
-        <div className="mt-8">
+        <div className="mt-1">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center">
             <span className="mr-2">Actions Rapides</span>
             <Zap className="h-4 w-4 text-amber-500" />

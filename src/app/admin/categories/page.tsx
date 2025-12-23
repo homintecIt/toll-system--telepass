@@ -10,11 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 import {
   Select,
   SelectContent,
@@ -31,7 +28,7 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Edit, Trash2, Car } from "lucide-react";
+import { Plus, Edit, Trash2, Car, Layers, DollarSign, TrendingUp } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VehicleCategory } from "@/types";
 import { categoryService } from "@/services/apiService";
@@ -141,6 +138,10 @@ function CategoriesContent() {
     );
   }
 
+  const totalCategories = categories.length;
+  const totalRevenuePotential = categories.reduce((sum, c) => sum + (c.amount || 0), 0);
+  const avgAmount = totalCategories > 0 ? totalRevenuePotential / totalCategories : 0;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
@@ -150,19 +151,18 @@ function CategoriesContent() {
         showBackButton
       />
 
-      <div className="p-8 pt-28">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Catégories
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300">
-              Gestion des catégories de véhicules et tarifs
-            </p>
-          </div>
+      <div className="mx-auto w-full max-w-7xl px-6 pb-10 pt-28">
+        <div className="grid gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Catégories
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300">
+                Gestion des catégories de véhicules et tarifs
+              </p>
+            </div>
 
-          <div className="flex items-center justify-between mb-6">
-            <div></div>
             <Dialog
               open={isDialogOpen}
               onOpenChange={(open) => {
@@ -176,7 +176,7 @@ function CategoriesContent() {
                   Ajouter une Catégorie
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
                 <DialogHeader>
                   <DialogTitle>
                     {editingCategory ? "Modifier" : "Ajouter"} une Catégorie
@@ -186,7 +186,7 @@ function CategoriesContent() {
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit}>
-                  <div className="space-y-4 py-4">
+                  <div className="grid gap-4 py-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Nom de la catégorie</Label>
                       <Input
@@ -211,7 +211,7 @@ function CategoriesContent() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="basePrice">Tarif (€)</Label>
+                      <Label htmlFor="basePrice">Tarif (FCFA)</Label>
                       <Input
                         id="basePrice"
                         type="number"
@@ -258,7 +258,8 @@ function CategoriesContent() {
                         </SelectContent>
                       </Select>
                     </div>
-                    <div className="space-y-2">
+
+                    <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="icon">Icône</Label>
                       <Input
                         id="icon"
@@ -286,7 +287,7 @@ function CategoriesContent() {
                           <img
                             src={formData.icon}
                             alt="Aperçu de l'icône"
-                            className="h-16 w-16 object-cover rounded"
+                            className="h-16 w-16 object-cover rounded-lg border border-gray-200/70 dark:border-gray-800/80"
                           />
                         </div>
                       )}
@@ -302,68 +303,66 @@ function CategoriesContent() {
             </Dialog>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {categories.map((category, index) => {
-              const colors = [
-                "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
-                "border-l-4 border-l-red-500 bg-gradient-to-r from-red-50 to-white dark:from-red-900/20 dark:to-gray-800",
-                "border-l-4 border-l-pink-500 bg-gradient-to-r from-pink-50 to-white dark:from-pink-900/20 dark:to-gray-800",
-                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800",
-                "border-l-4 border-l-purple-500 bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800",
-                "border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800",
-              ];
-              const colorClass = colors[index % colors.length];
-
-              return (
+        
+          {categories.length === 0 ? (
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardContent className="py-14 text-center text-muted-foreground">
+                Aucune catégorie trouvée.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category) => (
                 <Card
                   key={category.id}
-                  className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
+                  className="group border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
                 >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center space-x-3 text-lg">
-                          <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                            <img src={category.icon} alt="" />
-                          </div>
-                          <span className="text-gray-900 dark:text-white">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white overflow-hidden">
+                          {category.icon ? (
+                            <img src={category.icon} alt="" className="h-full w-full object-cover" />
+                          ) : (
+                            <Car className="h-5 w-5" />
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <CardTitle className="text-base font-semibold text-gray-900 dark:text-white truncate">
                             {category.label}
-                          </span>
-                        </CardTitle>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          {category.code}
-                        </CardDescription>
+                          </CardTitle>
+                          <CardDescription className="mt-1 text-gray-600 dark:text-gray-300">
+                            <span className="inline-flex items-center rounded-full bg-gray-900/5 dark:bg-white/10 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">
+                              {category.code}
+                            </span>
+                          </CardDescription>
+                        </div>
                       </div>
                     </div>
                   </CardHeader>
+
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
+                    <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Tarif
-                        </p>
-                        <p className="text-xl font-bold text-cyan-600 dark:text-cyan-400">
-                          {category.amount.toFixed(2)} FCFA
+                        <p className="text-xs uppercase tracking-wide text-muted-foreground">Tarif</p>
+                        <p className="mt-1 text-xl font-semibold text-cyan-700 dark:text-cyan-400">
+                          {category.amount.toFixed(0)} FCFA
                         </p>
                       </div>
-
-                      {category.axle && (
-                        <div>
-                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                            Essieux
-                          </p>
-                          <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                            {category.axle}
-                          </p>
-                        </div>
-                      )}
+                      <div>
+                        <p className="text-xs uppercase tracking-wide text-muted-foreground">Essieux</p>
+                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
+                          {category.axle ?? "-"}
+                        </p>
+                      </div>
                     </div>
-                    <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+
+                    <div className="mt-4 flex gap-2 border-t border-gray-200/70 dark:border-gray-800/80 pt-4">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEdit(category)}
-                        className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
+                        className="flex-1 bg-white/60 dark:bg-gray-950/20 border-gray-200 dark:border-gray-700"
                       >
                         <Edit className="h-4 w-4 mr-1" />
                         Modifier
@@ -372,7 +371,7 @@ function CategoriesContent() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(category.id)}
-                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
+                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
                         Supprimer
@@ -380,9 +379,9 @@ function CategoriesContent() {
                     </div>
                   </CardContent>
                 </Card>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -688,7 +688,17 @@ function ScheduledVacationsContent() {
       <div className="grid gap-6 lg:grid-cols-4">
         {/* Calendar & Schedule Manager */}
         <div className="space-y-1 lg:col-span-2">
-          <VacationCalendar vacations={vacations} onDateSelect={(date) => setSelectedDate(date instanceof Date ? date : new Date(date))} selectedDate={selectedDate ?? undefined} />
+          <VacationCalendar
+            vacations={vacations}
+            onDateSelect={(date) => {
+              if (!date) {
+                setSelectedDate(undefined);
+                return;
+              }
+              setSelectedDate(date);
+            }}
+            selectedDate={selectedDate}
+          />
 
           {/* Today's Vacations */}
          
@@ -781,7 +791,7 @@ function ScheduledVacationsContent() {
 
       {/* Modals */}
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Nouvelle Vacation</DialogTitle>
             <DialogDescription>
@@ -796,7 +806,7 @@ function ScheduledVacationsContent() {
       </Dialog>
 
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
-        <DialogContent className="max-w-2xl">
+        <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
           <DialogHeader>
             <DialogTitle>Modifier la Vacation</DialogTitle>
             <DialogDescription>

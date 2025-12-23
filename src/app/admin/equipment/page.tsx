@@ -12,30 +12,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Camera, 
   Shield, 
-  Printer, 
-  CreditCard, 
-  Radio, 
-  Monitor, 
-  Phone,
+  Printer,
   Activity,
   AlertTriangle,
   CheckCircle2,
   XCircle,
-  WifiOff,
   Wrench,
   RefreshCw,
   Search,
-  ArrowLeft,
-  LayoutDashboard,
   LogOut,
   Computer
 } from 'lucide-react';
 import { equipmentService, equipmentTypes } from '@/services/equipmentService';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/contexts/AuthContext';
-import { hardwareService } from '@/services/apiService';
 import { EquipmentIncident, EquipmentType, Hardware, LaneStatusStats, MonitoringData } from '@/types';
-import { set } from 'lodash';
+import { AdminTopBar } from '@/components/admin/AdminTopBar';
 
 const getEquipmentIcon = (type: EquipmentType) => {
   const icons = {
@@ -203,25 +195,6 @@ useEffect(() => {
 }, []);
 
 
-  const laneStatuses = Object.values(laneStatusStats || {});      
-  
-  const filteredLaneStatuses = laneStatuses.filter(lane => {
-    if (filterStatus !== 'all' && lane.laneStatus !== filterStatus) return false;
-    if (searchTerm) {
-      return lane.laneName.toLowerCase().includes(searchTerm.toLowerCase());
-    }
-    return true;
-  });
-
-  const getFilteredEquipment = (equipment: Hardware[]) => {
-    return equipment.filter(eq => {
-      if (filterStatus !== 'all' && eq.status !== filterStatus) return false;
-      if (filterType !== 'all' && eq.type !== filterType) return false;
-      if (searchTerm && !eq.name.toLowerCase().includes(searchTerm.toLowerCase())) return false;
-      return true;
-    });
-  };
-
   //const totalEquipment = monitoringData?.total?? 0;
   //const totalOperational = monitoringData?.online?? 0;
   //const totalOffline = monitoringData?.offline?? 0;
@@ -229,55 +202,23 @@ useEffect(() => {
   //const totalError = monitoringData?.error?? 0;
   const openIncidents = incidents.filter(inc => inc.status !== 'resolved').length;
 
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      {/* Header */}
-      <header className="bg-white dark:bg-gray-800 shadow">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <Button variant="ghost" size="icon" onClick={() => router.push('/admin')}>
-                <ArrowLeft className="h-5 w-5" />
-              </Button>
-              <Activity className="h-8 w-8 text-primary" />
-              <div>
-                <h1 className="text-2xl font-bold">Monitoring des Équipements</h1>
-                <p className="text-sm text-muted-foreground">
-                  Surveillance en temps réel de tous les équipements par voie
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center space-x-4">
-              <div className="text-right">
-              <p className="text-xs text-muted-foreground">
-                Connecté en tant que
-              </p>
-              <p className="font-semibold text-gray-900 dark:text-white">
-                {displayName}
-              </p>
-            </div>
-              <div className="text-right">
-                <p className="text-sm text-muted-foreground">Heure</p>
-                <p className="font-mono font-semibold">{currentTime.toLocaleTimeString('fr-FR')}</p>
-              </div>
-              <ThemeToggle />
-              <Button onClick={handleRefresh} variant="outline">
-                <RefreshCw className="h-4 w-4 mr-2" />
-                Actualiser
-              </Button>
-               <Button variant="outline" onClick={handleLogout}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
-              </Button>
-            </div>
-          </div>
-        </div>
-      </header>
+  const lanes = Object.values(laneStatusStats || {});
+  const isConnected = Boolean(monitoringData);
 
-      <div className="p-6 space-y-6">
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+      <AdminTopBar
+        title="Monitoring des Équipements"
+        subtitle={`Surveillance en temps réel • ${currentTime.toLocaleTimeString('fr-FR')}`}
+        icon={Activity}
+        showBackButton
+       
+      />
+
+      <div className="mx-auto w-full max-w-7xl px-6 pb-10 pt-28 space-y-6">
         {/* Global Statistics */}
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Équipements</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
@@ -287,7 +228,7 @@ useEffect(() => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Opérationnel</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-green-500" />
@@ -304,7 +245,7 @@ useEffect(() => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Attention</CardTitle>
               <AlertTriangle className="h-4 w-4 text-yellow-500" />
@@ -321,7 +262,7 @@ useEffect(() => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Erreur</CardTitle>
               <XCircle className="h-4 w-4 text-red-500" />
@@ -338,7 +279,7 @@ useEffect(() => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Hors ligne</CardTitle>
               <XCircle className="h-4 w-4 text-red-500" />
@@ -355,7 +296,7 @@ useEffect(() => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Incidents ouverts</CardTitle>
               <Wrench className="h-4 w-4 text-orange-500" />
@@ -367,7 +308,7 @@ useEffect(() => {
         </div>
 
         {/* Filters */}
-        <Card>
+        <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
           <CardHeader>
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="flex-1">
@@ -377,12 +318,12 @@ useEffect(() => {
                     placeholder="Rechercher un équipement..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-9"
+                    className="pl-9 bg-white/60 dark:bg-gray-950/20 border-gray-200/80 dark:border-gray-700"
                   />
                 </div>
               </div>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-[180px] bg-white/60 dark:bg-gray-950/20 border-gray-200/80 dark:border-gray-700">
                   <SelectValue placeholder="Statut" />
                 </SelectTrigger>
                 <SelectContent>
@@ -394,7 +335,7 @@ useEffect(() => {
                 </SelectContent>
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger className="w-[180px] bg-white/60 dark:bg-gray-950/20 border-gray-200/80 dark:border-gray-700">
                   <SelectValue placeholder="Type" />
                 </SelectTrigger>
                 <SelectContent>
@@ -410,7 +351,7 @@ useEffect(() => {
 
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList>
+          <TabsList className="bg-white/60 dark:bg-gray-900/40 border border-gray-200/70 dark:border-gray-800/80">
             <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
             <TabsTrigger value="details">Détails par voie</TabsTrigger>
             <TabsTrigger value="incidents">Incidents ({openIncidents})</TabsTrigger>
@@ -419,10 +360,21 @@ useEffect(() => {
           {/* Overview Tab */}
          {/* Overview Tab */}
           <TabsContent value="overview" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-
-              {/* Convertit lanes (Record) → tableau */}
-              {Object.values(laneStatusStats || {}).map(lane => {
+            {!isConnected ? (
+              <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Connexion au monitoring en cours…
+                </CardContent>
+              </Card>
+            ) : lanes.length === 0 ? (
+              <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Aucune voie disponible.
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {lanes.map(lane => {
                 
                 const online = lane.byStatus.online ?? 0;
                 const warning = lane.byStatus.warning ?? 0;
@@ -433,11 +385,11 @@ useEffect(() => {
                 return (
                   <Card 
                     key={lane.laneId}
-                    className="cursor-pointer hover:shadow-lg transition-shadow"
+                    className="cursor-pointer border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
                   >
                     <CardHeader>
                       <div className="flex items-center justify-between">
-                        <CardTitle>Voie : {lane.laneName}</CardTitle>
+                        <CardTitle className="text-base">Voie : {lane.laneName}</CardTitle>
                         {getStatusBadge(lane.laneStatus)}
                       </div>
                       <CardDescription>
@@ -503,15 +455,28 @@ useEffect(() => {
                     </CardContent>
                   </Card>
                 );
-              })}
-
-            </div>
+                })}
+              </div>
+            )}
           </TabsContent>
 
 
           {/* Details Tab */}
           <TabsContent value="details" className="space-y-4">
-            {Object.values(laneStatusStats || {}).map(lane => {
+            {!isConnected ? (
+              <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Connexion au monitoring en cours…
+                </CardContent>
+              </Card>
+            ) : lanes.length === 0 ? (
+              <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+                <CardContent className="py-12 text-center text-muted-foreground">
+                  Aucune voie disponible.
+                </CardContent>
+              </Card>
+            ) : (
+              lanes.map(lane => {
            
              const filteredEquipment = lane.equipment
                       .filter(e => {
@@ -531,7 +496,7 @@ useEffect(() => {
 
 
               return (
-                <Card key={lane.laneId} className="space-y-4" >
+                <Card key={lane.laneId} className="space-y-4 border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm" >
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <div>
@@ -550,7 +515,7 @@ useEffect(() => {
                       {filteredEquipment.map(equipment => {
                         const Icon = getEquipmentIcon(equipment.type);
                         return (
-                          <Card key={equipment.id} className="relative overflow-hidden">
+                          <Card key={equipment.id} className="relative overflow-hidden border-gray-200/70 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/20 backdrop-blur-sm">
                             <div className={`absolute top-0 left-0 w-1 h-full ${getStatusColor(equipment.status)}`} />
                             <CardHeader className="pb-3">
                               <div className="flex items-start justify-between">
@@ -594,20 +559,26 @@ useEffect(() => {
                   </CardContent>
                 </Card>
               );
-            })}
+              })
+            )}
           </TabsContent>
 
           {/* Incidents Tab */}
           <TabsContent value="incidents" className="space-y-4">
-            <Card>
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
               <CardHeader>
                 <CardTitle>Incidents récents</CardTitle>
                 <CardDescription>Liste des incidents signalés sur les équipements</CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {incidents.map(incident => (
-                    <Card key={incident.id}>
+                {incidents.length === 0 ? (
+                  <div className="py-10 text-center text-muted-foreground">
+                    Aucun incident à afficher.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {incidents.map(incident => (
+                    <Card key={incident.id} className="border-gray-200/70 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/20 backdrop-blur-sm">
                       <CardHeader className="pb-3">
                         <div className="flex items-start justify-between">
                           <div className="space-y-1">
@@ -661,7 +632,8 @@ useEffect(() => {
                       </CardContent>
                     </Card>
                   ))}
-                </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </TabsContent>

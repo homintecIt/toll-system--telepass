@@ -26,8 +26,6 @@ import {
   BarChart3,
 } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
-import { ThemeToggle } from "@/components/ThemeToggle";
-import { LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const iconMap = {
@@ -62,6 +60,14 @@ function SettingsContent() {
   const router = useRouter();
   const { user } = useAuth();
 
+  const roleName = user?.role?.name ?? "";
+  const roleNameLower = roleName.toLowerCase();
+  const accessLabel = roleNameLower.includes("admin")
+    ? "Admin"
+    : roleName
+      ? "Super"
+      : "-";
+
   const menuItems = (user?.role?.menus ?? []).filter((menu) =>
     menu.path.startsWith("/admin")
   );
@@ -75,55 +81,153 @@ function SettingsContent() {
         showBackButton
       />
 
-      <div className="p-8 pt-28">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Modules de Gestion
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300">
-              Accédez rapidement aux différentes sections d'administration
-            </p>
+      <div className="mx-auto w-full max-w-7xl px-6 pb-10 pt-28">
+        <div className="grid gap-6">
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg">Profil</CardTitle>
+                <CardDescription>Compte et accès</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="flex items-start gap-4">
+                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-semibold">
+                    {(user?.fullName || user?.email || "U")
+                      .split(" ")
+                      .map((p) => p[0])
+                      .join("")
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-medium text-gray-900 dark:text-white truncate">
+                      {user?.fullName || "Utilisateur"}
+                    </div>
+                    <div className="text-sm text-muted-foreground truncate">
+                      {user?.email || "-"}
+                    </div>
+                    <div className="mt-2">
+                      <span className="inline-flex items-center rounded-full bg-gray-900/5 dark:bg-white/10 px-3 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">
+                        Rôle: {user?.role?.name || "-"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg">Accès rapides</CardTitle>
+                <CardDescription>Fonctions les plus utilisées</CardDescription>
+              </CardHeader>
+              <CardContent className="grid gap-2">
+                <Button
+                  variant="outline"
+                  className="justify-start bg-white/50 dark:bg-gray-950/20"
+                  onClick={() => router.push("/admin")}
+                >
+                  <LayoutDashboard className="h-4 w-4 mr-2" />
+                  Tableau de bord
+                </Button>
+                <Button
+                  variant="outline"
+                  className="justify-start bg-white/50 dark:bg-gray-950/20"
+                  onClick={() => router.push("/admin/lanes")}
+                >
+                  <Route className="h-4 w-4 mr-2" />
+                  Gestion des voies
+                </Button>
+                <Button
+                  variant="outline"
+                  className="justify-start bg-white/50 dark:bg-gray-950/20"
+                  onClick={() => router.push("/admin/reports")}
+                >
+                  <FileText className="h-4 w-4 mr-2" />
+                  Rapports
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader>
+                <CardTitle className="text-lg">Vue d'ensemble</CardTitle>
+                <CardDescription>Résumé des modules</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-xl border border-gray-200/60 dark:border-gray-800/70 bg-white/60 dark:bg-gray-950/20 p-3">
+                    <div className="text-xs text-muted-foreground">Modules disponibles</div>
+                    <div className="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      {menuItems.length}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-gray-200/60 dark:border-gray-800/70 bg-white/60 dark:bg-gray-950/20 p-3">
+                    <div className="text-xs text-muted-foreground">Accès</div>
+                    <div className="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">
+                      {accessLabel}
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {menuItems.map((menu, index) => {
-              const Icon = getIconComponent(menu.icon);
-              const colors = [
-                "border-l-4 border-l-slate-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900/20 dark:to-gray-800",
-                "border-l-4 border-l-gray-500 bg-gradient-to-r from-gray-50 to-white dark:from-gray-900/20 dark:to-gray-800",
-                "border-l-4 border-l-zinc-500 bg-gradient-to-r from-zinc-50 to-white dark:from-zinc-900/20 dark:to-gray-800",
-                "border-l-4 border-l-neutral-500 bg-gradient-to-r from-neutral-50 to-white dark:from-neutral-900/20 dark:to-gray-800",
-                "border-l-4 border-l-stone-500 bg-gradient-to-r from-stone-50 to-white dark:from-stone-900/20 dark:to-gray-800",
-                "border-l-4 border-l-red-500 bg-gradient-to-r from-red-50 to-white dark:from-red-900/20 dark:to-gray-800",
-                "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
-              ];
-              const colorClass = colors[index % colors.length];
+          <div>
+            <div className="mb-4">
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Modules de gestion
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300">
+                Accédez rapidement aux différentes sections d'administration
+              </p>
+            </div>
 
-              return (
-                <Card
-                  key={menu.path}
-                  className={`cursor-pointer group transform transition-all duration-300 hover:scale-105 hover:shadow-2xl border-0 overflow-hidden ${colorClass} shadow-lg`}
-                  onClick={() => router.push(menu.path)}
-                >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-center space-x-4">
-                      <div className="h-12 w-12 rounded-xl bg-gradient-to-r from-slate-500 to-gray-500 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 text-white">
-                        <Icon className="h-6 w-6" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {menuItems.map((menu, index) => {
+                const Icon = getIconComponent(menu.icon);
+                const accents = [
+                  { ring: "ring-blue-500/20", bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
+                  { ring: "ring-emerald-500/20", bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
+                  { ring: "ring-amber-500/20", bg: "bg-amber-500/10", text: "text-amber-700 dark:text-amber-400" },
+                  { ring: "ring-violet-500/20", bg: "bg-violet-500/10", text: "text-violet-700 dark:text-violet-400" },
+                  { ring: "ring-rose-500/20", bg: "bg-rose-500/10", text: "text-rose-700 dark:text-rose-400" },
+                  { ring: "ring-sky-500/20", bg: "bg-sky-500/10", text: "text-sky-700 dark:text-sky-400" },
+                ];
+                const accent = accents[index % accents.length];
+
+                return (
+                  <Card
+                    key={menu.path}
+                    className="group cursor-pointer overflow-hidden border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl"
+                    onClick={() => router.push(menu.path)}
+                  >
+                    <CardHeader className="pb-2">
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`h-11 w-11 rounded-xl ${accent.bg} ${accent.text} ring-1 ${accent.ring} flex items-center justify-center transition-transform duration-300 group-hover:scale-105`}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <CardTitle className="text-base font-semibold text-gray-900 dark:text-white truncate">
+                            {menu.title}
+                          </CardTitle>
+                          <div className="text-xs text-muted-foreground truncate">
+                            {menu.path}
+                          </div>
+                        </div>
                       </div>
-                      <CardTitle className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-gray-900 dark:group-hover:text-white">
-                        {menu.title}
-                      </CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <CardDescription className="text-gray-600 dark:text-gray-300 group-hover:text-gray-700 dark:group-hover:text-gray-200">
-                      {menu.description}
-                    </CardDescription>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription className="text-gray-600 dark:text-gray-300 line-clamp-2">
+                        {menu.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ProtectedRoute } from "@/components/guards/ProtectedRoute";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,10 +29,10 @@ import {
   DialogTrigger,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Edit, Trash2, Route } from "lucide-react";
+import { Plus, Edit, Trash2, Route, Cpu, Wifi, AlertTriangle } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
-import { Hardware, Lane, Site } from "@/types";
-import { hardwareService, laneService, siteService } from "@/services/apiService";
+import { Hardware, Lane } from "@/types";
+import { hardwareService, laneService } from "@/services/apiService";
 import { toast } from "sonner";
 
 export default function HardwaresPage() {
@@ -60,9 +60,7 @@ function HardwaresContent() {
     status: "",
     port: "",
   });
-/* 
-    const socketRef = useRef<WebSocket | null>(null);
-    const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080"; */
+
 
   useEffect(() => {
     loadHardwares();
@@ -95,46 +93,6 @@ function HardwaresContent() {
 
     loadLanes();
   }, []);
-/* 
-useEffect(() => {
-  let reconnectTimer: NodeJS.Timeout;
-
-    const connect = () => {
-      const ws = new WebSocket(`${API_URL.replace(/^http/, "ws")}/ws/hardware-monitor`);
-      socketRef.current = ws;
-
-      ws.onopen = () => {
-        console.log("WebSocket connecté !");
-        //ws.send("getHardwareStatus");
-      };
-
-      ws.onmessage = (event) => {
-        try {
-          const updatedDevices: Hardware[] = JSON.parse(event.data);
-          setHardwares(updatedDevices);
-          console.log("Mise à jour des matériels via WebSocket :", updatedDevices);
-        } catch (err) {
-          console.error("Erreur JSON WebSocket:", err);
-        }
-      };
-
-      ws.onclose = () => {
-        console.log("WebSocket fermé, reconnexion dans 3s...");
-        reconnectTimer = setTimeout(connect, 5000);
-      };
-
-      ws.onerror = (err) => console.error("WebSocket erreur:", err);
-    };
-
-    connect();
-
-    return () => {
-      socketRef.current?.close();
-      clearTimeout(reconnectTimer);
-    };
-}, []);
- */
-
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -210,6 +168,10 @@ useEffect(() => {
     );
   }
 
+  const onlineCount = hardwares.filter((h) => h.status === "online").length;
+  const offlineCount = hardwares.filter((h) => h.status === "offline").length;
+  const issueCount = hardwares.filter((h) => h.status === "warning" || h.status === "error").length;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
@@ -219,19 +181,18 @@ useEffect(() => {
         showBackButton
       />
 
-      <div className="p-8 pt-28">
-        <div className="max-w-7xl mx-auto">
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Matériel
-            </h2>
-            <p className="text-gray-600 dark:text-gray-300">
-              Gestion des Matériels de voie
-            </p>
-          </div>
+      <div className="mx-auto w-full max-w-7xl px-6 pb-10 pt-28">
+        <div className="grid gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+                Matériels
+              </h2>
+              <p className="text-gray-600 dark:text-gray-300">
+                Gestion des matériels de voie (IP, ports, statut et rattachement)
+              </p>
+            </div>
 
-          <div className="flex items-center justify-between mb-6">
-            <div></div>
             <Dialog
               open={isDialogOpen}
               onOpenChange={(open) => {
@@ -245,7 +206,7 @@ useEffect(() => {
                   Ajouter un matériel
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
                 <DialogHeader>
                   <DialogTitle>
                     {editingHardware ? "Modifier" : "Ajouter"} un matériel
@@ -255,7 +216,7 @@ useEffect(() => {
                   </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit}>
-                  <div className="space-y-4 py-4">
+                  <div className="grid gap-4 py-4 md:grid-cols-2">
                     <div className="space-y-2">
                       <Label htmlFor="name">Nom du matériel</Label>
                       <Input
@@ -267,8 +228,33 @@ useEffect(() => {
                         required
                       />
                     </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor="ip">Adresse ip</Label>
+                      <Label htmlFor="laneId">Voie</Label>
+                      <Select
+                        value={formData.laneId || ""}
+                        onValueChange={(value) =>
+                          setFormData({ ...formData, laneId: value })
+                        }
+                        required
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Sélectionner la voie" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {lanes
+                            .filter((lane) => !!lane.id)
+                            .map((lane) => (
+                              <SelectItem key={lane.id as string} value={lane.id as string}>
+                                {lane.name} {lane.toll ? `( ${lane.toll.name})` : ""}
+                              </SelectItem>
+                            ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="ip">Adresse IP</Label>
                       <Input
                         id="ip"
                         type="text"
@@ -276,13 +262,14 @@ useEffect(() => {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            ip: (e.target.value),
+                            ip: e.target.value,
                           })
                         }
                         required
                       />
                     </div>
-                        <div className="space-y-2">
+
+                    <div className="space-y-2">
                       <Label htmlFor="port">Port</Label>
                       <Input
                         id="port"
@@ -291,31 +278,13 @@ useEffect(() => {
                         onChange={(e) =>
                           setFormData({
                             ...formData,
-                            port: (e.target.value),
+                            port: e.target.value,
                           })
                         }
                         required
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="laneId">Voie</Label>
-                      <Select
-                        value={formData.laneId || ""}
-                        onValueChange={(value) =>
-                          setFormData({ ...formData, laneId: value })
-                        }
-                        required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner la voie" /></SelectTrigger>
-                        <SelectContent>
-                          {lanes.map((lane) => (
-                            <SelectItem key={lane.id} value={lane.id || ""}>
-                              {lane.name} {lane.toll ? `( ${lane.toll.name})` : ""}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="type">Type</Label>
                       <Select
@@ -328,7 +297,7 @@ useEffect(() => {
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Sélectionner" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="computer">Computer</SelectItem>
@@ -337,10 +306,10 @@ useEffect(() => {
                           <SelectItem value="printer">Printer</SelectItem>
                           <SelectItem value="barrier">Barrier</SelectItem>
                           <SelectItem value="autre">Autres</SelectItem>
-
                         </SelectContent>
                       </Select>
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="status">Statut</Label>
                       <Select
@@ -353,7 +322,7 @@ useEffect(() => {
                         }
                       >
                         <SelectTrigger>
-                          <SelectValue />
+                          <SelectValue placeholder="Sélectionner" />
                         </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="online">Active</SelectItem>
@@ -375,103 +344,139 @@ useEffect(() => {
             </Dialog>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {hardwares.map((hardware, index) => {
-              const colors = [
-                "border-l-4 border-l-cyan-500 bg-gradient-to-r from-cyan-50 to-white dark:from-cyan-900/20 dark:to-gray-800",
-                "border-l-4 border-l-blue-500 bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800",
-                "border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800",
-                "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
-                "border-l-4 border-l-sky-500 bg-gradient-to-r from-sky-50 to-white dark:from-sky-900/20 dark:to-gray-800",
-                "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
-              ];
-              const colorClass = colors[index % colors.length];
-
-              const getStatusColor = (status: string) => {
-                switch (status) {
-                  case "online":
-                    return "bg-green-500";
-                  case "offline":
-                    return "bg-red-500";
-                  default:
-                    return "bg-gray-500";
-                }
-              };
-
-              return (
-                <Card
-                  key={hardware.id}
-                  className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
-                >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center space-x-3 text-lg">
-                          {/* <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
-                            {hardware.name}
-                          </div> */}
-                          <span className="text-gray-900 dark:text-white">
-                            {hardware.name}
-                          </span>
-                          <Badge
-                            className={`${getStatusColor(hardware.status)} text-white`}
-                          >
-                            {hardware.status === "online"? "Active": hardware.status === "offline"? "Inactive": hardware.status}
-                          </Badge>
-                        </CardTitle>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Ip : {hardware.ip}
-                        </CardDescription>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Port : {hardware.port}
-                        </CardDescription>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Voie
-                        </p>
-                        <p className="text-lg font-semibold text-gray-900 dark:text-white capitalize">
-                          {hardware.lane?.name} {hardware.lane?.toll ? `( ${hardware.lane?.toll.name})` : ""  }
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Type
-                        </p>
-                        <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {hardware.type === "computer" ? "computer" : hardware.type}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEdit(hardware)}
-                        className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
-                      >
-                        <Edit className="h-4 w-4 mr-1" />
-                        Modifier
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleDelete(hardware.id)}
-                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
-                      >
-                        <Trash2 className="h-4 w-4 mr-1" />
-                        Supprimer
-                      </Button>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Matériels actifs</CardTitle>
+                  <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                    <Wifi className="h-4 w-4" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{onlineCount}</div>
+                <p className="text-xs text-muted-foreground mt-1">Statut online</p>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Hors ligne</CardTitle>
+                  <div className="rounded-lg bg-rose-500/10 p-2 text-rose-600 dark:text-rose-400">
+                    <Cpu className="h-4 w-4" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{offlineCount}</div>
+                <p className="text-xs text-muted-foreground mt-1">Statut offline</p>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm font-medium text-muted-foreground">Alertes</CardTitle>
+                  <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
+                    <AlertTriangle className="h-4 w-4" />
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{issueCount}</div>
+                <p className="text-xs text-muted-foreground mt-1">warning / error</p>
+              </CardContent>
+            </Card>
           </div>
+
+          {hardwares.length === 0 ? (
+            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+              <CardContent className="py-14 text-center text-muted-foreground">
+                Aucun matériel trouvé.
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {hardwares.map((hardware) => {
+                const getStatusColor = (status: string) => {
+                  switch (status) {
+                    case "online":
+                      return "bg-emerald-500";
+                    case "offline":
+                      return "bg-rose-500";
+                    case "warning":
+                      return "bg-amber-500";
+                    case "error":
+                      return "bg-red-600";
+                    case "maintenance":
+                      return "bg-blue-600";
+                    default:
+                      return "bg-gray-500";
+                  }
+                };
+
+                return (
+                  <Card
+                    key={hardware.id}
+                    className="group border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <CardTitle className="flex items-center gap-2 text-base">
+                            <span className="truncate">{hardware.name}</span>
+                            <Badge className={`${getStatusColor(hardware.status)} text-white`}>
+                              {hardware.status === "online" ? "Active" : hardware.status === "offline" ? "Inactive" : hardware.status}
+                            </Badge>
+                          </CardTitle>
+                          <CardDescription className="mt-1 text-gray-600 dark:text-gray-300">
+                            IP: {hardware.ip} • Port: {hardware.port}
+                          </CardDescription>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Voie</p>
+                          <p className="mt-1 font-semibold text-gray-900 dark:text-white">
+                            {hardware.lane?.name} {hardware.lane?.toll ? `( ${hardware.lane?.toll.name})` : ""}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Type</p>
+                          <p className="mt-1 font-semibold text-gray-900 dark:text-white">
+                            {hardware.type}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex gap-2 border-t border-gray-200/70 dark:border-gray-800/80 pt-4">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEdit(hardware)}
+                          className="flex-1 bg-white/60 dark:bg-gray-950/20 border-gray-200 dark:border-gray-700"
+                        >
+                          <Edit className="h-4 w-4 mr-1" />
+                          Modifier
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDelete(hardware.id)}
+                          className="flex-1 bg-red-50 hover:bg-red-100 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400"
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Supprimer
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
