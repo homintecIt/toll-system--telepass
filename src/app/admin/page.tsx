@@ -20,10 +20,18 @@ import {
   Cpu,
   Zap
 } from 'lucide-react';
-import { DashboardStats, LaneStatus } from '@/types';
-import { dashboardService, laneService } from '@/services/apiService';
+import { LaneStatus } from '@/types';
+import { laneService } from '@/services/apiService';
 import { useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
+
+interface DashboardStatsFromLanes {
+  totalRevenue: number;
+  totalTransactions: number;
+  activeLanes: number;
+  activeCashiers: number;
+  totalCashiers: number;
+}
 
 export default function AdminDashboard() {
   return (
@@ -36,11 +44,10 @@ export default function AdminDashboard() {
 function DashboardContent() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
-  const [statsReelTime, setStatsReelTime] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [statsTime, setStatsTime] = useState<DashboardStatsFromLanes | null>(null);
 
   useEffect(() => {
     loadData();
@@ -53,21 +60,50 @@ function DashboardContent() {
 
   const loadData = async () => {
     try {
-      const [statsData, lanesData] = await Promise.all([
-        dashboardService.getStats(),
-       /// dashboardService.getStatsReelTime(),
+      const [ lanesData] = await Promise.all([
         laneService.getLaneStatus(),
       ]);
-      setStats(statsData);
       setLaneStatuses(lanesData);
-    ///setStatsReelTime(statsReelTime);
-
-      
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    getStatsTime();
+  }, [laneStatuses]);
+
+  const getStatsTime = () => {
+    const totalRevenue = laneStatuses.reduce((sum, t) => sum + (t.todayRevenue || 0), 0);
+    const totalTransactions = laneStatuses.reduce((sum, t) => sum + (t.todayTransactions || 0), 0);
+    const activeLanes = laneStatuses.filter((l) => l.status === 'online').length;
+
+    const cashiers = laneStatuses
+      .map((l) => l.currentCashier?.id)
+      .filter((v): v is string => Boolean(v));
+
+    const totalCashiers = new Set(cashiers).size;
+    const activeCashiers = totalCashiers;
+
+    const nextStats: DashboardStatsFromLanes = {
+      totalRevenue,
+      totalTransactions,
+      activeLanes,
+      activeCashiers,
+      totalCashiers
+    };
+
+    setStatsTime(nextStats);
+  };
+
+  const derivedStats: DashboardStatsFromLanes = statsTime || {
+    totalRevenue: 0,
+    totalTransactions: 0,
+    activeLanes: 0,
+    activeCashiers: 0,
+    totalCashiers: 0
   };
 
   const handleLogout = () => {
@@ -145,7 +181,7 @@ function DashboardContent() {
                 <div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Recette du Jour</p>
                   <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                    {stats?.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} <span className="text-base font-normal text-gray-500 dark:text-gray-400">CFA</span>
+                    {derivedStats.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} <span className="text-base font-normal text-gray-500 dark:text-gray-400">CFA</span>
                   </h3>
                 </div>
                 <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shadow-inner">
@@ -174,11 +210,11 @@ function DashboardContent() {
                 <div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Transactions Aujourd'hui</p>
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {stats?.totalTransactions.toLocaleString('fr-FR')}
+                    {derivedStats.totalTransactions.toLocaleString('fr-FR')}
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Moyenne: {stats && stats.totalTransactions > 0 
-                      ? (stats.totalRevenue / stats.totalTransactions).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
+                    Moyenne: {derivedStats.totalTransactions > 0 
+                      ? (derivedStats.totalRevenue / derivedStats.totalTransactions).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })
                       : '0'} CFA
                   </p>
                 </div>
@@ -191,7 +227,7 @@ function DashboardContent() {
                   <div 
                     className="h-full bg-gradient-to-r from-emerald-500 to-teal-500 transition-all duration-1000" 
                     style={{ 
-                      width: `${Math.min(100, (stats?.totalTransactions || 0) / 1000 * 100)}%` 
+                      width: `${Math.min(100, (derivedStats.totalTransactions || 0) / 1000 * 100)}%` 
                     }}
                   />
                 </div>
@@ -210,8 +246,8 @@ function DashboardContent() {
                 <div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Voies Actives</p>
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    <span className={stats?.activeLanes === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}>
-                      {stats?.activeLanes}
+                    <span className={derivedStats.activeLanes === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-gray-900 dark:text-white'}>
+                      {derivedStats.activeLanes}
                     </span>
                     <span className="text-base font-normal text-gray-500 dark:text-gray-400 ml-1">
                       / {laneStatuses.length} total
@@ -222,12 +258,12 @@ function DashboardContent() {
                       <div 
                         className="h-full bg-gradient-to-r from-amber-500 to-orange-500 transition-all duration-1000" 
                         style={{ 
-                          width: `${(stats?.activeLanes || 0) / (laneStatuses.length || 1) * 100}%` 
+                          width: `${(derivedStats.activeLanes || 0) / (laneStatuses.length || 1) * 100}%` 
                         }}
                       />
                     </div>
                     <p className="mt-1 text-xs text-right text-gray-500 dark:text-gray-400">
-                      {Math.round((stats?.activeLanes || 0) / (laneStatuses.length || 1) * 100)}% des voies actives
+                      {Math.round((derivedStats.activeLanes || 0) / (laneStatuses.length || 1) * 100)}% des voies actives
                     </p>
                   </div>
                 </div>
@@ -246,9 +282,9 @@ function DashboardContent() {
                 <div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Caissiers en Service</p>
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
-                    {stats?.activeVacations}
+                    {derivedStats.activeCashiers}
                     <span className="text-base font-normal text-gray-500 dark:text-gray-400 ml-1">
-                      / {stats?.totalCashiers || 0} au total
+                      / {derivedStats.totalCashiers || 0} au total
                     </span>
                   </h3>
                   <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
@@ -260,12 +296,12 @@ function DashboardContent() {
                 </div>
               </div>
               <div className="mt-4 flex -space-x-2">
-                {[1, 2, 3, 4].slice(0, stats?.activeVacations || 0).map((_, i) => (
+                {[1, 2, 3, 4].slice(0, derivedStats.activeCashiers || 0).map((_, i) => (
                   <div key={i} className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 border-2 border-white dark:border-gray-800 shadow-sm flex items-center justify-center text-white text-xs font-bold">
                     {i + 1}
                   </div>
                 ))}
-                {(stats?.activeVacations || 0) === 0 && (
+                {(derivedStats.activeCashiers || 0) === 0 && (
                   <div className="text-xs text-gray-500 dark:text-gray-400 italic">
                     Aucun caissier actif
                   </div>
