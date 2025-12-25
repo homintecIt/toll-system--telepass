@@ -6,10 +6,16 @@ import { Button } from '@/components/ui/button';
 import { ArrowLeft, AlertCircle, Clock, CheckCircle, XCircle, AlertTriangle, Route, DollarSign, Activity, Users, MapPin, Wrench, History, FileWarning } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
 import { laneService } from '@/services/apiService';
 import { AdminTopBar } from '@/components/admin/AdminTopBar';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from 'sonner';
 
 type LaneStatus = 'online' | 'offline' | 'maintenance' | 'error';
 
@@ -30,6 +36,27 @@ interface LaneDetails {
   errorCount: number;
 }
 
+type LaneHistoryEventType = 'status_change' | 'maintenance' | 'report';
+
+interface LaneHistoryEvent {
+  id: string;
+  at: string;
+  type: LaneHistoryEventType;
+  title: string;
+  details?: string;
+  status?: LaneStatus;
+}
+
+type LaneErrorSeverity = 'low' | 'medium' | 'high';
+
+interface LaneErrorLogItem {
+  id: string;
+  at: string;
+  title: string;
+  description?: string;
+  severity: LaneErrorSeverity;
+}
+
 export default function LaneDetailsPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -37,6 +64,19 @@ export default function LaneDetailsPage() {
   const [lane, setLane] = useState<LaneDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [errorsOpen, setErrorsOpen] = useState(false);
+  const [maintenanceOpen, setMaintenanceOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+
+  const [historyEvents, setHistoryEvents] = useState<LaneHistoryEvent[]>([]);
+  const [errorLogs, setErrorLogs] = useState<LaneErrorLogItem[]>([]);
+
+  const [maintenanceReason, setMaintenanceReason] = useState('');
+  const [reportTitle, setReportTitle] = useState('');
+  const [reportSeverity, setReportSeverity] = useState<LaneErrorSeverity>('medium');
+  const [reportDescription, setReportDescription] = useState('');
 
   // Fonction pour formater les dates
   const formatDate = (dateString: string) => {
@@ -51,15 +91,100 @@ export default function LaneDetailsPage() {
   };
 
   // Fonction pour simuler la mise à jour de l'état
-  const updateLaneStatus = (newStatus: LaneStatus) => {
-    if (!lane) return;
-    
-    setLane({
-      ...lane,
-      status: newStatus,
-      lastActive: new Date().toISOString(),
-      errorCount: newStatus === 'error' ? lane.errorCount + 1 : lane.errorCount
+  const updateLaneStatus = (newStatus: LaneStatus, details?: string) => {
+    setLane((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        status: newStatus,
+        lastActive: new Date().toISOString(),
+        errorCount: newStatus === 'error' ? prev.errorCount + 1 : prev.errorCount
+      };
     });
+
+    setHistoryEvents((prev) => [
+      {
+        id: `h-${Date.now()}`,
+        at: new Date().toISOString(),
+        type: newStatus === 'maintenance' ? 'maintenance' : 'status_change',
+        title:
+          newStatus === 'online'
+            ? 'Voie remise en ligne'
+            : newStatus === 'maintenance'
+              ? 'Voie mise en maintenance'
+              : newStatus === 'error'
+                ? 'Voie en anomalie'
+                : 'Voie hors ligne',
+        details,
+        status: newStatus
+      },
+      ...prev
+    ]);
+  };
+
+  const getSeverityBadge = (severity: LaneErrorSeverity) => {
+    if (severity === 'high') return <Badge className="bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300">Critique</Badge>;
+    if (severity === 'medium') return <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">Moyenne</Badge>;
+    return <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-800/50 dark:text-gray-300">Faible</Badge>;
+  };
+
+  const submitMaintenance = () => {
+    updateLaneStatus('maintenance', maintenanceReason.trim() || undefined);
+    setMaintenanceReason('');
+    setMaintenanceOpen(false);
+    toast.success('La voie a été mise en maintenance');
+  };
+
+  const submitBackOnline = () => {
+    updateLaneStatus('online');
+    setMaintenanceOpen(false);
+    toast.success('La voie a été remise en ligne');
+  };
+
+  const submitReport = () => {
+    const title = reportTitle.trim();
+    if (!title) {
+      toast.error('Veuillez saisir un titre');
+      return;
+    }
+
+    const item: LaneErrorLogItem = {
+      id: `e-${Date.now()}`,
+      at: new Date().toISOString(),
+      title,
+      description: reportDescription.trim() || undefined,
+      severity: reportSeverity
+    };
+
+    setErrorLogs((prev) => [item, ...prev]);
+    setHistoryEvents((prev) => [
+      {
+        id: `h-${Date.now()}-r`,
+        at: new Date().toISOString(),
+        type: 'report',
+        title: 'Problème signalé',
+        details: `${title}${reportDescription.trim() ? ` — ${reportDescription.trim()}` : ''}`
+      },
+      ...prev
+    ]);
+
+    setLane((prev) => {
+      if (!prev) return prev;
+      const shouldSetError = reportSeverity === 'high';
+      return {
+        ...prev,
+        status: shouldSetError ? 'error' : prev.status,
+        lastActive: new Date().toISOString(),
+        errorCount: prev.errorCount + 1
+      };
+    });
+
+    setReportTitle('');
+    setReportSeverity('medium');
+    setReportDescription('');
+    setReportOpen(false);
+
+    toast.success('Problème enregistré');
   };
 
   useEffect(() => {
@@ -88,6 +213,39 @@ export default function LaneDetailsPage() {
         };
         
         setLane(mockLane);
+
+        setHistoryEvents([
+          {
+            id: 'h-1',
+            at: new Date(Date.now() - 1000 * 60 * 80).toISOString(),
+            type: 'status_change',
+            title: 'Voie mise en service',
+            details: 'Démarrage du service',
+            status: 'online'
+          },
+          {
+            id: 'h-2',
+            at: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
+            type: 'maintenance',
+            title: 'Maintenance préventive',
+            details: 'Contrôle routine',
+            status: 'maintenance'
+          }
+        ]);
+
+        setErrorLogs(
+          mockLane.errorCount > 0
+            ? [
+                {
+                  id: 'e-1',
+                  at: new Date(Date.now() - 1000 * 60 * 25).toISOString(),
+                  title: 'Anomalie capteur',
+                  description: 'Lecture intermittente détectée',
+                  severity: 'medium'
+                }
+              ]
+            : []
+        );
         setLoading(false);
       } catch (err) {
         console.error('Erreur lors du chargement des détails de la voie:', err);
@@ -429,11 +587,11 @@ export default function LaneDetailsPage() {
                     </div>
 
                     <div className="mt-4 grid gap-2">
-                      <Button variant="outline" size="sm" className="justify-start">
+                      <Button variant="outline" size="sm" className="justify-start" onClick={() => setHistoryOpen(true)}>
                         <History className="h-4 w-4 mr-2" />
                         Voir l'historique
                       </Button>
-                      <Button variant="outline" size="sm" className="justify-start">
+                      <Button variant="outline" size="sm" className="justify-start" onClick={() => setErrorsOpen(true)}>
                         <FileWarning className="h-4 w-4 mr-2" />
                         Journal des erreurs
                       </Button>
@@ -442,6 +600,7 @@ export default function LaneDetailsPage() {
                           variant="outline"
                           size="sm"
                           className="justify-start text-amber-700 border-amber-200 hover:bg-amber-50 dark:text-amber-400 dark:border-amber-900/60 dark:hover:bg-amber-900/20"
+                          onClick={() => setMaintenanceOpen(true)}
                         >
                           <Wrench className="h-4 w-4 mr-2" />
                           Mettre en maintenance
@@ -451,6 +610,7 @@ export default function LaneDetailsPage() {
                           variant="outline"
                           size="sm"
                           className="justify-start text-emerald-700 border-emerald-200 hover:bg-emerald-50 dark:text-emerald-400 dark:border-emerald-900/60 dark:hover:bg-emerald-900/20"
+                          onClick={() => setMaintenanceOpen(true)}
                         >
                           <CheckCircle className="h-4 w-4 mr-2" />
                           Mettre en ligne
@@ -460,6 +620,7 @@ export default function LaneDetailsPage() {
                         variant="outline"
                         size="sm"
                         className="justify-start text-red-700 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-900/60 dark:hover:bg-red-900/20"
+                        onClick={() => setReportOpen(true)}
                       >
                         <AlertCircle className="h-4 w-4 mr-2" />
                         Signaler un problème
@@ -472,6 +633,190 @@ export default function LaneDetailsPage() {
           </Card>
         </div>
       </div>
+
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Historique de la voie</DialogTitle>
+            <DialogDescription>
+              Événements récents (statuts, maintenance, signalements).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 max-h-[55vh] overflow-auto pr-2">
+            {historyEvents.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                Aucun événement à afficher.
+              </div>
+            ) : (
+              historyEvents.map((evt) => (
+                <div key={evt.id} className="rounded-xl border border-gray-200/70 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/20 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-foreground truncate">{evt.title}</div>
+                      {evt.details ? (
+                        <div className="text-sm text-muted-foreground mt-1">{evt.details}</div>
+                      ) : null}
+                    </div>
+                    <div className="text-xs text-muted-foreground whitespace-nowrap">{formatDate(evt.at)}</div>
+                  </div>
+                  {evt.status ? (
+                    <div className="mt-3">{getStatusBadge(evt.status).badge}</div>
+                  ) : null}
+                </div>
+              ))
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setHistoryOpen(false)}>
+              Fermer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={errorsOpen} onOpenChange={setErrorsOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Journal des erreurs</DialogTitle>
+            <DialogDescription>
+              Liste des anomalies et signalements enregistrés pour cette voie.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3 max-h-[55vh] overflow-auto pr-2">
+            {errorLogs.length === 0 ? (
+              <div className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
+                Aucun incident enregistré.
+              </div>
+            ) : (
+              errorLogs.map((e) => (
+                <div key={e.id} className="rounded-xl border border-gray-200/70 dark:border-gray-800/80 bg-white/60 dark:bg-gray-950/20 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <div className="font-medium text-foreground truncate">{e.title}</div>
+                        {getSeverityBadge(e.severity)}
+                      </div>
+                      {e.description ? (
+                        <div className="text-sm text-muted-foreground mt-1">{e.description}</div>
+                      ) : null}
+                    </div>
+                    <div className="text-xs text-muted-foreground whitespace-nowrap">{formatDate(e.at)}</div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setErrorsOpen(false)}>
+              Fermer
+            </Button>
+            <Button onClick={() => { setErrorsOpen(false); setReportOpen(true); }}>
+              Nouveau signalement
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={maintenanceOpen} onOpenChange={setMaintenanceOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{lane.status === 'online' ? 'Mettre en maintenance' : 'Remettre en ligne'}</DialogTitle>
+            <DialogDescription>
+              {lane.status === 'online'
+                ? 'La voie sera marquée comme indisponible pendant l’intervention.'
+                : 'La voie repassera en statut en ligne.'}
+            </DialogDescription>
+          </DialogHeader>
+
+          {lane.status === 'online' ? (
+            <div className="grid gap-2">
+              <Label htmlFor="maintenanceReason">Motif (optionnel)</Label>
+              <Input
+                id="maintenanceReason"
+                value={maintenanceReason}
+                onChange={(e) => setMaintenanceReason(e.target.value)}
+                placeholder="Ex: Maintenance préventive / Remplacement lecteur RFID..."
+              />
+            </div>
+          ) : null}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setMaintenanceOpen(false)}>
+              Annuler
+            </Button>
+            {lane.status === 'online' ? (
+              <Button onClick={submitMaintenance}>
+                Confirmer
+              </Button>
+            ) : (
+              <Button onClick={submitBackOnline}>
+                Confirmer
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={reportOpen} onOpenChange={setReportOpen}>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Signaler un problème</DialogTitle>
+            <DialogDescription>
+              Enregistre un incident (et passe la voie en erreur si la sévérité est critique).
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4">
+            <div className="grid gap-2">
+              <Label htmlFor="reportTitle">Titre</Label>
+              <Input
+                id="reportTitle"
+                value={reportTitle}
+                onChange={(e) => setReportTitle(e.target.value)}
+                placeholder="Ex: Badge non reconnu / Barrière bloquée..."
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label>Sévérité</Label>
+              <Select value={reportSeverity} onValueChange={(v) => setReportSeverity(v as LaneErrorSeverity)}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Sélectionner" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="low">Faible</SelectItem>
+                  <SelectItem value="medium">Moyenne</SelectItem>
+                  <SelectItem value="high">Critique</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="reportDescription">Description (optionnel)</Label>
+              <Textarea
+                id="reportDescription"
+                value={reportDescription}
+                onChange={(e) => setReportDescription(e.target.value)}
+                placeholder="Décris le contexte, l’heure, les symptômes, etc."
+                className="min-h-[120px]"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setReportOpen(false)}>
+              Annuler
+            </Button>
+            <Button onClick={submitReport}>
+              Enregistrer
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

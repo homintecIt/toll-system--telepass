@@ -1101,6 +1101,32 @@ export const dashboardService = {
       revenueByHour,
     };
   },
+
+    async getStatsReelTime(): Promise<any> {
+     const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
+    try{
+
+        const response = await fetch(`${API_URL}/api/realtime-revenue`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      return response;
+
+    } catch (error) {
+    if (error instanceof Error) {
+      throw error;
+    }
+    throw new Error("Erreur de connexion");
+  }
+
+  },
 };
 
 // Report Service

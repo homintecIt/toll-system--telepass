@@ -38,6 +38,7 @@ function DashboardContent() {
   const router = useRouter();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
+  const [statsReelTime, setStatsReelTime] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
 
@@ -54,10 +55,14 @@ function DashboardContent() {
     try {
       const [statsData, lanesData] = await Promise.all([
         dashboardService.getStats(),
+       /// dashboardService.getStatsReelTime(),
         laneService.getLaneStatus(),
       ]);
       setStats(statsData);
       setLaneStatuses(lanesData);
+    ///setStatsReelTime(statsReelTime);
+
+      
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {
