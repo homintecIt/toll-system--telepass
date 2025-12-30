@@ -1168,7 +1168,7 @@ function BoothContent() {
            
             <div className="grid grid-cols-2 gap-2">
               <Card className="border-2 border-gradient-to-r from-green-400 to-blue-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-green-600 via-blue-600 to-green-800 py-1 rounded-t-lg border-b border-green-300 dark:border-green-700">
+                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <CheckCircle className="h-4 w-4" />
                     <span>Dernière Transaction Validée</span>
@@ -1442,7 +1442,7 @@ function BoothContent() {
 
 
             <Card className="border-2 border-gradient-to-r from-blue-400 to-purple-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mt-[10px]">
-              <CardHeader className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 py-2 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+              <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                 <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-3">
                   <CreditCard className="h-4 w-4" />
                   <span>Mode de paiement</span>
