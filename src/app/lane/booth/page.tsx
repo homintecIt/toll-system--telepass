@@ -635,7 +635,6 @@ function BoothContent() {
       console.error("Error processing transaction:", error);
     }
   };
-
   const syncLocalTransactions = async () => {
     if (!isUp) return;
     try {
