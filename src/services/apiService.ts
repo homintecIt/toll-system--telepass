@@ -977,6 +977,8 @@ export const transactionService = {
       plateNumber: data.paymentMethod,
       imageUrl: "",
       status: data.status,
+      autoDetectCategoryId: data.autoDetectCategoryId,
+      mode: data.mode,
       timestamp: data.timestamp,
     };
 

@@ -136,7 +136,8 @@ export interface Transaction {
   paymentMethod: "cash" | "card" | "exonore" | "gopass";
   mode: "automatic" | "manual";
   vehicleDetection?: VehicleDetection;
-  plate?: string;
+  autoDetectCategoryId?: string | null;
+  plate?: string | null;
   ticketNumber: string;
   status: "completed" | "cancelled" | "pending";
   timestamp: Date;
