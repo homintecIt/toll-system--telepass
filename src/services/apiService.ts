@@ -964,7 +964,7 @@ export const transactionService = {
     return res.json();
   },
 
-  async create(
+    async create(
     data: Omit<Transaction, "id" | "createdAt" | "ticketNumber">
   ): Promise<Transaction> {
     const body = {
@@ -975,11 +975,11 @@ export const transactionService = {
       amount: data.amount,
       paymentMethod: data.paymentMethod,
       plateNumber: data.paymentMethod,
-      imageUrl: "",
+      imageUrl: data.imageUrl,
       status: data.status,
-      autoDetectCategoryId: data.autoDetectCategoryId,
       mode: data.mode,
       timestamp: data.timestamp,
+      autoDetectCategoryId: data.autoDetectCategoryId
     };
 
     const urlMode = data.mode == "automatic" ? "auto" : "manual";
