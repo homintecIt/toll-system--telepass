@@ -47,7 +47,7 @@ function DashboardContent() {
   const [laneStatuses, setLaneStatuses] = useState<LaneStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
-
+  const [statsTime, setStatsTime] = useState<DashboardStatsFromLanes | null>(null);
   useEffect(() => {
     loadData();
     const timer = setInterval(() => {
