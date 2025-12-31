@@ -175,20 +175,12 @@ function BoothContent() {
   } | null>(null);
   let vehicleDetection;
   const [detect, setDetect] = useState(false);
+  const [detectAction, setDetectAction] = useState<
+    "true" | "false" | null
+  >(null);
 
   const [currentVehicle, setCurrentVehicle] =
     useState<VehicleDetections | null>(null);
-
-  const warningContent = (() => {
-    switch (true) {
-      case !selectedCategory:
-        return "!";
-      case !detect:
-        return "!";
-      default:
-        return null;
-    }
-  })();
 
   const loadData = async () => {
     try {
@@ -261,7 +253,7 @@ function BoothContent() {
             );
             return;
           }
-          console.log("🚘 Véhicule reçu :", vehicleData);
+          console.log("🚘 Véhicule reçu:", vehicleData);
           /// setVehicleDetections((prevVehicles) => [
           // ...prevVehicles,
           // vehicleData,
@@ -363,36 +355,38 @@ function BoothContent() {
     if (vehicleDetections.length === 0) {
       setCurrentVehicle(null);
       setDetect(false);
+      setDetectAction("false");
       return;
     }
 
     const last = vehicleDetections[0];
     setCurrentVehicle(last);
     infoScreenValidationAlls(last);
+    setDetect(true);
+    setDetectAction("true");
   }, [vehicleDetections]);
 
-  const getLastVehicleInQueue = () => {
-    if (vehicleDetections.length > 0) {
-      vehicleDetection = vehicleDetections[0];
-      infoScreenValidationAlls(vehicleDetection);
-      console.log(" Véhicule actuel dans la queue:", vehicleDetection);
-    } else {
-      vehicleDetection = null;
-    }
-  };
-
+ 
   const handleVehicleClassification = (vehicle: VehicleDetections) => {
     const sessionData = localStorage.getItem("session");
     const sessions = sessionData ? JSON.parse(sessionData) : null;
-    if (mode !== "automatic") return;
-    if (vehicle.device == sessions?.laneName) {
+    if (mode !== "automatic") {
+      console.log("okokok automatic",detect);
+      return;
+    }
+
+    if (vehicle.device === sessions?.laneName) {
       /// console.log("Handling vehicle:", vehicle);
-      setDetect(true);
       // ✅ MISE À JOUR IMMUTABLE
+      console.log("Setting detectAction to true for device:", vehicle.device, "expected:", sessions?.laneName);
+      setDetectAction("true");
+
       setVehicleDetections((prev) => [vehicle, ...prev]);
       ////saveVehiclesToStorage();
       /// getLastVehicleInQueue();
     }
+      console.log("okokok +++++++",detectAction)
+
   };
 
   useEffect(() => {
@@ -525,20 +519,20 @@ function BoothContent() {
 
   const updateLastVehicleInQueue = () => {
     setVehicleDetections((prev) => {
-         console.log("okookok +++++++++++llllllllllllllll!", prev)
+      console.log("okookok +++++++++++llllllllllllllll!", prev)
 
       if (prev.length === 0) {
         setCurrentVehicle(null);
-         setDetect(false);
+        setDetect(false);
 
-         console.log("okookok +++++++++++ decte", detect)
+        console.log("okookok +++++++++++ decte", detect)
         return prev;
       }
 
       const updated = prev.slice(1);
       setDetect(true);
       setCurrentVehicle(updated.length > 0 ? updated[0] : null);
-         console.log("okookok +++++++++++lllllllllllllokokokokokol!", prev)
+      console.log("okookok +++++++++++lllllllllllllokokokokokol!", prev)
 
       return updated;
     });
@@ -549,8 +543,11 @@ function BoothContent() {
 
     try {
       const category = categories.find((c) => c.id === categoryId);
-      const categoryDetect = categories.find((c) => c.label === infoScreenValidation.vehicleBase64);
-
+      let categoryDetect = categories.find((c) => c.label === infoScreenValidation.vehicleClass);
+    
+      
+      console.log("okokokok", categoryDetect?.id)
+      console.log("xxxxxxx", infoScreenValidation.name);
       if (!category) return;
 
       if (isUp) {
@@ -564,6 +561,10 @@ function BoothContent() {
           mode: mode === "mixed" ? "manual" : mode,
           status: "completed",
           timestamp: new Date(),
+          autoDetectCategoryId: infoScreenValidation?.vehicleClass ? categoryDetect?.id : null,
+          imageUrl: infoScreenValidation?.vehicleBase64,
+
+
         });
       } else {
         const body = {
@@ -576,31 +577,32 @@ function BoothContent() {
           mode: mode === "mixed" ? "manual" : mode,
           status: "completed",
           plateNumber: "",
-          imageUrl: "",
+          autoDetectCategoryId: infoScreenValidation?.vehicleClass ? categoryDetect?.id : null,
+          imageUrl: infoScreenValidation?.vehicleBase64,
           ticketNumber: uuidv4(),
           timestamp: new Date(),
         };
 
         const passage = await SafePassageStore.addPending(body);
-      /*   await fetch("/api/local", {
-          headers: {
-            "Content-Type": "application/json",
-          },
-          method: "POST",
-          body: JSON.stringify({
-            laneId: vacation.lane?.id,
-            cashierId: vacation.caissier?.id,
-            vacationId: vacation.id,
-            vehicleCategoryId: category.id,
-            amount: category.amount,
-            paymentMethod: "cash",
-            mode: mode === "mixed" ? "manual" : mode,
-            status: "completed",
-            plateNumber: "",
-            imageUrl: "",
-            ticketNumber: uuidv4(),
-          })
-        }); */
+        /*   await fetch("/api/local", {
+            headers: {
+              "Content-Type": "application/json",
+            },
+            method: "POST",
+            body: JSON.stringify({
+              laneId: vacation.lane?.id,
+              cashierId: vacation.caissier?.id,
+              vacationId: vacation.id,
+              vehicleCategoryId: category.id,
+              amount: category.amount,
+              paymentMethod: "cash",
+              mode: mode === "mixed" ? "manual" : mode,
+              status: "completed",
+              plateNumber: "",
+              imageUrl: "",
+              ticketNumber: uuidv4(),
+            })
+          }); */
 
       }
 
@@ -617,11 +619,22 @@ function BoothContent() {
         amount: category.amount,
         timestamp: new Date(),
       });
+      setInfoScreenValidation({
+        price: null,
+        type: null,
+        name: null,
+        essieux: null,
+        essieuxCapter: null,
+        categorieCapter: null,
+        vehicleBase64: null,
+        plaque: null,
+        plaqueBase64: null,
+        vehicleClass: null,
+      });
     } catch (error) {
       console.error("Error processing transaction:", error);
     }
   };
-
   const syncLocalTransactions = async () => {
     if (!isUp) return;
     try {
@@ -820,7 +833,7 @@ function BoothContent() {
               className="shadow-sm self-start sm:self-auto"
             >
               {vacation?.lane?.status === "open" ||
-              vacation?.status === "active"
+                vacation?.status === "active"
                 ? "Actif"
                 : "Fermé"}
             </Badge>
@@ -1081,7 +1094,7 @@ function BoothContent() {
                             <img
                               src={
                                 "data:image/jpeg;base64," +
-                                  infoScreenValidation?.vehicleBase64 || ""
+                                infoScreenValidation?.vehicleBase64 || ""
                               }
                               alt="Vehicle"
                               className="w-full h-70 object-cover rounded-lg shadow-lg border border-gray-200 dark:border-gray-700"
@@ -1111,14 +1124,14 @@ function BoothContent() {
                           <p className="text-center text-lg font-bold text-gray-800 dark:text-gray-200">
                             {selectedCategory
                               ? categories.find((c) => c.id === selectedCategory)
-                                  ?.label
+                                ?.label
                               : detect
-                                ? infoScreenValidation.type
+                                ? infoScreenValidation.vehicleClass
                                 : ""}
                           </p>
                           <p className="text-xl font-bold text-red-500 text-center">
-                          {selectedCategory ? " " : detect ? " " : "!"}
-                        </p>
+                            {selectedCategory ? " " : detect ? " " : "!"}
+                          </p>
                         </div>
                       </div>
 
@@ -1130,14 +1143,14 @@ function BoothContent() {
                           <p className="text-center text-lg font-bold text-green-600 dark:text-green-400">
                             {selectedCategory
                               ? categories.find((c) => c.id === selectedCategory)
-                                  ?.amount + " FCFA"
+                                ?.amount + " FCFA"
                               : detect
                                 ? infoScreenValidation.price + " FCFA"
                                 : ""}
                           </p>
-                         <p className="text-xl font-bold text-red-500 text-center">
-                          {selectedCategory ? " " : detect ? " " : "!"}
-                        </p>
+                          <p className="text-xl font-bold text-red-500 text-center">
+                            {selectedCategory ? " " : detect ? " " : "!"}
+                          </p>
                         </div>
                       </div>
 
@@ -1165,10 +1178,10 @@ function BoothContent() {
               </CardContent>
             </Card>
 
-           
+
             <div className="grid grid-cols-2 gap-2">
               <Card className="border-2 border-gradient-to-r from-green-400 to-blue-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-green-600 via-blue-600 to-green-800 py-1 rounded-t-lg border-b border-green-300 dark:border-green-700">
+                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <CheckCircle className="h-4 w-4" />
                     <span>Dernière Transaction Validée</span>
@@ -1186,7 +1199,7 @@ function BoothContent() {
                           <div className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-gray-700/80 rounded-md p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
                             <div className="h-5 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-sm">
                               {lastValidatedTransaction.category.axle &&
-                              lastValidatedTransaction.category.axle <= 2 ? (
+                                lastValidatedTransaction.category.axle <= 2 ? (
                                 <Car className="h-3 w-3 text-blue-600" />
                               ) : (
                                 <Truck className="h-3 w-3 text-purple-600" />
@@ -1300,7 +1313,7 @@ function BoothContent() {
           <div className="space-y-0.5">
 
 
- <div className="flex gap-6">
+            <div className="flex gap-6">
               <Button
                 disabled={type === "manual"}
                 size={emergencyMode ? "lg" : "lg"}
@@ -1442,7 +1455,7 @@ function BoothContent() {
 
 
             <Card className="border-2 border-gradient-to-r from-blue-400 to-purple-400 dark:border-blue-800 shadow-xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm mt-[10px]">
-              <CardHeader className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 py-2 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+              <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                 <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-3">
                   <CreditCard className="h-4 w-4" />
                   <span>Mode de paiement</span>
@@ -1454,7 +1467,7 @@ function BoothContent() {
                   {/* CASH */}
                   <Button
                     size="default"
-                    disabled={!selectedCategory && (mode === "automatic" && !detect)}
+                    disabled={detectAction==="false" && ( !selectedCategory)}
                     variant={paymentMethod === "cash" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("cash");
@@ -1476,7 +1489,7 @@ function BoothContent() {
                   {/* EXONORE */}
                   <Button
                     size="default"
-                    disabled={!selectedCategory && (mode === "automatic" && !detect)}
+                    disabled={detectAction==="false" && ( !selectedCategory)}
                     variant={paymentMethod === "exonore" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("exonore");
@@ -1530,7 +1543,7 @@ function BoothContent() {
                 </div>
               </CardContent>
             </Card>
-              {/* Payment Confirmation Dialog */}
+            {/* Payment Confirmation Dialog */}
 
             {(selectedCategory || currentVehicle) && (
               <AlertDialog
@@ -1543,29 +1556,29 @@ function BoothContent() {
                       Confirmer le Mode de Paiement
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      Êtes-vous sûr de vouloir sélectionner le mode de paiement{" "}
+                      <h1>      Êtes-vous sûr de vouloir sélectionner le mode de paiement{" "}</h1>
                       <strong>
                         {pendingPaymentMethod === "cash" ? "Cash" : "Exonore"}
                       </strong>{" "}
                       pour cette la catégorie{" "}
-                        {selectedCategory
-                            ? categories.find((c) => c.id === selectedCategory)
-                                ?.label 
-                            : detect
-                              ? infoScreenValidation.name 
-                              : ""}
-                      
+                      {selectedCategory
+                        ? categories.find((c) => c.id === selectedCategory)
+                          ?.label
+                        : detect
+                          ? infoScreenValidation.name
+                          : ""}
+
                       ?
                       <br />
                       Montant: {" "}
-                    
 
-                        {selectedCategory
-                            ? categories.find((c) => c.id === selectedCategory)
-                                ?.amount 
-                            : detect
-                              ? infoScreenValidation.price 
-                              : ""}
+
+                      {selectedCategory
+                        ? categories.find((c) => c.id === selectedCategory)
+                          ?.amount
+                        : detect
+                          ? infoScreenValidation.price
+                          : " "}
                       FCFA
                     </AlertDialogDescription>
                   </AlertDialogHeader>
@@ -1577,10 +1590,11 @@ function BoothContent() {
                           setPaymentMethod(pendingPaymentMethod);
 
                           if (!selectedCategory && detect) {
-                          const  selectedCategorySend =  categories.find((c) => c.label === infoScreenValidation.vehicleClass)
-                          await handleTransaction(selectedCategorySend?.id!);
-                          }else{  
-                          await handleTransaction(selectedCategory!);
+                            const selectedCategorySend = categories.find((c) => c.label === infoScreenValidation.vehicleClass)
+                            //console.log(selectedCategorySend)
+                            await handleTransaction(selectedCategorySend?.id!);
+                          } else {
+                            await handleTransaction(selectedCategory!);
 
                           }
                           printTicket();
