@@ -137,6 +137,7 @@ export interface Transaction {
   mode: "automatic" | "manual";
   vehicleDetection?: VehicleDetection;
   autoDetectCategoryId?: string | null;
+  imageUrl?: string | null;
   plate?: string | null;
   ticketNumber: string;
   status: "completed" | "cancelled" | "pending";
