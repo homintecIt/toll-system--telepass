@@ -51,17 +51,50 @@ function DashboardContent() {
 
   const loadData = async () => {
     try {
-      const [statsData, lanesData] = await Promise.all([
+      const [statsData] = await Promise.all([
         dashboardService.getStats(),
-        laneService.getLaneStatus(),
       ]);
       setStats(statsData);
-      setLaneStatuses(lanesData);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {
       setLoading(false);
     }
+  };
+
+   useEffect(() => {
+    getStatsTime();
+  }, [laneStatuses]);
+
+  const getStatsTime = () => {
+    const totalRevenue = laneStatuses.reduce((sum, t) => sum + (t.todayRevenue || 0), 0);
+    const totalTransactions = laneStatuses.reduce((sum, t) => sum + (t.todayTransactions || 0), 0);
+    const activeLanes = laneStatuses.filter((l) => l.status === 'online').length;
+
+    const cashiers = laneStatuses
+      .map((l) => l.currentCashier?.id)
+      .filter((v): v is string => Boolean(v));
+
+    const totalCashiers = new Set(cashiers).size;
+    const activeCashiers = totalCashiers;
+
+    const nextStats: DashboardStatsFromLanes = {
+      totalRevenue,
+      totalTransactions,
+      activeLanes,
+      activeCashiers,
+      totalCashiers
+    };
+
+    setStatsTime(nextStats);
+  };
+
+  const derivedStats: DashboardStatsFromLanes = statsTime || {
+    totalRevenue: 0,
+    totalTransactions: 0,
+    activeLanes: 0,
+    activeCashiers: 0,
+    totalCashiers: 0
   };
 
   const handleLogout = () => {
