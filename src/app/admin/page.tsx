@@ -24,6 +24,14 @@ import { dashboardService, laneService } from '@/services/apiService';
 import { useRouter } from 'next/navigation';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
+interface DashboardStatsFromLanes {
+  totalRevenue: number;
+  totalTransactions: number;
+  activeLanes: number;
+  activeCashiers: number;
+  totalCashiers: number;
+}
+
 export default function AdminDashboard() {
   return (
     <ProtectedRoute allowedRoles={['admin', 'supervisor']}>
@@ -308,7 +316,7 @@ function DashboardContent() {
             <span>Paramètres</span>
           </Button>
         </div>
-      </div>
+    </div>
     </div>
   );
 }
