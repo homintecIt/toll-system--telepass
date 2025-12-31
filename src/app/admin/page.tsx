@@ -48,7 +48,8 @@ function DashboardContent() {
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [statsTime, setStatsTime] = useState<DashboardStatsFromLanes | null>(null);
-  useEffect(() => {
+   
+    useEffect(() => {
     loadData();
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -59,10 +60,10 @@ function DashboardContent() {
 
   const loadData = async () => {
     try {
-      const [statsData] = await Promise.all([
-        dashboardService.getStats(),
+      const [ lanesData] = await Promise.all([
+        laneService.getLaneStatus(),
       ]);
-      setStats(statsData);
+      setLaneStatuses(lanesData);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {
