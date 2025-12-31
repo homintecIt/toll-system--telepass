@@ -88,7 +88,7 @@ export const laneService = {
     }
   },
 
-    async getAllLaneByFilters(apiFilters: {
+  async getAllLaneByFilters(apiFilters: {
     date?: string;
     //startDate?: string;
     //endDate?: string;
@@ -96,13 +96,13 @@ export const laneService = {
     laneId?: string;
     vacationTypeId?: string;
   }): Promise<Lane[]> {
-     try {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      throw new Error("Utilisateur non authentifié");
-    }
-  
-   const response = await fetch(`${API_URL}/api/lanes/active`, {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/lanes/active`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -118,15 +118,15 @@ export const laneService = {
         );
       }
 
-    const apiData: Lane[] = await response.json();
-    return apiData;
+      const apiData: Lane[] = await response.json();
+      return apiData;
 
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
     }
-    throw new Error("Erreur de connexion");
-  }
   },
   async getById(id: string): Promise<Lane | undefined> {
     await delay(200);
@@ -212,13 +212,12 @@ export const laneService = {
   },
 
   async getLaneStatus(): Promise<LaneStatus[]> {
-      const token = localStorage.getItem("authToken");
-
-    const response = await fetch(`${API_URL}/api/lane-status`,{
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+    const token = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/lane-status`, {
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
     });
 
     if (!response.ok) {
@@ -316,7 +315,7 @@ export const cashierService = {
     }
     return response.json();
   },
-  
+
   async getAllCashierByFilter(apiFilters: {
     date?: string;
     laneId?: string;
@@ -326,11 +325,11 @@ export const cashierService = {
     const url = `${API_URL}/api/users/cashier/active`;
     const response = await fetch(url, {
       method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${tokens}`,
-        },
-        body: JSON.stringify(apiFilters),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify(apiFilters),
     });
     if (!response.ok) {
       throw new Error("Failed to fetch users");
@@ -885,7 +884,7 @@ export const transactionService = {
         const errorData = await response.json().catch(() => null);
         throw new Error(
           errorData?.message ||
-            "Erreur lors de la récupération des voies actives"
+          "Erreur lors de la récupération des voies actives"
         );
       }
 
@@ -918,7 +917,7 @@ export const transactionService = {
         const errorData = await response.json().catch(() => null);
         throw new Error(
           errorData?.message ||
-            "Erreur lors de la récupération des voies actives"
+          "Erreur lors de la récupération des voies actives"
         );
       }
 
@@ -932,32 +931,32 @@ export const transactionService = {
     }
   },
 
-  async getSessionReports(page = 0, size = 10, sessionId?:string, voie?:string,caissier?:string, date?:string) {
-    
+  async getSessionReports(page = 0, size = 10, sessionId?: string, voie?: string, caissier?: string, date?: string) {
+
     const params = new URLSearchParams();
 
-    if (page !== undefined ) params.append("page", page.toString());
+    if (page !== undefined) params.append("page", page.toString());
     if (size !== undefined) params.append("size", size.toString());
     if (sessionId !== undefined && sessionId !== "") params.append("sessionId", sessionId);
-    if (voie !== undefined && voie!=="") params.append("voie", voie);
+    if (voie !== undefined && voie !== "") params.append("voie", voie);
     if (caissier !== undefined && caissier !== "") params.append("caissier", caissier);
     if (date !== undefined && date !== "") params.append("date", date);
 
-     const token = localStorage.getItem("authToken");
-     if (!token) {
-       throw new Error("Utilisateur non authentifié");
-     }
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
 
-     const res = await fetch(
-       `${API_URL}/api/reports/sessions/paginate?${params}`,
-       {
-         method: "GET",
-         headers: {
-           "Content-Type": "application/json",
-           Authorization: `Bearer ${token}`,
-         },
-       }
-     );
+    const res = await fetch(
+      `${API_URL}/api/reports/sessions/paginate?${params}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
 
     if (!res.ok) throw new Error("Failed to fetch");
 
@@ -975,9 +974,11 @@ export const transactionService = {
       amount: data.amount,
       paymentMethod: data.paymentMethod,
       plateNumber: data.paymentMethod,
-      imageUrl: "",
+      imageUrl: data.imageUrl,
       status: data.status,
+      mode: data.mode,
       timestamp: data.timestamp,
+      autoDetectCategoryId: data.autoDetectCategoryId
     };
 
     const urlMode = data.mode == "automatic" ? "auto" : "manual";
@@ -1108,19 +1109,19 @@ export const reportService = {
 
 
   async getSessionCoupon(filters: {
-    date? : string,
+    date?: string,
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
   }
   ): Promise<CashierReport> {
- try {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      throw new Error("Utilisateur non authentifié");
-    }
-  
-   const response = await fetch(`${API_URL}/api/reports/coupons`, {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/reports/coupons`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1136,40 +1137,40 @@ export const reportService = {
         );
       }
 
-    const report: CashierReport = await response.json();
-    console.log(report)
-    return report;
+      const report: CashierReport = await response.json();
+      console.log(report)
+      return report;
 
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
     }
-    throw new Error("Erreur de connexion");
-  }
 
-    
+
   },
 
-async downloadData(filters: {
-    date? : string,
+  async downloadData(filters: {
+    date?: string,
     cashierId?: string;
     laneId?: string;
     vacationTypeId?: string;
     vehicleCategoryId?: string;
-    mode? :string;
+    mode?: string;
     priceMIn?: number,
     priceMax?: number,
     page?: number,
     size?: number,
   }
   ): Promise<string> {
- try {
-    const token = localStorage.getItem("authToken");
-    if (!token) {
-      throw new Error("Utilisateur non authentifié");
-    }
-  
-   const response = await fetch(`${API_URL}/api/reports/passages/download`, {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        throw new Error("Utilisateur non authentifié");
+      }
+
+      const response = await fetch(`${API_URL}/api/reports/passages/download`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -1187,13 +1188,13 @@ async downloadData(filters: {
       link.click();
       return "";
 
-  } catch (error) {
-    if (error instanceof Error) {
-      throw error;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
     }
-    throw new Error("Erreur de connexion");
-  }
-    
+
   },
 
 };
@@ -1201,7 +1202,7 @@ async downloadData(filters: {
 // Settlement Service
 export const settlementService = {
 
-    async getAll(
+  async getAll(
     page?: number,
     limit?: number,
     status?: string,
@@ -1240,54 +1241,54 @@ export const settlementService = {
 
   async getStats(): Promise<any> {
     await delay(300);
-   const token = localStorage.getItem("authToken");
-      if (!token) {
-        throw new Error("Utilisateur non authentifié");
-      }
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
 
-      const response = await fetch(`${API_URL}/api/redditions/stats`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const response = await fetch(`${API_URL}/api/redditions/stats`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.message || "Erreur lors de la récupération des sites"
-        );
-      }
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(
+        errorData?.message || "Erreur lors de la récupération des sites"
+      );
+    }
 
-      return response.json(); 
-    
+    return response.json();
+
   },
 
 
   async getById(id: string): Promise<SettlementDetail | undefined> {
-   const token = localStorage.getItem("authToken");
+    const token = localStorage.getItem("authToken");
 
-      if (!token) {
-        throw new Error("Utilisateur non authentifié");
-      }
+    if (!token) {
+      throw new Error("Utilisateur non authentifié");
+    }
 
-      const response = await fetch(`${API_URL}/api/redditions/detail/${id}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-      });
+    const response = await fetch(`${API_URL}/api/redditions/detail/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+    });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.message || "Erreur lors de la récupération des sites"
-        );
-      }
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => null);
+      throw new Error(
+        errorData?.message || "Erreur lors de la récupération des sites"
+      );
+    }
 
-      return response.json();   
+    return response.json();
   },
 
   async create(data: {
@@ -1297,14 +1298,14 @@ export const settlementService = {
     percepteurRemarks?: string;
   }): Promise<ReponseSaveSettlement> {
     await delay(400);
- 
-    
-    // Calculate declared revenue from cash count
-     
 
-      const body = {
+
+    // Calculate declared revenue from cash count
+
+
+    const body = {
       sessionId: data.vacationId,
-      note10000: data.cashCount.bills.b10000 ,
+      note10000: data.cashCount.bills.b10000,
       note5000: data.cashCount.bills.b5000,
       note2000: data.cashCount.bills.b2000,
       note1000: data.cashCount.bills.b1000,
@@ -1314,12 +1315,12 @@ export const settlementService = {
       piece50: data.cashCount.coins.c50,
       piece25: data.cashCount.coins.c25,
       piece10: data.cashCount.coins.c10,
-      piece5 : data.cashCount.coins.c5,
+      piece5: data.cashCount.coins.c5,
       declaredTotal: data.cashierDeclaration.totalAmount,
       notes: data.cashierDeclaration.observations,
-      cashAmount:  data.cashierDeclaration.totalAmount,
+      cashAmount: data.cashierDeclaration.totalAmount,
       cardAmount: data.cashCount.cards,
-      electronicAmount:data.cashCount.checks
+      electronicAmount: data.cashCount.checks
 
 
     };
@@ -1487,7 +1488,7 @@ export const hardwareService = {
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-          throw new Error("Utilisateur non authentifié");
+        throw new Error("Utilisateur non authentifié");
       }
 
       const response = await fetch(`${API_URL}/api/hardwares`, {
@@ -1516,10 +1517,10 @@ export const hardwareService = {
   },
 
   async getById(id: string): Promise<Hardware> {
-   try {
+    try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-          throw new Error("Utilisateur non authentifié");
+        throw new Error("Utilisateur non authentifié");
       }
 
       const response = await fetch(`${API_URL}/api/hardwares/${id}`, {
@@ -1548,7 +1549,7 @@ export const hardwareService = {
   },
 
   async create(data: {
-    
+
   }): Promise<Hardware> {
     try {
       const token = localStorage.getItem("authToken");
@@ -1618,7 +1619,7 @@ export const hardwareService = {
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
-          throw new Error("Utilisateur non authentifié");
+        throw new Error("Utilisateur non authentifié");
       }
       const response = await fetch(`${API_URL}/api/hardwares/monitoring/stats`, {
         method: "GET",
@@ -1655,10 +1656,8 @@ function getEmptyCashCount(): CashCount {
       b2000: 0,
       b1000: 0,
       b500: 0,
-      b200: 0,
-      b100: 0,
     },
-    coins: { c100: 0, c50: 0, c25: 0, c10: 0, c5: 0, c1: 0 },
+    coins: { c200:0,c100: 0, c50: 0, c25: 0, c10: 0, c5: 0 },
     checks: 0,
     cards: 0,
   };
