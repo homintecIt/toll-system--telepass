@@ -163,7 +163,7 @@ function DashboardContent() {
               <DollarSign className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.totalRevenue.toFixed(2)} CFA</div>
+              <div className="text-2xl font-bold">{derivedStats?.totalRevenue.toFixed(2)} CFA</div>
               <p className="text-xs text-muted-foreground">
                 +12.5% vs hier
               </p>
@@ -178,10 +178,10 @@ function DashboardContent() {
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.totalTransactions}</div>
+              <div className="text-2xl font-bold">{derivedStats?.totalTransactions}</div>
               <p className="text-xs text-muted-foreground">
-                Moyenne: {stats && stats.totalTransactions > 0 
-                  ? (stats.totalRevenue / stats.totalTransactions).toFixed(2) 
+                Moyenne: {derivedStats && derivedStats.totalTransactions > 0 
+                  ? (derivedStats.totalRevenue / derivedStats.totalTransactions).toFixed(2) 
                   : '0.00'} CFA
               </p>
             </CardContent>
@@ -195,7 +195,7 @@ function DashboardContent() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.activeLanes}</div>
+              <div className="text-2xl font-bold">{derivedStats?.activeLanes}</div>
               <p className="text-xs text-muted-foreground">
                 Sur {laneStatuses.length} voies total
               </p>
@@ -210,7 +210,7 @@ function DashboardContent() {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{stats?.activeVacations}</div>
+              <div className="text-2xl font-bold">{derivedStats?.activeCashiers}</div>
               <p className="text-xs text-muted-foreground">
                 Caissiers en service
               </p>
