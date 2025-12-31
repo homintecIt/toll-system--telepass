@@ -549,7 +549,7 @@ function BoothContent() {
 
     try {
       const category = categories.find((c) => c.id === categoryId);
-      const categoryDetect = categories.find((c) => c.label === infoScreenValidation.name);
+      const categoryDetect = categories.find((c) => c.label === infoScreenValidation.vehicleBase64);
 
       if (!category) return;
 
@@ -1454,7 +1454,7 @@ function BoothContent() {
                   {/* CASH */}
                   <Button
                     size="default"
-                    disabled={!selectedCategory || (mode === "automatic" && !detect)}
+                    disabled={!selectedCategory && (mode === "automatic" && !detect)}
                     variant={paymentMethod === "cash" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("cash");
@@ -1476,7 +1476,7 @@ function BoothContent() {
                   {/* EXONORE */}
                   <Button
                     size="default"
-                    disabled={!selectedCategory || (mode === "automatic" && !detect)}
+                    disabled={!selectedCategory && (mode === "automatic" && !detect)}
                     variant={paymentMethod === "exonore" ? "default" : "outline"}
                     onClick={() => {
                       setPendingPaymentMethod("exonore");
@@ -1577,7 +1577,7 @@ function BoothContent() {
                           setPaymentMethod(pendingPaymentMethod);
 
                           if (!selectedCategory && detect) {
-                          const  selectedCategorySend =  categories.find((c) => c.label === infoScreenValidation.name)
+                          const  selectedCategorySend =  categories.find((c) => c.label === infoScreenValidation.vehicleClass)
                           await handleTransaction(selectedCategorySend?.id!);
                           }else{  
                           await handleTransaction(selectedCategory!);
