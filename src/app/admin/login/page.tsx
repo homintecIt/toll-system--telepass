@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2, Lock, Save } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Lock, Save, Shield, User, KeyRound, Building2 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Dialog,
@@ -100,120 +100,186 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 flex items-center justify-center p-4">
-      <div className="absolute top-4 left-4">
-        <Button variant="ghost" onClick={() => router.push("/")}>
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background pattern */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="w-full h-full" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+        }}></div>
+      </div>
+      
+      {/* Animated gradient orbs */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
+      
+      <div className="absolute top-6 left-6 z-10">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.push("/")}
+          className="text-white/80 hover:text-white hover:bg-white/10 backdrop-blur-sm border border-white/20"
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Retour
         </Button>
       </div>
-      <div className="absolute top-4 right-4">
+      
+      <div className="absolute top-6 right-6 z-10">
         <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">
-            Application Admin
-          </CardTitle>
-          <CardDescription>
-            Connectez-vous pour accéder au tableau de bord administrateur
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <Alert variant="destructive">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription>{error}</AlertDescription>
-              </Alert>
-            )}
+      <div className="relative z-10 w-full max-w-lg">
+        {/* Logo/Brand section */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl shadow-2xl mb-4">
+            <Building2 className="w-10 h-10 text-white" />
+          </div>
+          <h1 className="text-3xl font-bold text-white mb-2">Toll System Admin</h1>
+          <p className="text-blue-200">Péage Télépass - Panneau de Contrôle</p>
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="username">Nom d'utilisateur</Label>
-              <Input
-                id="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Entrez votre nom d'utilisateur"
-                required
-                disabled={loading}
-                autoFocus
-              />
+        <Card className="backdrop-blur-xl bg-white/10 border-white/20 shadow-2xl">
+          <CardHeader className="space-y-1 pb-6">
+            <div className="flex items-center space-x-2 mb-2">
+              <Shield className="w-5 h-5 text-blue-400" />
+              <CardTitle className="text-xl font-semibold text-white">
+                Connexion Administrateur
+              </CardTitle>
             </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez votre mot de passe"
-                required
-                disabled={loading}
-              />
-            </div>
-
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
-                </>
-              ) : (
-                "Se connecter"
+            <CardDescription className="text-blue-200">
+              Accédez au tableau de bord de gestion
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <Alert variant="destructive" className="backdrop-blur-sm bg-red-500/20 border-red-500/50">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription className="text-white">{error}</AlertDescription>
+                </Alert>
               )}
-            </Button>
-          </form>
-          <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
-            <DialogTrigger asChild></DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle>Changement du mot de passe</DialogTitle>
-                <DialogDescription>
-                  Choisissez un nouveau mot de passe.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="new" className="text-right">
-                    Nouveau
-                  </Label>
-                  <Input
-                    id="new"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="col-span-3"
-                    placeholder="Nouveau mot de passe"
-                  />
-                </div>
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="confirm" className="text-right">
-                    Confirmer
-                  </Label>
-                  <Input
-                    id="confirm"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="col-span-3"
-                    placeholder="Confirmer le mot de passe"
-                  />
-                </div>
+
+              <div className="space-y-3">
+                <Label htmlFor="username" className="text-blue-200 text-sm font-medium flex items-center">
+                  <User className="w-4 h-4 mr-2" />
+                  Nom d'utilisateur
+                </Label>
+                <Input
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Entrez votre identifiant"
+                  required
+                  disabled={loading}
+                  autoFocus
+                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                />
               </div>
-              <div className="flex justify-end gap-2">
-                <Button onClick={handleChangePassword}>
-                  <Save className="h-4 w-4 mr-2" />
-                  Changer
-                </Button>
+
+              <div className="space-y-3">
+                <Label htmlFor="password" className="text-blue-200 text-sm font-medium flex items-center">
+                  <KeyRound className="w-4 h-4 mr-2" />
+                  Mot de passe
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Entrez votre mot de passe"
+                  required
+                  disabled={loading}
+                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                />
               </div>
-            </DialogContent>
-          </Dialog>
-        </CardContent>
-      </Card>
+
+              <Button 
+                type="submit" 
+                className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Connexion en cours...
+                  </>
+                ) : (
+                  <>
+                    <Lock className="mr-2 h-4 w-4" />
+                    Se connecter
+                  </>
+                )}
+              </Button>
+            </form>
+            
+            <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+              <DialogTrigger asChild></DialogTrigger>
+              <DialogContent className="backdrop-blur-xl bg-slate-900/95 border-white/20 shadow-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-white flex items-center">
+                    <Shield className="w-5 h-5 mr-2 text-blue-400" />
+                    Changement du mot de passe
+                  </DialogTitle>
+                  <DialogDescription className="text-blue-200">
+                    Sécurisez votre compte avec un nouveau mot de passe
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="new" className="text-blue-200 text-sm font-medium">
+                      Nouveau mot de passe
+                    </Label>
+                    <Input
+                      id="new"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm" className="text-blue-200 text-sm font-medium">
+                      Confirmer le mot de passe
+                    </Label>
+                    <Input
+                      id="confirm"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-end gap-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setPasswordModalOpen(false)}
+                    className="border-white/20 text-blue-200 hover:bg-white/10"
+                  >
+                    Annuler
+                  </Button>
+                  <Button 
+                    onClick={handleChangePassword}
+                    className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    Mettre à jour
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </CardContent>
+        </Card>
+        
+        {/* Footer */}
+        <div className="text-center mt-6">
+          <p className="text-blue-300/60 text-sm">
+            © 2024 Toll System Télépass - Tous droits réservés
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

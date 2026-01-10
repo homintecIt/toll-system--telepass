@@ -20,6 +20,12 @@ import {
   CheckCircle,
   AlertCircle,
   ArrowRight,
+  Calculator,
+  TrendingUp,
+  Users,
+  Calendar,
+  Shield,
+  Activity,
 } from "lucide-react";
 import { vacationService, settlementService } from "@/services/apiService";
 import { Vacation, Settlement, SettlementStats } from "@/types";
@@ -86,7 +92,7 @@ export default function SettlementDashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="bg-yellow-50 text-yellow-700 border-yellow-200"
+            className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-300 dark:border-amber-800/50"
           >
             <Clock className="h-3 w-3 mr-1" />
             En attente
@@ -96,7 +102,7 @@ export default function SettlementDashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="bg-green-50 text-green-700 border-green-200"
+            className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800/50"
           >
             <CheckCircle className="h-3 w-3 mr-1" />
             Validée
@@ -106,7 +112,7 @@ export default function SettlementDashboardPage() {
         return (
           <Badge
             variant="outline"
-            className="bg-red-50 text-red-700 border-red-200"
+            className="bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/20 dark:text-rose-300 dark:border-rose-800/50"
           >
             <AlertCircle className="h-3 w-3 mr-1" />
             En révision
@@ -119,8 +125,12 @@ export default function SettlementDashboardPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-[60vh]">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      <div className="flex flex-col items-center justify-center h-[60vh] space-y-4">
+        <div className="relative">
+          <div className="w-16 h-16 bg-emerald-500/20 rounded-full animate-pulse"></div>
+          <Loader2 className="absolute top-2 left-2 h-12 w-12 animate-spin text-emerald-500" />
+        </div>
+        <p className="text-emerald-600 dark:text-emerald-400 font-medium">Chargement du tableau de bord...</p>
       </div>
     );
   }
@@ -141,113 +151,198 @@ export default function SettlementDashboardPage() {
   const disputedCount = settlements?.disputed;
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-900 dark:via-emerald-950/20 dark:to-gray-900 p-6">
+      {/* Header */}
+      <div className="mb-8">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
+              <Calculator className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                Tableau de Bord Reddition
+              </h1>
+              <p className="text-emerald-600 dark:text-emerald-400">
+                Gestion des redditions de vacations
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center space-x-2">
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800/50">
+              <Shield className="w-3 h-3 mr-1" />
+              {user?.role?.name}
+            </Badge>
+          </div>
+        </div>
+      </div>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 ">
-        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
-          <CardHeader className="pb-3">
-            <CardDescription>En attente de reddition</CardDescription>
-            <CardTitle className="text-3xl">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between">
+              <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
+                <Clock className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <TrendingUp className="w-4 h-4 text-amber-500" />
+            </div>
+            <CardDescription className="text-amber-600 dark:text-amber-400 font-medium">
+              En attente de reddition
+            </CardDescription>
+            <CardTitle className="text-4xl font-bold text-amber-700 dark:text-amber-300">
               {pendingVacations.length}
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Clock className="h-4 w-4" />À traiter
+            <div className="flex items-center gap-2 text-sm text-amber-600 dark:text-amber-400">
+              <Activity className="h-4 w-4" />
+              À traiter aujourd'hui
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
-          <CardHeader className="pb-3">
-            <CardDescription>Validées</CardDescription>
-            <CardTitle className="text-3xl">{approvedCount}</CardTitle>
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between">
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                <CheckCircle className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <TrendingUp className="w-4 h-4 text-emerald-500" />
+            </div>
+            <CardDescription className="text-emerald-600 dark:text-emerald-400 font-medium">
+              Redditions validées
+            </CardDescription>
+            <CardTitle className="text-4xl font-bold text-emerald-700 dark:text-emerald-300">
+              {approvedCount || 0}
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
               <CheckCircle className="h-4 w-4" />
-              Complétées
+              Complétées avec succès
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
-          <CardHeader className="pb-3">
-            <CardDescription>En révision</CardDescription>
-            <CardTitle className="text-3xl">{disputedCount}</CardTitle>
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+          <CardHeader className="pb-4">
+            <div className="flex items-center justify-between">
+              <div className="p-2 bg-rose-100 dark:bg-rose-900/30 rounded-lg">
+                <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+              </div>
+              <TrendingUp className="w-4 h-4 text-rose-500" />
+            </div>
+            <CardDescription className="text-rose-600 dark:text-rose-400 font-medium">
+              En révision
+            </CardDescription>
+            <CardTitle className="text-4xl font-bold text-rose-700 dark:text-rose-300">
+              {disputedCount || 0}
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <AlertCircle className="h-4 w-4" />À vérifier
+            <div className="flex items-center gap-2 text-sm text-rose-600 dark:text-rose-400">
+              <AlertCircle className="h-4 w-4" />
+              À vérifier
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Vacations List */}
-      <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <FileCheck className="h-5 w-5" />
-            Vacations du jour
-          </CardTitle>
-          <CardDescription>
-            Liste des vacations terminées nécessitant une reddition
-          </CardDescription>
+      <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl">
+        <CardHeader className="pb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
+                <Calendar className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              </div>
+              <div>
+                <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white">
+                  Vacations du jour
+                </CardTitle>
+                <CardDescription className="text-emerald-600 dark:text-emerald-400">
+                  Liste des vacations terminées nécessitant une reddition
+                </CardDescription>
+              </div>
+            </div>
+            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800/50">
+              {vacations.length} vacations
+            </Badge>
+          </div>
         </CardHeader>
         <CardContent>
           {vacations.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
-              <FileCheck className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune vacation à traiter pour le moment</p>
+            <div className="text-center py-12">
+              <div className="w-20 h-20 bg-emerald-100 dark:bg-emerald-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <FileCheck className="w-10 h-10 text-emerald-500 dark:text-emerald-400" />
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                Aucune vacation à traiter
+              </h3>
+              <p className="text-emerald-600 dark:text-emerald-400">
+                Toutes les vacations ont été traitées pour le moment
+              </p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-4">
               {vacations.map((vacation) => {
                 const status = getSettlementStatus(vacation.id);
                 return (
                   <div
                     key={vacation.id}
-                    className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition-colors"
+                    className="group p-6 bg-white/50 dark:bg-gray-800/50 rounded-xl border border-emerald-200 dark:border-emerald-800/50 hover:bg-white dark:hover:bg-gray-800/80 transition-all duration-300 hover:shadow-lg hover:-translate-y-0.5"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
-                        <h3 className="font-semibold">
-                          {vacation.vacationType?.name || "Vacation"}
-                        </h3>
-                        {getStatusBadge(status)}
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-4 mb-3">
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                            {vacation.vacationType?.name || "Vacation"}
+                          </h3>
+                          {getStatusBadge(status)}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                          <div className="flex items-center space-x-2">
+                            <Users className="w-4 h-4 text-emerald-500" />
+                            <span className="text-gray-600 dark:text-gray-400">
+                              <span className="font-medium">Caissier:</span> {vacation.caissier?.fullName}
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Shield className="w-4 h-4 text-emerald-500" />
+                            <span className="text-gray-600 dark:text-gray-400">
+                              <span className="font-medium">Voie:</span> {vacation.lane?.name}
+                            </span>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <Clock className="w-4 h-4 text-emerald-500" />
+                            <span className="text-gray-600 dark:text-gray-400">
+                              <span className="font-medium">Période:</span> {format(new Date(vacation.startDatetime), "dd-MM-yy HH:mm", {
+                                locale: fr,
+                              })}
+                              {vacation.endDatetime &&
+                                ` - ${format(new Date(vacation.endDatetime), "HH:mm", { locale: fr })}`}
+                            </span>
+                          </div>
+                        </div>
                       </div>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-muted-foreground">
-                        <div>
-                          <span className="font-medium">Caissier:</span>{" "}
-                          {vacation.caissier?.fullName}
-                        </div>
-                        <div>
-                          <span className="font-medium">Voie:</span>{" "}
-                          {vacation.lane?.name}
-                        </div>
-                        <div>
-                          <span className="font-medium">Période:</span>{" "}
-                          {format(new Date(vacation.startDatetime), "dd-MM-yy HH:mm", {
-                            locale: fr,
-                          })}
-                          {vacation.endDatetime &&
-                            ` - ${format(new Date(vacation.endDatetime), "dd-MM-yy HH:mm", { locale: fr })}`}
-                        </div>
-                       
-                      </div>
+                      <Button
+                        onClick={() =>
+                          router.push(`/settlement/create/${vacation.id}`)
+                        }
+                        variant={status === "close" ? "default" : "outline"}
+                        className={`ml-4 ${
+                          status === "close"
+                            ? "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg"
+                            : "border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/20"
+                        }`}
+                      >
+                        {status === "close"
+                          ? "Faire une reddition"
+                          : "Voir détails"}
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </Button>
                     </div>
-                    <Button
-                      onClick={() =>
-                        router.push(`/settlement/create/${vacation.id}`)
-                      }
-                      variant={status === "close" ? "default" : "outline"}
-                    >
-                      {status === "close"
-                        ? "Faire une reddition"
-                        : "Voir détails"}
-                      <ArrowRight className="h-4 w-4 ml-2" />
-                    </Button>
                   </div>
                 );
               })}

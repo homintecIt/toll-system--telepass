@@ -110,9 +110,7 @@ export default function Home() {
             </Card>
           </div>
 
-          <div className="mt-8 text-sm text-gray-500 dark:text-gray-500">
-            <p>Comptes de démonstration : admin/admin, supervisor1/supervisor1, cashier1/cashier1</p>
-          </div>
+      
         </div>
       </div>
     </div>

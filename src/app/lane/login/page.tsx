@@ -14,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, ArrowLeft, Loader2, Save, Car, Shield, Settings } from "lucide-react";
+import { AlertCircle, ArrowLeft, Loader2, Save, Car, Shield, Settings, User, KeyRound, MapPin, Activity } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import {
   Dialog,
@@ -42,7 +42,7 @@ export default function LaneLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const { login, resetPassword } = useAuth();
+  const { login, resetPassword,startSessionCaissier } = useAuth();
   const router = useRouter();
 
   const [showChangePassword, setShowChangePassword] = useState(false);
@@ -100,11 +100,20 @@ export default function LaneLoginPage() {
         return;
       }
       /// return;
+
       router.push("/lane/booth");
+
     } catch (err) {
       setError(err instanceof Error ? err.message : "Erreur de connexion");
     } finally {
       setLoading(false);
+
+     const session  = localStorage.getItem("session");
+     if (session) {
+
+      console.log("sesssion",session);
+     /// handleStartSession(JSON.parse(session).id);
+     }
     }
   };
 
@@ -143,6 +152,10 @@ export default function LaneLoginPage() {
     }
   };
 
+
+   
+
+
   const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setError("");
@@ -177,256 +190,273 @@ export default function LaneLoginPage() {
  
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden flex items-center justify-center p-4">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-pink-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-cyan-400/10 to-blue-400/10 rounded-full blur-3xl animate-pulse delay-500"></div>
-
-        {/* Additional floating elements */}
-        <div className="absolute top-20 left-20 w-4 h-4 bg-blue-400/30 rounded-full animate-bounce delay-300"></div>
-        <div className="absolute bottom-32 right-32 w-6 h-6 bg-purple-400/20 rounded-full animate-bounce delay-700"></div>
-        <div className="absolute top-1/3 right-20 w-3 h-3 bg-indigo-400/40 rounded-full animate-bounce delay-1000"></div>
-        <div className="absolute bottom-20 left-1/3 w-5 h-5 bg-pink-400/25 rounded-full animate-bounce delay-500"></div>
+    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-blue-900 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4 relative overflow-hidden">
+      {/* Background pattern */}
+      <div className="absolute inset-0 opacity-20">
+        <div className="w-full h-full" style={{
+          backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`
+        }}></div>
       </div>
-
-      <div className="absolute top-4 left-4">
-      {/*   <Button variant="ghost" onClick={() => router.push("/")} className="backdrop-blur-sm bg-white/10 hover:bg-white/20 border border-white/20">
+      
+      {/* Animated gradient orbs */}
+      <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
+      
+      <div className="absolute top-6 left-6 z-10">
+        <Button 
+          variant="ghost" 
+          onClick={() => router.push("/")}
+          className="text-white/80 hover:text-white hover:bg-white/10 backdrop-blur-sm border border-white/20"
+        >
           <ArrowLeft className="h-4 w-4 mr-2" />
           Retour
-        </Button> */}
+        </Button>
       </div>
-      <div className="absolute top-4 right-4">
+      
+      <div className="absolute top-6 right-6 z-10">
         <ThemeToggle />
       </div>
 
-      <Card className="w-full max-w-md border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 shadow-xl bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm">
-        <CardHeader className="space-y-4 pb-6">
-          <div className="flex justify-center">
-            <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full shadow-lg">
-              <Shield className="h-8 w-8 text-white" />
-            </div>
+      <div className="relative z-10 w-full max-w-lg">
+        {/* Logo/Brand section */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl shadow-2xl mb-4">
+            <Car className="w-10 h-10 text-white" />
           </div>
-          <div className="text-center space-y-2">
-            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Connexion
-            </CardTitle>
-            <CardDescription className="text-base">
-              Connectez-vous pour accéder à votre poste de péage
+          <h1 className="text-3xl font-bold text-white mb-2">Lane System</h1>
+          <p className="text-blue-200">Poste de Péage - Connexion Caissier</p>
+        </div>
+
+        <Card className="backdrop-blur-xl bg-white/10 border-white/20 shadow-2xl">
+          <CardHeader className="space-y-1 pb-6">
+            <div className="flex items-center space-x-2 mb-2">
+              <Shield className="w-5 h-5 text-blue-400" />
+              <CardTitle className="text-xl font-semibold text-white">
+                Connexion Caissier
+              </CardTitle>
+            </div>
+            <CardDescription className="text-blue-200">
+              Accédez à votre poste de péage
             </CardDescription>
             {selectedVoie && (
-              <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+              <div className="mt-4 p-3 bg-blue-500/20 border border-blue-500/30 rounded-xl backdrop-blur-sm">
                 <div className="flex items-center justify-center space-x-2">
-                  <Car className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                  <span className="text-lg font-semibold text-blue-800 dark:text-blue-200">
+                  <MapPin className="h-5 w-5 text-blue-300" />
+                  <span className="text-lg font-semibold text-white">
                     {selectedVoie.name}
                   </span>
                 </div>
               </div>
             )}
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {error && (
-              <Alert variant="destructive" className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
-                <AlertCircle className="h-4 w-4" />
-                <AlertDescription className="font-medium">{error}</AlertDescription>
-              </Alert>
-            )}
-
-            <div className="space-y-3">
-              <Label htmlFor="username" className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center space-x-2">
-                <Shield className="h-4 w-4" />
-                <span>Nom d'utilisateur</span>
-              </Label>
-              <Input
-                id="username"
-                type="text"
-                readOnly
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                placeholder="Entrez votre nom d'utilisateur"
-                required
-                disabled={loading}
-                autoFocus
-                className="h-12 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-200 bg-gray-50 dark:bg-gray-800/50"
-              />
-            </div>
-
-            <div className="space-y-3">
-              <Label htmlFor="password" className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center space-x-2">
-                <Settings className="h-4 w-4" />
-                <span>Mot de passe</span>
-              </Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez votre mot de passe"
-                required
-                disabled={loading}
-                className="h-12 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-200 bg-gray-50 dark:bg-gray-800/50"
-              />
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full h-12 bg-gradient-to-r from-blue-500 via-purple-600 to-blue-600 hover:from-blue-600 hover:via-purple-700 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] group relative overflow-hidden"
-              disabled={loading}
-            >
-              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-              {loading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
-                </>
-              ) : (
-                <>
-                  <Shield className="mr-2 h-4 w-4 group-hover:rotate-12 transition-transform duration-200" />
-                  Se connecter
-                </>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {error && (
+                <Alert variant="destructive" className="backdrop-blur-sm bg-red-500/20 border-red-500/50">
+                  <AlertCircle className="h-4 w-4" />
+                  <AlertDescription className="text-white">{error}</AlertDescription>
+                </Alert>
               )}
-            </Button>
-          </form>
 
-          <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
-            <DialogTrigger asChild></DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
-                <DialogTitle className="flex items-center space-x-2">
-                  <Shield className="h-5 w-5" />
-                  <span>Changement du mot de passe</span>
-                </DialogTitle>
-                <DialogDescription>
-                  Choisissez un nouveau mot de passe sécurisé.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="space-y-2">
-                  <Label htmlFor="new" className="text-sm font-medium">Nouveau mot de passe</Label>
-                  <Input
-                    id="new"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 transition-colors"
-                    placeholder="Nouveau mot de passe"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirm" className="text-sm font-medium">Confirmer le mot de passe</Label>
-                  <Input
-                    id="confirm"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 transition-colors"
-                    placeholder="Confirmer le mot de passe"
-                  />
-                </div>
+              <div className="space-y-3">
+                <Label htmlFor="username" className="text-blue-200 text-sm font-medium flex items-center">
+                  <User className="w-7 h-7 mr-2" />
+                  Nom d'utilisateur
+                </Label>
+                <Input
+                  id="username"
+                  type="text"
+                  readOnly
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Entrez votre identifiant"
+                  required
+                  disabled={loading}
+                  autoFocus
+                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                />
               </div>
-              <div className="flex justify-end gap-2">
-                <Button
-                  variant="outline"
-                  onClick={() => setPasswordModalOpen(false)}
-                  className="border-2"
-                >
-                  Annuler
-                </Button>
-                <Button onClick={handleChangePassword} className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700">
-                  <Save className="h-4 w-4 mr-2" />
-                  Changer
-                </Button>
+
+              <div className="space-y-3">
+                <Label htmlFor="password" className="text-blue-200 text-sm font-medium flex items-center">
+                  <KeyRound className="w-7 h-7 mr-2" />
+                  Mot de passe
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Entrez votre mot de passe"
+                  required
+                  disabled={loading}
+                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                />
               </div>
-            </DialogContent>
-          </Dialog>
-          {/* Footer */}
-          <div className="mt-8 text-center space-y-6">
-            {/* Configuration Modal */}
-            <Dialog
-              open={openConfig}
-              onOpenChange={(open) => {
-                setOpenConfig(open);
-                loadLanes();
-              }}
-            >
-              <DialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-all duration-200"
-                >
-                  <Settings className="h-4 w-4 mr-2" />
-                  Configuration
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="sm:max-w-md border-2 border-blue-200 dark:border-blue-700">
+
+              <Button 
+                type="submit" 
+                className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Connexion en cours...
+                  </>
+                ) : (
+                  <>
+                    <Shield className="mr-2 h-4 w-4" />
+                    Se connecter
+                  </>
+                )}
+              </Button>
+            </form>
+            
+            <Dialog open={passwordModalOpen} onOpenChange={setPasswordModalOpen}>
+              <DialogTrigger asChild></DialogTrigger>
+              <DialogContent className="backdrop-blur-xl bg-slate-900/95 border-white/20 shadow-2xl">
                 <DialogHeader>
-                  <DialogTitle className="flex items-center space-x-2 text-lg">
-                    <Settings className="h-5 w-5 text-blue-600" />
-                    <span>Configuration de la Guérite</span>
+                  <DialogTitle className="text-white flex items-center">
+                    <Shield className="w-5 h-5 mr-2 text-blue-400" />
+                    Changement du mot de passe
                   </DialogTitle>
-                  <DialogDescription>
-                    Sélectionnez votre cabine de péage
+                  <DialogDescription className="text-blue-200">
+                    Sécurisez votre compte avec un nouveau mot de passe
                   </DialogDescription>
                 </DialogHeader>
-                <div className="space-y-4">
-                  <Label className="text-sm font-semibold flex items-center space-x-2">
-                    <Car className="h-4 w-4" />
-                    <span>Guérite</span>
-                  </Label>
-                  <Select
-                    value={selectedVoie?.id || ""}
-                    onValueChange={handleVoieSelect}
-                  >
-                    <SelectTrigger className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400">
-                      <SelectValue placeholder="Sélectionnez une voie" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {lanes.map(
-                        (voie) =>
-                          voie.id && (
-                            <SelectItem key={voie.id} value={voie.id} className="h-10">
-                              {voie.name}
-                            </SelectItem>
-                          )
-                      )}
-                    </SelectContent>
-                  </Select>
+                <div className="space-y-4 py-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="new" className="text-blue-200 text-sm font-medium">
+                      Nouveau mot de passe
+                    </Label>
+                    <Input
+                      id="new"
+                      type="password"
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="confirm" className="text-blue-200 text-sm font-medium">
+                      Confirmer le mot de passe
+                    </Label>
+                    <Input
+                      id="confirm"
+                      type="password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                    />
+                  </div>
                 </div>
-                <DialogFooter>
-                  <Button
-                    onClick={() => setOpenConfig(false)}
-                    className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                <div className="flex justify-end gap-3">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setPasswordModalOpen(false)}
+                    className="border-white/20 text-blue-200 hover:bg-white/10"
                   >
-                    Fermer
+                    Annuler
                   </Button>
-                </DialogFooter>
+                  <Button 
+                    onClick={handleChangePassword}
+                    className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+                  >
+                    <Save className="h-4 w-4 mr-2" />
+                    Mettre à jour
+                  </Button>
+                </div>
               </DialogContent>
             </Dialog>
+            
+            {/* Configuration Section */}
+            <div className="mt-8 space-y-6">
+              <Dialog
+                open={openConfig}
+                onOpenChange={(open) => {
+                  setOpenConfig(open);
+                  loadLanes();
+                }}
+              >
+                <DialogTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="w-full border-white/20 backdrop-blur-sm"
+                  >
+                    <Settings className="h-6 w-6 mr-2" />
+                    Configuration de la voie
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="backdrop-blur-xl bg-slate-900/95 border-white/20 shadow-2xl">
+                  <DialogHeader>
+                    <DialogTitle className="text-white flex items-center">
+                      <MapPin className="w-5 h-5 mr-2 text-blue-400" />
+                      Configuration de la Guérite
+                    </DialogTitle>
+                    <DialogDescription className="text-blue-200">
+                      Sélectionnez votre cabine de péage
+                    </DialogDescription>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <Label className="text-blue-200 text-sm font-medium flex items-center">
+                      <Car className="w-4 h-4 mr-2" />
+                      Guérite
+                    </Label>
+                    <Select
+                      value={selectedVoie?.id || ""}
+                      onValueChange={handleVoieSelect}
+                    >
+                      <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-blue-400 focus:ring-blue-400/20">
+                        <SelectValue placeholder="Sélectionnez une voie" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-slate-900/95 border-white/20">
+                        {lanes.map(
+                          (voie) =>
+                            voie.id && (
+                              <SelectItem key={voie.id} value={voie.id} className="text-white hover:bg-blue-500/20">
+                                {voie.name}
+                              </SelectItem>
+                            )
+                        )}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <DialogFooter>
+                    <Button
+                      onClick={() => setOpenConfig(false)}
+                      className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+                    >
+                      Fermer
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
 
-            {/* Affichage de la voie sélectionnée */}
-            {selectedVoie && (
-              <div className="flex items-center justify-center">
-                <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 px-4 py-2 rounded-full border border-blue-200 dark:border-blue-800 shadow-sm">
-                  <Car className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                  <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                    Cabine : <strong>{selectedVoie.name}</strong>
-                  </span>
+              {/* Selected Lane Display */}
+              {selectedVoie && (
+                <div className="flex items-center justify-center">
+                  <div className="inline-flex items-center space-x-2 bg-blue-500/20 border border-blue-500/30 px-4 py-2 rounded-full backdrop-blur-sm">
+                    <Activity className="h-4 w-4 text-blue-300" />
+                    <span className="text-sm font-medium text-white">
+                      Voie active: <strong>{selectedVoie.name}</strong>
+                    </span>
+                  </div>
                 </div>
-              </div>
-            )}
-
-            {/* Footer text */}
-            <div className="text-xs text-gray-400 dark:text-gray-500 space-y-1">
-              <p>Système de Gestion de Péage</p>
-              <p>© 2024 - Version 1.0.0</p>
+              )}
             </div>
-          </div>
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+        
+        {/* Footer */}
+        <div className="text-center mt-6">
+          <p className="text-blue-300/60 text-sm">
+            © 2024 Toll System Télépass - Module Péage
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

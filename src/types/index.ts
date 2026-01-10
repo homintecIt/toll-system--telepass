@@ -183,7 +183,7 @@ export interface Vacation {
 export interface LaneStatus {
   laneId: string;
   lane: Lane;
-  status: "online" | "occupied" | "idle" | "error" | "closed";
+  status: "online" | "occupied" | "idle" | "error" | "closed"|"operational";
   currentCashier?: Cashier;
   currentVacation?: Vacation;
   todayRevenue: number;

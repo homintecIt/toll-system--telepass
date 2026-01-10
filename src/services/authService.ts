@@ -70,6 +70,25 @@ export const authService = {
       throw new Error("Erreur de connexion");
     }
   },
+
+   async startSessionCaissier(sessionId: string): Promise<any> {
+    const tokens = localStorage.getItem("authToken");
+    try {
+      const response = await fetch(`${API_URL}/api/sessions/${sessionId}/restart`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tokens}`,
+        },
+      });
+      return await response.json();
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
+
   async validateToken(token: string): Promise<boolean> {
     await delay(300);
     return token.startsWith("mock_token_");

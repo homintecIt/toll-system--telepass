@@ -11,6 +11,7 @@ interface AuthContextType extends AuthState {
   resetPassword: (email: string, newPassword: string) => Promise<void>;
   changePassword:(username: string,oldPassword:string,newPassword:string)=>Promise<void>;
   logoutCaissier: (sessionId: string) => Promise<void>;
+  startSessionCaissier: (sessionId: string) => Promise<void>;
   hasRole: (roles: UserRole | UserRole[]) => boolean;
   checkPermission: (permission: string) => boolean;
 }
@@ -125,6 +126,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
 
+  const startSessionCaissier = async (sessionId: string) => {
+    try {
+      await authService.startSessionCaissier(sessionId);
+    } catch (error) {
+      console.error('Logout error:', error);
+      throw error;
+    }
+  };
+
+
+
   const hasRole = (roles: UserRole | UserRole[] ): boolean => {
     if (!authState.user) return false;
     const roleArray = Array.isArray(roles) ? roles : [roles];
@@ -159,7 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ ...authState, login, logout,logoutCaissier,resetPassword,changePassword, hasRole, checkPermission }}>
+    <AuthContext.Provider value={{ ...authState, login, logout,logoutCaissier,resetPassword,changePassword, hasRole, checkPermission ,startSessionCaissier}}>
       {children}
     </AuthContext.Provider>
   );

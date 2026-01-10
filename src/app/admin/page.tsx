@@ -63,6 +63,8 @@ function DashboardContent() {
       const [ lanesData] = await Promise.all([
         laneService.getLaneStatus(),
       ]);
+
+      console.log("lane",lanesData);
       setLaneStatuses(lanesData);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
@@ -146,7 +148,7 @@ function DashboardContent() {
             <div className="flex items-center space-x-4">
               <div className="hidden md:block text-right">
                 <p className="text-xs font-medium text-white/80">Connecté en tant que</p>
-                <p className="text-sm font-medium text-white">{user?.fullName}</p>
+                <p className="text-sm font-medium text-white">{user?.email}</p>
               </div>
               
               <div className="h-8 w-px bg-white/20" />
@@ -422,6 +424,22 @@ function DashboardContent() {
                     highlight: 'bg-gradient-to-r from-gray-500 to-gray-600',
                     pulse: false
                   },
+                    operational: {
+                    bg: 'bg-emerald-500/10',
+                    text: 'text-emerald-700 dark:text-emerald-400',
+                    border: 'border-emerald-200 dark:border-emerald-800/50',
+                    icon: (
+                      <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                          <path d="m9 11 3 3L22 4"/>
+                        </svg>
+                      </div>
+                    ),
+                    label: 'Opérationnelle',
+                    highlight: 'bg-gradient-to-r from-emerald-500 to-teal-500',
+                    pulse: true
+                  },
                   default: {
                     bg: 'bg-gray-500/10',
                     text: 'text-gray-700 dark:text-gray-400',
@@ -443,9 +461,10 @@ function DashboardContent() {
                 
                 // Vérification du statut avec gestion des erreurs
                 const status = (laneStatus.status === 'online' || 
-                              laneStatus.status === 'occupied' || 
                               laneStatus.status === 'idle' || 
                               laneStatus.status === 'error' || 
+                              laneStatus.status === 'operational' || 
+                              laneStatus.status === 'occupied' ||
                               laneStatus.status === 'closed') 
                   ? laneStatus.status 
                   : 'default';
@@ -464,7 +483,7 @@ function DashboardContent() {
                       <div className="w-full flex justify-center py-1">
                         <div className={`w-2 h-2 rounded-full ${
                           status === 'online' ? 'bg-emerald-500' : 
-                          status === 'occupied' ? 'bg-blue-500' : 
+                          status === 'operational' ? 'bg-blue-500' : 
                           status === 'error' ? 'bg-red-500' : 
                           'bg-gray-400'
                         }`}></div>
