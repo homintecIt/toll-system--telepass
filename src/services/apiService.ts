@@ -87,7 +87,36 @@ export const laneService = {
       throw new Error("Erreur de connexion");
     }
   },
+ async getAllAvailableLane(): Promise<Lane[]> {
+    try {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        ///  throw new Error("Utilisateur non authentifié");
+      }
+      const response = await fetch(`${API_URL}/api/lanes/available`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => null);
+        throw new Error(
+          errorData?.message || "Erreur lors de la récupération des sites"
+        );
+      }
+
+      const apiData: Lane[] = await response.json();
+      return apiData;
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+      throw new Error("Erreur de connexion");
+    }
+  },
   async getAllLaneByFilters(apiFilters: {
     date?: string;
     //startDate?: string;
@@ -305,6 +334,19 @@ export const cashierService = {
   async getAll(): Promise<Cashier[]> {
     const tokens = localStorage.getItem("authToken");
     const url = `${API_URL}/api/users/cashier`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      throw new Error("Failed to fetch users");
+    }
+    return response.json();
+  },
+  async getAllAvailableCashier(): Promise<Cashier[]> {
+    const tokens = localStorage.getItem("authToken");
+    const url = `${API_URL}/api/users/cashier/available`;
     const response = await fetch(url, {
       headers: {
         Authorization: `Bearer ${tokens}`,

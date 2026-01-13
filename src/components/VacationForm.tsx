@@ -78,8 +78,8 @@ export function VacationForm({
     try {
       const [typesData, lanesData, cashiersData] = await Promise.all([
         vacationTypeService.getAll(),
-        laneService.getAll(),
-        cashierService.getAll(),
+        laneService.getAllAvailableLane(),
+        cashierService.getAllAvailableCashier(),
       ]);
       setVacationTypes(typesData);
       setLanes(lanesData);
