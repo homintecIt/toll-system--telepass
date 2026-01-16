@@ -87,18 +87,22 @@ export const laneService = {
       throw new Error("Erreur de connexion");
     }
   },
- async getAllAvailableLane(): Promise<Lane[]> {
+ async getAllAvailableLane(date: string, vacationTypeId: string ): Promise<Lane[]> {
+  if (!date || !vacationTypeId) {
+      return [];
+    }
     try {
       const token = localStorage.getItem("authToken");
       if (!token) {
         ///  throw new Error("Utilisateur non authentifié");
       }
       const response = await fetch(`${API_URL}/api/lanes/available`, {
-        method: "GET",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
+        body: JSON.stringify({date: date, vacationTypeId: vacationTypeId}),
       });
 
       if (!response.ok) {
@@ -344,18 +348,26 @@ export const cashierService = {
     }
     return response.json();
   },
-  async getAllAvailableCashier(): Promise<Cashier[]> {
+  async getAllAvailableCashier(date: string, vacationTypeId: string): Promise<Cashier[]> {
+
+    if (!date || !vacationTypeId) {
+      return [];
+    }
     const tokens = localStorage.getItem("authToken");
     const url = `${API_URL}/api/users/cashier/available`;
     const response = await fetch(url, {
+      method: "POST",
       headers: {
+        "Content-Type": "application/json",
         Authorization: `Bearer ${tokens}`,
       },
+       body: JSON.stringify({date: date, vacationTypeId: vacationTypeId}),
     });
     if (!response.ok) {
       throw new Error("Failed to fetch users");
     }
-    return response.json();
+    const apiData: Cashier[] = await response.json();
+      return apiData;
   },
 
   async getAllCashierByFilter(apiFilters: {

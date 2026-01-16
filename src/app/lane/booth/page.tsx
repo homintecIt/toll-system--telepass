@@ -661,6 +661,16 @@ function BoothContent() {
       setLoading(false);
     }
   };
+   const handlePause = async (e: React.FormEvent) => {
+    try {
+      router.push("/lane/login");
+    } catch (err) {
+      router.push("/lane/login");
+      setError(err instanceof Error ? err.message : "Erreur de connexion");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSaveConfig = () => {
     console.log("Saving configuration:", {
@@ -1041,7 +1051,7 @@ function BoothContent() {
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col sm:flex-row gap-2">
                   <AlertDialogCancel className="w-full sm:w-auto">Annuler</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleLogout} className="w-full sm:w-auto">
+                  <AlertDialogAction onClick={handlePause} className="w-full sm:w-auto">
                     PRENDRE UNE PAUSE
                   </AlertDialogAction>
                   <AlertDialogAction

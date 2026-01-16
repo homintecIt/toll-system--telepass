@@ -56,6 +56,58 @@ export function VacationForm({
     startTime: "",
     openingBalance: 200.0,
   });
+const handleVacationTypeChange = async (vacationTypeId: string) => {
+  setFormData((formData) => ({
+    ...formData,
+    vacationTypeId,
+  }));
+
+  try {
+    const lanesData = await laneService.getAllAvailableLane(
+      formData.startTime,
+      vacationTypeId
+    );
+
+    setLanes(lanesData);
+
+    const cashiersData = await cashierService.getAllAvailableCashier(
+      formData.startTime,
+      vacationTypeId
+    );
+
+    setCashiers(cashiersData);
+  } catch (error) {
+    console.error("Erreur lors du chargement des voies", error);
+  }
+
+};
+
+const handleDateChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const date = e.target.value;
+  setFormData((formData) => ({
+    ...formData,
+    startTime: date,
+  }));
+
+  try {
+    const lanesData = await laneService.getAllAvailableLane(
+      date,
+      formData.vacationTypeId,
+    );
+
+    setLanes(lanesData);
+
+    const cashiersData = await cashierService.getAllAvailableCashier(
+      date,
+      formData.vacationTypeId,
+    );
+
+    setCashiers(cashiersData);
+  } catch (error) {
+    console.error("Erreur lors du chargement des voies", error);
+  }
+
+};
 
   const isEditing = !!vacation;
 
@@ -71,19 +123,24 @@ export function VacationForm({
           : "",
         openingBalance: vacation.openingBalance || 200.0,
       });
+      
     }
   }, [vacation, isEditing]);
 
   const loadData = async () => {
     try {
-      const [typesData, lanesData, cashiersData] = await Promise.all([
+     /*  const [typesData, cashiersData,lanesData] = await Promise.all([
         vacationTypeService.getAll(),
-        laneService.getAllAvailableLane(),
-        cashierService.getAllAvailableCashier(),
+        cashierService.getAllAvailableCashier(formData.startTime, formData.vacationTypeId),
+        laneService.getAllAvailableLane(formData.startTime, formData.vacationTypeId),
       ]);
       setVacationTypes(typesData);
       setLanes(lanesData);
-      setCashiers(cashiersData);
+      setCashiers(cashiersData); */
+      
+      const typesData = await vacationTypeService.getAll();
+
+      setVacationTypes(typesData);
     } catch (error) {
       console.error("Error loading data:", error);
       toast.error("Erreur lors du chargement des données");
@@ -93,16 +150,19 @@ export function VacationForm({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (
-      !formData.vacationTypeId ||
-      !formData.laneId ||
-      !formData.cashierId ||
-      !formData.startTime
-    ) {
-      toast.error("Veuillez remplir tous les champs obligatoires");
+    if (!formData.startTime) {
+      toast.error("Veuillez choisir la date de début de la vacation");
+      return;
+    }else if (!formData.vacationTypeId) {
+      toast.error("Veuillez choisir la vacation");
+      return;
+    }else if (!formData.laneId) {
+      toast.error("Veuillez choisir la voie");
+      return;
+    }else if (!formData.cashierId) {
+      toast.error("Veuillez choisir le caissier");
       return;
     }
-
     setLoading(true);
     try {
       const startTime = new Date(formData.startTime);
@@ -163,6 +223,21 @@ export function VacationForm({
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-6 shadow-sm">
           <div className="space-y-6">
+
+              {/* Date */}
+            <div className="space-y-3">
+              <Label htmlFor="startTime" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
+                Date de Début <span className="text-red-500 ml-1">*</span>
+              </Label>
+              <Input
+                id="startTime"
+                type="date"
+                value={formData.startTime}
+                onChange={(e) =>handleDateChange(e)}
+                required
+                className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500"
+              />
+            </div>
             {/* Type de Vacation */}
             <div className="space-y-3">
               <Label htmlFor="vacationType" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
@@ -170,9 +245,10 @@ export function VacationForm({
               </Label>
               <Select
                 value={formData.vacationTypeId}
-                onValueChange={(value) =>
+                /* onValueChange={(value) =>
                   setFormData({ ...formData, vacationTypeId: value })
-                }
+                } */
+               onValueChange={handleVacationTypeChange}
               >
                 <SelectTrigger className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500">
                   <SelectValue placeholder="Sélectionner un type de vacation" />
@@ -243,23 +319,6 @@ export function VacationForm({
                   ))}
                 </SelectContent>
               </Select>
-            </div>
-
-            {/* Date */}
-            <div className="space-y-3">
-              <Label htmlFor="startTime" className="text-sm font-semibold text-gray-800 dark:text-gray-200 tracking-wide uppercase text-xs">
-                Date de Début <span className="text-red-500 ml-1">*</span>
-              </Label>
-              <Input
-                id="startTime"
-                type="date"
-                value={formData.startTime}
-                onChange={(e) =>
-                  setFormData({ ...formData, startTime: e.target.value })
-                }
-                required
-                className="h-12 border-2 border-gray-200 dark:border-gray-600 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 bg-gray-50/50 dark:bg-gray-800/50 rounded-lg transition-all duration-200 hover:border-gray-300 dark:hover:border-gray-500"
-              />
             </div>
 
             {/* Solde d'Ouverture */}
