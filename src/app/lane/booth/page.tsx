@@ -811,11 +811,16 @@ const sendColor = async (data:any) => {
         </head>
         <body>
           <div class="header">
-            <h1>${vacation?.lane?.toll?.name}</h1>
-            <p>Poste ${vacation?.lane?.name}</p>
+            <h1>FUNDO CONSERVACAO RODOVIARIA</h1>
+            <p>Poste ${vacation?.lane?.toll?.name}</p>
           </div>
         <div class="content">
+      
           <div class="row">
+            <span>${t('laneLabel')}</span>
+            <span> ${vacation?.lane?.name}</span>
+          </div>
+             <div class="row">
             <span>${t('cashierLabel')}</span>
             <span> ${vacation?.caissier?.pseudo}</span>
           </div>
