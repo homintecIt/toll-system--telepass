@@ -68,6 +68,8 @@ import {
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { toast } from "sonner";
 import { date } from "zod";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 interface VacationSummary {
   vacation: Vacation;
@@ -85,6 +87,7 @@ interface VacationSummary {
 }
 
 function VacationSummaryContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [vacations, setVacations] = useState<VacationSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -334,7 +337,7 @@ function VacationSummaryContent() {
       setSummaryStats(stats);
     } catch (error) {
       console.error("Error loading vacation summaries:", error);
-      toast.error("Erreur lors du chargement des résumés de vacations");
+      toast.error(t('errorLoadingVacationSummaries'));
     } finally {
       setLoading(false);
     }
@@ -386,7 +389,7 @@ function VacationSummaryContent() {
     link.click();
     window.URL.revokeObjectURL(url);
 
-    toast.success("Données exportées avec succès");
+    toast.success(t('dataExported'));
   };
 
   if (loading) {
@@ -396,11 +399,11 @@ function VacationSummaryContent() {
           <div className="flex items-center space-x-4 mb-6">
             <Button variant="outline" onClick={() => router.back()}>
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour
+              {t('backButton')}
             </Button>
-            <h1 className="text-3xl font-bold">Résumé des Vacations</h1>
+            <h1 className="text-3xl font-bold">{t('vacationSummaryLabel')}</h1>
           </div>
-          <div className="text-center py-12">Chargement...</div>
+          <div className="text-center py-12">{t('loading')}...</div>
         </div>
       </div>
     );
@@ -409,7 +412,7 @@ function VacationSummaryContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Résumé des Vacations"
+        title={t('vacationSummaryLabel')}
         subtitle="Synthèse des recettes et transactions par vacation"
         icon={Calculator}
         showBackButton
@@ -424,7 +427,7 @@ function VacationSummaryContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-blue-100 text-sm font-medium">
-                      Total Vacations
+                      {t('totalVacationsLabel')}
                     </p>
                     <p className="text-2xl font-bold">
                       {summaryStats.totalVacations}
@@ -440,7 +443,7 @@ function VacationSummaryContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-green-100 text-sm font-medium">
-                      Recettes Totales
+                      {t('totalRevenueLabel')}
                     </p>
                     <p className="text-2xl font-bold">
                       {summaryStats.totalRevenue.toFixed(2)} CFA
@@ -456,7 +459,7 @@ function VacationSummaryContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-purple-100 text-sm font-medium">
-                      Transactions
+                      {t('totalTransactionsLabel')}
                     </p>
                     <p className="text-2xl font-bold">
                       {summaryStats.totalTransactions}
@@ -472,7 +475,7 @@ function VacationSummaryContent() {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-orange-100 text-sm font-medium">
-                      Écart Total
+                      {t('totalDifferenceLabel')}
                     </p>
                     <p className="text-2xl font-bold">
                       {summaryStats.totalDifference.toFixed(2)} CFA
@@ -489,16 +492,16 @@ function VacationSummaryContent() {
             <CardHeader>
               <CardTitle className="text-lg flex items-center gap-2">
                 <Filter className="h-5 w-5" />
-                Filtres et Recherche
+                {t('filtersAndSearch')}
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="search">Recherche</Label>
+                  <Label htmlFor="search">{t('search')}</Label>
                   <Input
                     id="search"
-                    placeholder="Caissier, voie..."
+                    placeholder={t('searchPlaceholder')}
                     value={filters.search}
                     onChange={(e) =>
                       handleFilterChange("search", e.target.value)
@@ -507,7 +510,7 @@ function VacationSummaryContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="status">Statut</Label>
+                  <Label htmlFor="status">{t('status')}</Label>
                   <Select
                     value={filters.status}
                     onValueChange={(value) =>
@@ -515,18 +518,18 @@ function VacationSummaryContent() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Tous les statuts" />
+                      <SelectValue placeholder={t('allStatusesLabel')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="closed">Fermées</SelectItem>
-                      <SelectItem value="active">Actives</SelectItem>
-                      <SelectItem value="scheduled">Programmées</SelectItem>
+                      <SelectItem value="closed">{t('closedVacations')}</SelectItem>
+                      <SelectItem value="active">{t('activeVacations')}</SelectItem>
+                      <SelectItem value="scheduled">{t('scheduledVacations')}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="lane">Voie</Label>
+                  <Label htmlFor="lane">{t('lane')}</Label>
                   <Select
                     value={filters.laneId}
                     onValueChange={(value) =>
@@ -534,10 +537,10 @@ function VacationSummaryContent() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Toutes les voies" />
+                      <SelectValue placeholder={t('allLanesLabel')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Toutes les voies</SelectItem>
+                      <SelectItem value="all">{t('allLanesLabel')}</SelectItem>
                       {lanes.map(
                         (lane) =>
                           lane.id && (
@@ -551,7 +554,7 @@ function VacationSummaryContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="cashier">Caissier</Label>
+                  <Label htmlFor="cashier">{t('cashier')}</Label>
                   <Select
                     value={filters.caissierId}
                     onValueChange={(value) =>
@@ -559,10 +562,10 @@ function VacationSummaryContent() {
                     }
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Tous les caissiers" />
+                      <SelectValue placeholder={t('allCashiersLabel')} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="all">Tous les caissiers</SelectItem>
+                      <SelectItem value="all">{t('allCashiersLabel')}</SelectItem>
                       {cashiers.map((cashier) => (
                         <SelectItem key={cashier.id} value={cashier.id}>
                           {cashier.fullName} ({cashier.pseudo})
@@ -575,14 +578,14 @@ function VacationSummaryContent() {
 
               <div className="flex justify-between items-center mt-4">
                 <Button variant="outline" onClick={clearFilters}>
-                  Effacer les filtres
+                  {t('clearFilters')}
                 </Button>
                 <Button
                   onClick={exportData}
                   className="bg-green-600 hover:bg-green-700 text-white"
                 >
                   <Download className="h-4 w-4 mr-2" />
-                  Exporter CSV
+                  {t('exportCSV')}
                 </Button>
               </div>
             </CardContent>
@@ -591,10 +594,9 @@ function VacationSummaryContent() {
           {/* Vacation Summary Table */}
           <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
             <CardHeader>
-              <CardTitle>Détail des Vacations</CardTitle>
+              <CardTitle>{t('vacationDetails')}</CardTitle>
               <CardDescription>
-                Résumé détaillé des recettes, transactions et répartition par
-                catégorie de véhicule
+                {t('vacationDescription')}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -602,17 +604,17 @@ function VacationSummaryContent() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Caissier</TableHead>
-                      <TableHead>Voie</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead className="text-right">Recettes</TableHead>
-                      <TableHead className="text-right">Transactions</TableHead>
-                      <TableHead className="text-center">Catégories</TableHead>
-                      <TableHead className="text-right">Système</TableHead>
-                      <TableHead className="text-right">Déclaré</TableHead>
-                      <TableHead className="text-right">Écart</TableHead>
-                      <TableHead>Statut</TableHead>
+                      <TableHead>{t('dateLabel')}</TableHead>
+                      <TableHead>{t('cashierLabel')}</TableHead>
+                      <TableHead>{t('laneLabel')}</TableHead>
+                      <TableHead>{t('type')}</TableHead>
+                      <TableHead className="text-right">{t('revenueLabel')}</TableHead>
+                      <TableHead className="text-right">{t('totalTransactionsLabel')}</TableHead>
+                      <TableHead className="text-center">{t('categoriesLabel')}</TableHead>
+                      <TableHead className="text-right">{t('systemLabel')}</TableHead>
+                      <TableHead className="text-right">{t('declaredLabel')}</TableHead>
+                      <TableHead className="text-right">{t('differenceLabel')}</TableHead>
+                      <TableHead>{t('status')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -647,8 +649,8 @@ function VacationSummaryContent() {
                         {/* Catégories */}
                         <TableCell className="text-center">
                           <div className="space-y-1">
-                            {summary.categories.length > 0 ? (
-                              summary.categories.map((category: any) => (
+                            {Array.isArray(summary.categories) && summary.categories.length > 0 ? (
+                              (summary.categories as any[]).map((category: any) => (
                                 <div
                                   key={category.categoryId}
                                   className="text-xs bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded"
@@ -662,7 +664,7 @@ function VacationSummaryContent() {
                               ))
                             ) : (
                               <span className="text-gray-500">
-                                Aucune donnée
+                                {t('noDataLabel')}
                               </span>
                             )}
                           </div>
@@ -721,10 +723,10 @@ function VacationSummaryContent() {
                 <div className="text-center py-12">
                   <Calculator className="h-12 w-12 text-gray-400 mx-auto mb-4" />
                   <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-                    Aucune vacation trouvée
+                    {t('noVacationFound')}
                   </h3>
                   <p className="text-gray-500 dark:text-gray-400">
-                    Aucune vacation ne correspond aux critères de recherche.
+                    {t('noVacationMatch')}
                   </p>
                 </div>
               )}

@@ -34,6 +34,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Hardware, Lane, Site } from "@/types";
 import { hardwareService, laneService, siteService } from "@/services/apiService";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function HardwaresPage() {
   return (
@@ -44,6 +46,7 @@ export default function HardwaresPage() {
 }
 
 function HardwaresContent() {
+  const { t } = useLanguage();
   const [hardwares, setHardwares] = useState<Hardware[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([]);
 
@@ -89,7 +92,7 @@ function HardwaresContent() {
         setLanes(data);
       } catch (error) {
         console.error("Erreur lors du chargement des voies:", error);
-        toast.error("Impossible de charger les voies");
+        toast.error(t('errorLoadingLanes'));
       }
     };
 

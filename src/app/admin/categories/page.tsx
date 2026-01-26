@@ -36,6 +36,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VehicleCategory } from "@/types";
 import { categoryService } from "@/services/apiService";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function CategoriesPage() {
   return (
@@ -46,6 +48,7 @@ export default function CategoriesPage() {
 }
 
 function CategoriesContent() {
+  const { t } = useLanguage();
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -81,16 +84,16 @@ function CategoriesContent() {
     try {
       if (editingCategory) {
         await categoryService.update(editingCategory.id, formData);
-        toast.success("Catégorie mise à jour avec succès");
+        toast.success(t('categoryUpdated'));
       } else {
         await categoryService.create(formData);
-        toast.success("Catégorie créée avec succès");
+        toast.success(t('categoryCreated'));
       }
       setIsDialogOpen(false);
       resetForm();
       loadCategories();
     } catch (error) {
-      toast.error("Erreur lors de l'enregistrement");
+      toast.error(t('errorSavingCategory'));
       console.error("Error saving category:", error);
     }
   };
@@ -144,7 +147,7 @@ function CategoriesContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Catégories de Véhicules"
+        title={t('categoriesLabel')}
         subtitle="Configuration des catégories et tarifs"
         icon={Car}
         showBackButton
@@ -154,10 +157,10 @@ function CategoriesContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Catégories
+              {t('categoriesLabel')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
-              Gestion des catégories de véhicules et tarifs
+              {t('categoriesDescription')}
             </p>
           </div>
 
@@ -173,13 +176,13 @@ function CategoriesContent() {
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter une Catégorie
+                  {t('addCategory')}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>
-                    {editingCategory ? "Modifier" : "Ajouter"} une Catégorie
+                    {editingCategory ? t('editCategory') : t('addCategory')} une Catégorie
                   </DialogTitle>
                   <DialogDescription>
                     Configurez les paramètres de la catégorie de véhicule
@@ -188,7 +191,7 @@ function CategoriesContent() {
                 <form onSubmit={handleSubmit}>
                   <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Nom de la catégorie</Label>
+                      <Label htmlFor="name">{t('categoryName')}</Label>
                       <Input
                         id="name"
                         value={formData.label}
@@ -199,7 +202,7 @@ function CategoriesContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="code">Code</Label>
+                      <Label htmlFor="code">{t('categoryCode')}</Label>
                       <Input
                         id="code"
                         value={formData.code}
@@ -211,7 +214,7 @@ function CategoriesContent() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="basePrice">Tarif (€)</Label>
+                      <Label htmlFor="basePrice">{t('categoryAmount')} (€)</Label>
                       <Input
                         id="basePrice"
                         type="number"
@@ -227,7 +230,7 @@ function CategoriesContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="axleCount">Nombre d'essieux</Label>
+                      <Label htmlFor="axleCount">{t('categoryAxle')}</Label>
                       <Input
                         id="axleCount"
                         type="number"
@@ -241,7 +244,7 @@ function CategoriesContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="type">Type</Label>
+                      <Label htmlFor="type">{t('categoryType')}</Label>
 
                       <Select
                         value={formData.type}

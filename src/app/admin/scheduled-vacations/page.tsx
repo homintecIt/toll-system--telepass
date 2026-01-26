@@ -72,8 +72,11 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VacationCalendar } from "@/components/admin/VacationCalendar";
 import { VacationScheduleManager } from "@/components/admin/VacationScheduleManager";
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 function ScheduledVacationsContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [vacations, setVacations] = useState<Vacation[]>([]);
   const [loading, setLoading] = useState(true);
@@ -202,24 +205,24 @@ function ScheduledVacationsContent() {
   const handleDelete = async (vacationId: string) => {
     try {
       await vacationService.delete(vacationId);
-      toast.success("Vacation supprimée avec succès");
+      toast.success(t('vacationDeleted'));
       loadScheduledVacations(); // Reload the list
     } catch (error) {
       console.error("Error deleting vacation:", error);
-      toast.error("Erreur lors de la suppression de la vacation");
+      toast.error(t('errorDeletingVacation'));
     }
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "active":
-        return <Badge className="bg-green-100 text-green-800">Active</Badge>;
+        return <Badge className="bg-green-100 text-green-800">{t('activeStatus')}</Badge>;
       case "scheduled":
-        return <Badge className="bg-blue-100 text-blue-800">Programmée</Badge>;
+        return <Badge className="bg-blue-100 text-blue-800">{t('scheduledStatus')}</Badge>;
       case "closed":
-        return <Badge className="bg-gray-100 text-gray-800">Fermée</Badge>;
+        return <Badge className="bg-gray-100 text-gray-800">{t('closedStatus')}</Badge>;
       case "cancelled":
-        return <Badge className="bg-red-100 text-red-800">Annulée</Badge>;
+        return <Badge className="bg-red-100 text-red-800">{t('cancelledStatus')}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -255,11 +258,11 @@ function ScheduledVacationsContent() {
           <div className="flex items-center space-x-4 mb-6">
             <Button variant="outline" onClick={() => router.back()}>
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Retour
+              {t('backButton')}
             </Button>
-            <h1 className="text-3xl font-bold">Vacations Programmées</h1>
+            <h1 className="text-3xl font-bold">{t('scheduledVacationsLabel')}</h1>
           </div>
-          <div className="text-center py-12">Chargement...</div>
+          <div className="text-center py-12">{t('loadingText')}...</div>
         </div>
       </div>
     );
@@ -268,7 +271,7 @@ function ScheduledVacationsContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Vacations Programmées"
+        title={t('scheduledVacationsLabel')}
         subtitle="Gestion des vacations programmées"
         icon={CalendarIcon}
         showBackButton
@@ -277,18 +280,18 @@ function ScheduledVacationsContent() {
       <div className="p-8 pt-28">
         <Tabs defaultValue="list" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
-            <TabsTrigger value="list">Liste</TabsTrigger>
-            <TabsTrigger value="calendar">Calendrier</TabsTrigger>
+            <TabsTrigger value="list">{t('listTab')}</TabsTrigger>
+            <TabsTrigger value="calendar">{t('calendarTab')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="list">
             <div className="max-w-7xl mx-auto">
               <div className="mb-8">
                 <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                  Vacations Programmées
+                  {t('scheduledVacationsTitle')}
                 </h2>
                 <p className="text-gray-600 dark:text-gray-300">
-                  Gestion et suivi des vacations programmées
+                  {t('scheduledVacationsDescription')}
                 </p>
               </div>
 

@@ -30,6 +30,8 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { LaneStatus } from "@/types";
 import { laneService } from "@/services/apiService";
 import { useLaneStatus } from "@/hooks/useLaneStatus";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function RealtimeLanesPage() {
   return (
@@ -40,6 +42,7 @@ export default function RealtimeLanesPage() {
 }
 
 function RealtimeLanesContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { statuses: laneStatuses, refresh } = useLaneStatus();
   const [loading, setLoading] = useState(true);
@@ -123,29 +126,29 @@ function RealtimeLanesContent() {
                 className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
-                Retour
+                {t('backToHome')}
               </Button>
               <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
                 <Activity className="h-8 w-8 text-white" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">
-                  Statut des Voies en Temps Réel
+                  {t('realtimeLaneStatus')}
                 </h1>
                 <p className="text-sm text-cyan-100">
-                  Vue d'ensemble en temps réel de toutes les voies
+                  {t('laneStatusOverview')}
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-6">
               <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Dernière mise à jour</p>
+                <p className="text-xs text-cyan-100">{t('lastUpdate')}</p>
                 <p className="font-mono font-semibold text-white">
                   {lastUpdate.toLocaleTimeString("fr-FR")}
                 </p>
               </div>
               <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Heure actuelle</p>
+                <p className="text-xs text-cyan-100">{t('time')}</p>
                 <p className="font-mono font-semibold text-white">
                   {currentTime.toLocaleTimeString("fr-FR")}
                 </p>
@@ -157,7 +160,7 @@ function RealtimeLanesContent() {
                 className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
               >
                 <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
+                {t('logout')}
               </Button>
             </div>
           </div>
@@ -171,7 +174,7 @@ function RealtimeLanesContent() {
             <Card className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-green-800 dark:text-green-200">
-                  Voies Opérationnelles
+                  {t('operationalLanes')}
                 </CardTitle>
                 <CheckCircle className="h-4 w-4 text-green-600" />
               </CardHeader>
@@ -183,7 +186,7 @@ function RealtimeLanesContent() {
                   }
                 </div>
                 <p className="text-xs text-green-600 dark:text-green-400">
-                  Sur {laneStatuses.length} voies total
+                  {t('totalLanes')}: {laneStatuses.length}
                 </p>
               </CardContent>
             </Card>
@@ -191,7 +194,7 @@ function RealtimeLanesContent() {
             <Card className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200 dark:border-blue-800">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                  Voies Disponibles
+                  {t('availableLanes')}
                 </CardTitle>
                 <Clock className="h-4 w-4 text-blue-600" />
               </CardHeader>
@@ -200,7 +203,7 @@ function RealtimeLanesContent() {
                   {laneStatuses.filter((l) => l.status === "idle").length}
                 </div>
                 <p className="text-xs text-blue-600 dark:text-blue-400">
-                  Prêtes à recevoir
+                  {t('readyToReceive')}
                 </p>
               </CardContent>
             </Card>
@@ -208,7 +211,7 @@ function RealtimeLanesContent() {
             <Card className="bg-gradient-to-r from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-red-800 dark:text-red-200">
-                  Voies en Erreur
+                  {t('errorLanes')}
                 </CardTitle>
                 <AlertCircle className="h-4 w-4 text-red-600" />
               </CardHeader>
@@ -217,7 +220,7 @@ function RealtimeLanesContent() {
                   {laneStatuses.filter((l) => l.status === "error").length}
                 </div>
                 <p className="text-xs text-red-600 dark:text-red-400">
-                  Nécessitent attention
+                  {t('needAttention')}
                 </p>
               </CardContent>
             </Card>
@@ -225,7 +228,7 @@ function RealtimeLanesContent() {
             <Card className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-purple-200 dark:border-purple-800">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-purple-800 dark:text-purple-200">
-                  Recette Totale
+                  {t('totalRevenue')}
                 </CardTitle>
                 <DollarSign className="h-4 w-4 text-purple-600" />
               </CardHeader>
@@ -237,7 +240,7 @@ function RealtimeLanesContent() {
                   FCFA
                 </div>
                 <p className="text-xs text-purple-600 dark:text-purple-400">
-                  Aujourd'hui
+                  {t('today')}
                 </p>
               </CardContent>
             </Card>
@@ -250,10 +253,10 @@ function RealtimeLanesContent() {
                 <div>
                   <CardTitle className="flex items-center gap-2 text-gray-900 dark:text-white">
                     <Route className="h-5 w-5" />
-                    Statut Détaillé des Voies
+                    {t('detailedLaneStatus')}
                   </CardTitle>
                   <CardDescription className="text-gray-600 dark:text-gray-300">
-                    Mise à jour automatique toutes les 3 secondes
+                    {t('autoUpdate')}
                   </CardDescription>
                 </div>
                 <Button
@@ -262,7 +265,7 @@ function RealtimeLanesContent() {
                   className="flex items-center gap-2"
                 >
                   <RefreshCw className="h-4 w-4" />
-                  Actualiser
+                  {t('refreshButton')}
                 </Button>
               </div>
             </CardHeader>
@@ -303,7 +306,7 @@ function RealtimeLanesContent() {
                             <Users className="h-4 w-4 text-blue-600" />
                             <div className="text-sm">
                               <span className="text-muted-foreground">
-                                Caissier:{" "}
+                                {t('cashier')}: 
                               </span>
                               <span className="font-medium">
                                 {laneStatus.currentCashier.fullName}{" "}
@@ -317,7 +320,7 @@ function RealtimeLanesContent() {
                             <DollarSign className="h-4 w-4 text-green-600" />
                             <div>
                               <p className="text-xs text-muted-foreground">
-                                Recette
+                                {t('revenue')}
                               </p>
                               <p className="font-semibold text-green-600">
                                 {laneStatus.todayRevenue.toFixed(2)} FCFA
@@ -330,7 +333,7 @@ function RealtimeLanesContent() {
                             />
                             <div>
                               <p className="text-xs text-muted-foreground">
-                                Passages
+                                {t('passages')}
                               </p>
                               <p
                                 className={`font-semibold ${getActivityColor(laneStatus.todayTransactions)}`}
@@ -343,7 +346,7 @@ function RealtimeLanesContent() {
 
                         <div>
                           <div className="flex justify-between text-xs text-muted-foreground mb-1">
-                            <span>Activité</span>
+                            <span>{t('activity')}</span>
                             <span>{laneStatus.todayTransactions}/1000</span>
                           </div>
                           <Progress
@@ -353,7 +356,7 @@ function RealtimeLanesContent() {
                         </div>
 
                         <div className="text-xs text-muted-foreground">
-                          Dernière activité:{" "}
+                          {t('lastActivity')}: {" "}
                           {new Date().toLocaleTimeString("fr-FR")}
                         </div>
                       </CardContent>

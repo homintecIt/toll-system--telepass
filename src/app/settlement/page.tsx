@@ -25,8 +25,11 @@ import { vacationService, settlementService } from "@/services/apiService";
 import { Vacation, Settlement, SettlementStats } from "@/types";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function SettlementDashboardPage() {
+  const { t } = useLanguage();
   const { user, isAuthenticated } = useAuth();
   const router = useRouter();
   const [vacations, setVacations] = useState<Vacation[]>([]);
@@ -41,7 +44,7 @@ export default function SettlementDashboardPage() {
     }
 
     if (user?.role?.name !== "PERCEPTEUR" && user?.role?.name !== "ADMIN") {
-      setError("Accès réservé aux percepteurs et administrateurs");
+      setError(t('loginError'));
       return;
     }
 
@@ -68,7 +71,7 @@ export default function SettlementDashboardPage() {
       setVacations(closedToday);
     setSettlements(settlementsData);
     } catch (err) {
-      setError("Erreur lors du chargement des données");
+      setError(t('loginError'));
       console.error(err);
     } finally {
       setLoading(false);
@@ -89,7 +92,7 @@ export default function SettlementDashboardPage() {
             className="bg-yellow-50 text-yellow-700 border-yellow-200"
           >
             <Clock className="h-3 w-3 mr-1" />
-            En attente
+            {t('waiting')}
           </Badge>
         );
       case "approved":
@@ -99,7 +102,7 @@ export default function SettlementDashboardPage() {
             className="bg-green-50 text-green-700 border-green-200"
           >
             <CheckCircle className="h-3 w-3 mr-1" />
-            Validée
+            {t('approved')}
           </Badge>
         );
       case "disputed":
@@ -109,7 +112,7 @@ export default function SettlementDashboardPage() {
             className="bg-red-50 text-red-700 border-red-200"
           >
             <AlertCircle className="h-3 w-3 mr-1" />
-            En révision
+            {t('disputed')}
           </Badge>
         );
       default:
@@ -146,7 +149,7 @@ export default function SettlementDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 ">
         <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
-            <CardDescription>En attente de reddition</CardDescription>
+            <CardDescription>{t('pendingSettlement')}</CardDescription>
             <CardTitle className="text-3xl">
               {pendingVacations.length}
             </CardTitle>
@@ -160,20 +163,20 @@ export default function SettlementDashboardPage() {
 
         <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
-            <CardDescription>Validées</CardDescription>
+            <CardDescription>{t('validated')}</CardDescription>
             <CardTitle className="text-3xl">{approvedCount}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircle className="h-4 w-4" />
-              Complétées
+              {t('completed')}
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-white/90 dark:bg-gray-800 border border-gray-200 dark:border-gray-800">
           <CardHeader className="pb-3">
-            <CardDescription>En révision</CardDescription>
+            <CardDescription>{t('inReview')}</CardDescription>
             <CardTitle className="text-3xl">{disputedCount}</CardTitle>
           </CardHeader>
           <CardContent>
@@ -189,17 +192,17 @@ export default function SettlementDashboardPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileCheck className="h-5 w-5" />
-            Vacations du jour
+            {t('dailyVacations')}
           </CardTitle>
           <CardDescription>
-            Liste des vacations terminées nécessitant une reddition
+            {t('vacationsNeedingSettlement')}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {vacations.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <FileCheck className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Aucune vacation à traiter pour le moment</p>
+              <p>{t('noVacationsToProcess')}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -213,21 +216,21 @@ export default function SettlementDashboardPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="font-semibold">
-                          {vacation.vacationType?.name || "Vacation"}
+                          {vacation.vacationType?.name || t('vacation')}
                         </h3>
                         {getStatusBadge(status)}
                       </div>
                       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-muted-foreground">
                         <div>
-                          <span className="font-medium">Caissier:</span>{" "}
+                          <span className="font-medium">{t('settlementCashier')}:</span>{" "}
                           {vacation.caissier?.fullName}
                         </div>
                         <div>
-                          <span className="font-medium">Voie:</span>{" "}
+                          <span className="font-medium">{t('settlementLane')}:</span>{" "}
                           {vacation.lane?.name}
                         </div>
                         <div>
-                          <span className="font-medium">Période:</span>{" "}
+                          <span className="font-medium">{t('period')}:</span>{" "}
                           {format(new Date(vacation.startDatetime), "dd-MM-yy HH:mm", {
                             locale: fr,
                           })}
@@ -244,8 +247,8 @@ export default function SettlementDashboardPage() {
                       variant={status === "close" ? "default" : "outline"}
                     >
                       {status === "close"
-                        ? "Faire une reddition"
-                        : "Voir détails"}
+                        ? t('makeSettlement')
+                        : t('viewDetails')} 
                       <ArrowRight className="h-4 w-4 ml-2" />
                     </Button>
                   </div>

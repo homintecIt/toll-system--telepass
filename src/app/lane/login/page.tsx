@@ -36,8 +36,11 @@ import {
 import { Lane } from "@/types";
 import { laneService, vacationService } from "@/services/apiService";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function LaneLoginPage() {
+  const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -198,6 +201,7 @@ export default function LaneLoginPage() {
         </Button> */}
       </div>
       <div className="absolute top-4 right-4">
+        <LanguageSelector />
         <ThemeToggle />
       </div>
 
@@ -210,10 +214,10 @@ export default function LaneLoginPage() {
           </div>
           <div className="text-center space-y-2">
             <CardTitle className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              Connexion
+              {t('laneLoginTitle')}
             </CardTitle>
             <CardDescription className="text-base">
-              Connectez-vous pour accéder à votre poste de péage
+              {t('loginToAccess')}
             </CardDescription>
             {selectedVoie && (
               <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
@@ -239,7 +243,7 @@ export default function LaneLoginPage() {
             <div className="space-y-3">
               <Label htmlFor="username" className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center space-x-2">
                 <Shield className="h-4 w-4" />
-                <span>Nom d'utilisateur</span>
+                <span>{t('laneUsernameLabel')}</span>
               </Label>
               <Input
                 id="username"
@@ -247,7 +251,7 @@ export default function LaneLoginPage() {
                 readOnly
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Entrez votre nom d'utilisateur"
+                placeholder={t('enterUsername')}
                 required
                 disabled={loading}
                 autoFocus
@@ -258,14 +262,14 @@ export default function LaneLoginPage() {
             <div className="space-y-3">
               <Label htmlFor="password" className="text-sm font-semibold text-gray-700 dark:text-gray-300 flex items-center space-x-2">
                 <Settings className="h-4 w-4" />
-                <span>Mot de passe</span>
+                <span>{t('lanePasswordLabel')}</span>
               </Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez votre mot de passe"
+                placeholder={t('enterPassword')}
                 required
                 disabled={loading}
                 className="h-12 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 focus:ring-2 focus:ring-blue-400/20 transition-all duration-200 bg-gray-50 dark:bg-gray-800/50"
@@ -281,12 +285,12 @@ export default function LaneLoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
+                  {t('loggingIn')}
                 </>
               ) : (
                 <>
                   <Shield className="mr-2 h-4 w-4 group-hover:rotate-12 transition-transform duration-200" />
-                  Se connecter
+                  {t('signIn')}
                 </>
               )}
             </Button>
@@ -298,33 +302,33 @@ export default function LaneLoginPage() {
               <DialogHeader>
                 <DialogTitle className="flex items-center space-x-2">
                   <Shield className="h-5 w-5" />
-                  <span>Changement du mot de passe</span>
+                  <span>{t('changePassword')}</span>
                 </DialogTitle>
                 <DialogDescription>
-                  Choisissez un nouveau mot de passe sécurisé.
+                  {t('chooseNewPassword')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="new" className="text-sm font-medium">Nouveau mot de passe</Label>
+                  <Label htmlFor="new" className="text-sm font-medium">{t('newPasswordLabel')}</Label>
                   <Input
                     id="new"
                     type="password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 transition-colors"
-                    placeholder="Nouveau mot de passe"
+                    placeholder={t('newPasswordLabel')}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="confirm" className="text-sm font-medium">Confirmer le mot de passe</Label>
+                  <Label htmlFor="confirm" className="text-sm font-medium">{t('confirmPasswordLabel')}</Label>
                   <Input
                     id="confirm"
                     type="password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400 transition-colors"
-                    placeholder="Confirmer le mot de passe"
+                    placeholder={t('confirmPasswordLabel')}
                   />
                 </div>
               </div>
@@ -334,11 +338,11 @@ export default function LaneLoginPage() {
                   onClick={() => setPasswordModalOpen(false)}
                   className="border-2"
                 >
-                  Annuler
+                  {t('cancel')}
                 </Button>
                 <Button onClick={handleChangePassword} className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700">
                   <Save className="h-4 w-4 mr-2" />
-                  Changer
+                  {t('change')}
                 </Button>
               </div>
             </DialogContent>
@@ -359,30 +363,30 @@ export default function LaneLoginPage() {
                   className="border-2 border-blue-200 dark:border-blue-700 hover:border-blue-400 dark:hover:border-blue-500 bg-blue-50/50 dark:bg-blue-900/20 hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-all duration-200"
                 >
                   <Settings className="h-4 w-4 mr-2" />
-                  Configuration
+                  {t('configuration')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-md border-2 border-blue-200 dark:border-blue-700">
                 <DialogHeader>
                   <DialogTitle className="flex items-center space-x-2 text-lg">
                     <Settings className="h-5 w-5 text-blue-600" />
-                    <span>Configuration de la Guérite</span>
+                    <span>{t('boothConfiguration')}</span>
                   </DialogTitle>
                   <DialogDescription>
-                    Sélectionnez votre cabine de péage
+                    {t('selectBooth')}
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <Label className="text-sm font-semibold flex items-center space-x-2">
                     <Car className="h-4 w-4" />
-                    <span>Guérite</span>
+                    <span>{t('booth')}</span>
                   </Label>
                   <Select
                     value={selectedVoie?.id || ""}
                     onValueChange={handleVoieSelect}
                   >
                     <SelectTrigger className="h-11 border-2 border-gray-200 dark:border-gray-700 focus:border-blue-400">
-                      <SelectValue placeholder="Sélectionnez une voie" />
+                      <SelectValue placeholder={t('selectLane')} />
                     </SelectTrigger>
                     <SelectContent>
                       {lanes.map(
@@ -401,7 +405,7 @@ export default function LaneLoginPage() {
                     onClick={() => setOpenConfig(false)}
                     className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
                   >
-                    Fermer
+                    {t('close')}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -413,7 +417,7 @@ export default function LaneLoginPage() {
                 <div className="inline-flex items-center space-x-2 bg-gradient-to-r from-blue-100 to-purple-100 dark:from-blue-900/30 dark:to-purple-900/30 px-4 py-2 rounded-full border border-blue-200 dark:border-blue-800 shadow-sm">
                   <Car className="h-4 w-4 text-blue-600 dark:text-blue-400" />
                   <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                    Cabine : <strong>{selectedVoie.name}</strong>
+                    {t('cabin')} : <strong>{selectedVoie.name}</strong>
                   </span>
                 </div>
               </div>
@@ -421,8 +425,8 @@ export default function LaneLoginPage() {
 
             {/* Footer text */}
             <div className="text-xs text-gray-400 dark:text-gray-500 space-y-1">
-              <p>Système de Gestion de Péage</p>
-              <p>© 2024 - Version 1.0.0</p>
+              <p>{t('tollManagementSystem')}</p>
+              <p>© 2024 - {t('version')} 1.0.0</p>
             </div>
           </div>
         </CardContent>

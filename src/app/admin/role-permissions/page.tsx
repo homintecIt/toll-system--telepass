@@ -25,6 +25,8 @@ import { Shield, Save, Users, Settings, Plus } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { MenuItem, RolePermissions, UserRole } from "@/types";
 import { rolePermissionsService } from "@/services/rolePermissionsService";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function RolePermissionsPage() {
   return (
@@ -35,6 +37,7 @@ export default function RolePermissionsPage() {
 }
 
 function RolePermissionsContent() {
+  const { t } = useLanguage();
   const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [rolePermissions, setRolePermissions] = useState<RolePermissions[]>([]);
   const [loading, setLoading] = useState(true);
@@ -201,7 +204,7 @@ function RolePermissionsContent() {
       case "supervisor":
         return "Superviseur";
       case "cashier":
-        return "Caissier";
+        return t('cashierUser');
       default:
         return role;
     }
@@ -231,14 +234,14 @@ function RolePermissionsContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Gestion des Rôles et Menus"
+        title={t('rolePermissions')}
         subtitle="Configurer les permissions d'accès aux menus"
         icon={Shield}
         showBackButton
         rightSlot={
           <Button variant="outline" className="hidden md:inline-flex">
             <Settings className="h-4 w-4 mr-2" />
-            Paramètres
+            {t('settings')}
           </Button>
         }
       />
@@ -247,7 +250,7 @@ function RolePermissionsContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Configuration des Permissions
+              {t('permissions')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
               Définissez quels menus chaque rôle peut accéder
@@ -260,14 +263,14 @@ function RolePermissionsContent() {
               className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-lg"
             >
               <Users className="h-4 w-4 mr-2" />
-              Ajouter un Rôle
+              {t('addRole')}
             </Button>
             <Button
               onClick={() => setIsAddMenuDialogOpen(true)}
               className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Ajouter un Menu
+              {t('addMenu')}
             </Button>
             <Button
               onClick={savePermissions}
@@ -275,7 +278,7 @@ function RolePermissionsContent() {
               className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
             >
               <Save className="h-4 w-4 mr-2" />
-              {saving ? "Sauvegarde..." : "Sauvegarder les Modifications"}
+              {saving ? t('saving') : t('saveChanges')}
             </Button>
           </div>
 
@@ -294,7 +297,7 @@ function RolePermissionsContent() {
                           {getRoleLabel(rolePerm.role)}
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300">
-                          Permissions pour le rôle {rolePerm.role}
+                          {t('permissions')} pour le rôle {rolePerm.role}
                         </CardDescription>
                       </div>
                     </div>
@@ -303,7 +306,7 @@ function RolePermissionsContent() {
                         {rolePerm.allowedMenus.length} menu(s) autorisé(s)
                       </Badge>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-gray-600 dark:text-gray-300">Tout</span>
+                        <span className="text-xs text-gray-600 dark:text-gray-300">{t('allowAll')}</span>
                         <Switch
                           checked={
                             menuItems.length > 0 &&

@@ -33,6 +33,8 @@ import {
 import { equipmentService, equipmentTypes } from '@/services/equipmentService';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { LanguageSelector } from '@/components/LanguageSelector';
 import { hardwareService } from '@/services/apiService';
 import { EquipmentIncident, EquipmentType, Hardware, LaneStatusStats, MonitoringData } from '@/types';
 import { set } from 'lodash';
@@ -61,31 +63,6 @@ const getStatusColor = (status: string) => {
   return colors[status as keyof typeof colors] || 'bg-gray-500';
 };
 
-const getStatusBadge = (status: string) => {
-  const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-    online: 'default',
-    warning: 'secondary',
-    error: 'destructive',
-    offline: 'destructive',
-    degraded: 'destructive'
-  };
-  
-  const labels = {
-    online: 'En ligne',
-    warning: 'Attention',
-    error: 'Erreur',
-    offline: 'Hors ligne',
-    maintenance: 'Maintenance',
-    degraded: 'Dégradé'
-  };
-  
-  return (
-    <Badge variant={variants[status] || 'outline'}>
-      {labels[status as keyof typeof labels] || status}
-    </Badge>
-  );
-};
-
 const getSeverityBadge = (severity: string) => {
   const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
     critical: 'destructive',
@@ -110,7 +87,33 @@ export default function EquipmentMonitoringPage() {
 }
 
 function EquipmentMonitoringContent() {
+  const { t } = useLanguage();
   const router = useRouter();
+
+  const getStatusBadge = (status: string) => {
+    const variants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+      online: 'default',
+      warning: 'secondary',
+      error: 'destructive',
+      offline: 'destructive',
+      degraded: 'destructive'
+    };
+    
+    const labels = {
+      online: t('online'),
+      warning: t('warningLabel'),
+      error: t('error'),
+      offline: t('offline'),
+      maintenance: t('maintenance'),
+      degraded: t('degradedLabel')
+    };
+    
+    return (
+      <Badge variant={variants[status] || 'outline'}>
+        {labels[status as keyof typeof labels] || status}
+      </Badge>
+    );
+  };
   const [incidents, setIncidents] = useState<EquipmentIncident[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterStatus, setFilterStatus] = useState<string>('all');
@@ -241,33 +244,33 @@ useEffect(() => {
               </Button>
               <Activity className="h-8 w-8 text-primary" />
               <div>
-                <h1 className="text-2xl font-bold">Monitoring des Équipements</h1>
+                <h1 className="text-2xl font-bold">{t('equipmentMonitoringLabel')}</h1>
                 <p className="text-sm text-muted-foreground">
-                  Surveillance en temps réel de tous les équipements par voie
+                  {t('equipmentMonitoringDescription')}
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
               <div className="text-right">
               <p className="text-xs text-muted-foreground">
-                Connecté en tant que
+                {t('connectedAsLabel')}
               </p>
               <p className="font-semibold text-gray-900 dark:text-white">
                 {displayName}
               </p>
             </div>
               <div className="text-right">
-                <p className="text-sm text-muted-foreground">Heure</p>
+                <p className="text-sm text-muted-foreground">{t('time')}</p>
                 <p className="font-mono font-semibold">{currentTime.toLocaleTimeString('fr-FR')}</p>
               </div>
               <ThemeToggle />
               <Button onClick={handleRefresh} variant="outline">
                 <RefreshCw className="h-4 w-4 mr-2" />
-                Actualiser
+                {t('refresh')}
               </Button>
                <Button variant="outline" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
-                Déconnexion
+                {t('logout')}
               </Button>
             </div>
           </div>
@@ -279,7 +282,7 @@ useEffect(() => {
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-6">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Équipements</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('totalEquipment')}</CardTitle>
               <Activity className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -289,7 +292,7 @@ useEffect(() => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Opérationnel</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('operationalLabel')}</CardTitle>
               <CheckCircle2 className="h-4 w-4 text-green-500" />
             </CardHeader>
             <CardContent>
@@ -306,7 +309,7 @@ useEffect(() => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Attention</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('warningLabel')}</CardTitle>
               <AlertTriangle className="h-4 w-4 text-yellow-500" />
             </CardHeader>
             <CardContent>
@@ -323,7 +326,7 @@ useEffect(() => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Erreur</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('error')}</CardTitle>
               <XCircle className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
@@ -340,7 +343,7 @@ useEffect(() => {
 
           <Card>
            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Hors ligne</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('offline')}</CardTitle>
               <XCircle className="h-4 w-4 text-red-500" />
             </CardHeader>           
              <CardContent>
@@ -357,7 +360,7 @@ useEffect(() => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Incidents ouverts</CardTitle>
+              <CardTitle className="text-sm font-medium">{t('openIncidents')}</CardTitle>
               <Wrench className="h-4 w-4 text-orange-500" />
             </CardHeader>
             <CardContent>
@@ -374,7 +377,7 @@ useEffect(() => {
                 <div className="relative">
                   <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Input
-                    placeholder="Rechercher un équipement..."
+                    placeholder={t('searchEquipment')}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="pl-9"
@@ -383,22 +386,22 @@ useEffect(() => {
               </div>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Statut" />
+                  <SelectValue placeholder={t('status')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les statuts</SelectItem>
-                  <SelectItem value="online">Opérationnel</SelectItem>
-                  <SelectItem value="warning">Attention</SelectItem>
-                  <SelectItem value="error">Erreur</SelectItem>
-                  <SelectItem value="offline">Hors ligne</SelectItem>
+                  <SelectItem value="all">{t('allStatuses')}</SelectItem>
+                  <SelectItem value="online">{t('operationalLabel')}</SelectItem>
+                  <SelectItem value="warning">{t('warningLabel')}</SelectItem>
+                  <SelectItem value="error">{t('error')}</SelectItem>
+                  <SelectItem value="offline">{t('offline')}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={filterType} onValueChange={setFilterType}>
                 <SelectTrigger className="w-[180px]">
-                  <SelectValue placeholder="Type" />
+                  <SelectValue placeholder={t('type')} />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Tous les types</SelectItem>
+                  <SelectItem value="all">{t('allTypes')}</SelectItem>
                   {equipmentTypes.map(type => (
                     <SelectItem key={type.type} value={type.type}>{type.name}</SelectItem>
                   ))}
@@ -411,9 +414,9 @@ useEffect(() => {
         {/* Main Content Tabs */}
         <Tabs defaultValue="overview" className="space-y-4">
           <TabsList>
-            <TabsTrigger value="overview">Vue d'ensemble</TabsTrigger>
-            <TabsTrigger value="details">Détails par voie</TabsTrigger>
-            <TabsTrigger value="incidents">Incidents ({openIncidents})</TabsTrigger>
+            <TabsTrigger value="overview">{t('overview')}</TabsTrigger>
+            <TabsTrigger value="details">{t('detailsByLane')}</TabsTrigger>
+            <TabsTrigger value="incidents">{t('incidents')} ({openIncidents})</TabsTrigger>
           </TabsList>
 
           {/* Overview Tab */}
@@ -437,11 +440,11 @@ useEffect(() => {
                   >
                     <CardHeader>
                       <div className="flex items-center justify-between">
-                        <CardTitle>Voie : {lane.laneName}</CardTitle>
+                        <CardTitle>{t('lane')}: {lane.laneName}</CardTitle>
                         {getStatusBadge(lane.laneStatus)}
                       </div>
                       <CardDescription>
-                        Total équipements : {lane.total}
+                        {t('totalEquipmentLane')}: {lane.total}
                       </CardDescription>
                     </CardHeader>
 
@@ -480,22 +483,22 @@ useEffect(() => {
                         <div className="grid grid-cols-2 gap-2 text-sm">
                           <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-green-500" />
-                            <span className="text-muted-foreground">Opérationnel: {online}</span>
+                            <span className="text-muted-foreground">{t('operationalCount')}: {online}</span>
                           </div>
 
                           <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-yellow-500" />
-                            <span className="text-muted-foreground">Attention: {warning}</span>
+                            <span className="text-muted-foreground">{t('warningCount')}: {warning}</span>
                           </div>
 
                           <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-red-500" />
-                            <span className="text-muted-foreground">Erreur: {error}</span>
+                            <span className="text-muted-foreground">{t('errorCount')}: {error}</span>
                           </div>
 
                           <div className="flex items-center gap-2">
                             <div className="w-3 h-3 rounded-full bg-red-500" />
-                            <span className="text-muted-foreground">Hors ligne: {offline}</span>
+                            <span className="text-muted-foreground">{t('offlineCount')}: {offline}</span>
                           </div>
                         </div>
 
@@ -537,7 +540,7 @@ useEffect(() => {
                       <div>
                         <CardTitle>{lane.laneName}</CardTitle>
                         <CardDescription>
-                          {lane.total} équipement(s) affiché(s)
+                          {lane.total} {t('totalEquipmentLane')} affiché(s)
                         </CardDescription>
                       </div>
                       {getStatusBadge(lane.laneStatus)}
@@ -568,21 +571,21 @@ useEffect(() => {
                             </CardHeader>
                             <CardContent className="space-y-2 text-sm">
                               <div className="flex justify-between">
-                                <span className="text-muted-foreground">Etat:</span>
+                                <span className="text-muted-foreground">{t('state')}:</span>
                                 <span className="font-medium">{ equipment.status}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-muted-foreground">Erreurs (30j):</span>
+                                <span className="text-muted-foreground">{t('errors30Days')}:</span>
                                 <span className="font-medium">{equipment.errorCount}</span>
                               </div>
                               {equipment.temperature && (
                                 <div className="flex justify-between">
-                                  <span className="text-muted-foreground">Température:</span>
+                                  <span className="text-muted-foreground">{t('temperature')}:</span>
                                   <span className="font-medium">{/* equipment.temperature.toFixed(1) */0}°C</span>
                                 </div>
                               )}
                               <div className="flex justify-between text-xs text-muted-foreground">
-                                <span>Dernier mise à jour:</span>
+                                <span>{t('lastUpdateLabel')}:</span>
                                 <span>{new Date(equipment.updatedAt).toLocaleString('fr-FR')}</span>
                               </div>
                               
@@ -601,8 +604,8 @@ useEffect(() => {
           <TabsContent value="incidents" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Incidents récents</CardTitle>
-                <CardDescription>Liste des incidents signalés sur les équipements</CardDescription>
+                <CardTitle>{t('recentIncidents')}</CardTitle>
+                <CardDescription>{t('incidentList')}</CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
@@ -619,8 +622,8 @@ useEffect(() => {
                           <div className="flex gap-2">
                             {getSeverityBadge(incident.severity)}
                             <Badge variant={incident.status === 'resolved' ? 'default' : 'destructive'}>
-                              {incident.status === 'open' ? 'Ouvert' : 
-                               incident.status === 'in_progress' ? 'En cours' : 'Résolu'}
+                              {incident.status === 'open' ? t('open') : 
+                               incident.status === 'in_progress' ? t('inProgress') : t('resolved')}
                             </Badge>
                           </div>
                         </div>
@@ -628,24 +631,24 @@ useEffect(() => {
                       <CardContent className="space-y-2 text-sm">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <span className="text-muted-foreground">Signalé par:</span>
+                            <span className="text-muted-foreground">{t('reportedBy')}:</span>
                             <p className="font-medium">{incident.reportedBy}</p>
                           </div>
                           {incident.assignedTo && (
                             <div>
-                              <span className="text-muted-foreground">Assigné à:</span>
+                              <span className="text-muted-foreground">{t('assignedTo')}:</span>
                               <p className="font-medium">{incident.assignedTo}</p>
                             </div>
                           )}
                           <div>
-                            <span className="text-muted-foreground">Date:</span>
+                            <span className="text-muted-foreground">{t('date')}:</span>
                             <p className="font-medium">
                               {new Date(incident.reportedAt).toLocaleString('fr-FR')}
                             </p>
                           </div>
                           {incident.resolvedAt && (
                             <div>
-                              <span className="text-muted-foreground">Résolu le:</span>
+                              <span className="text-muted-foreground">{t('resolvedOn')}:</span>
                               <p className="font-medium">
                                 {new Date(incident.resolvedAt).toLocaleString('fr-FR')}
                               </p>
@@ -654,7 +657,7 @@ useEffect(() => {
                         </div>
                         {incident.resolution && (
                           <div className="pt-2 border-t">
-                            <span className="text-muted-foreground">Résolution:</span>
+                            <span className="text-muted-foreground">{t('resolution')}:</span>
                             <p className="font-medium">{incident.resolution}</p>
                           </div>
                         )}

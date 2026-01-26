@@ -36,6 +36,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VacationType } from "@/types";
 import { vacationTypeService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function VacationTypesPage() {
   return (
@@ -46,6 +48,7 @@ export default function VacationTypesPage() {
 }
 
 function VacationTypesContent() {
+  const { t } = useLanguage();
   const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
   const [loading, setLoading] = useState(true);
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -149,7 +152,7 @@ function VacationTypesContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Types de Vacations"
+        title={t('vacationTypes')}
         subtitle="Configuration des horaires de vacation"
         icon={Calendar}
         showBackButton
@@ -159,10 +162,10 @@ function VacationTypesContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Types de Vacation
+              {t('vacationTypes')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
-              Gestion des horaires et types de vacations
+              {t('vacationTypesDescription')}
             </p>
           </div>
 
@@ -173,7 +176,7 @@ function VacationTypesContent() {
               onClick={() => setIsAddDialogOpen(true)}
             >
               <Plus className="h-4 w-4 mr-2" />
-              Ajouter un Type
+              {t('addVacationType')}
             </Button>
           </div>
 
@@ -212,7 +215,7 @@ function VacationTypesContent() {
                     {vacationType.description && (
                       <div className="mb-4">
                         <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Description
+                          {t('vacationTypeDescription')}
                         </p>
                         <p className="text-sm text-gray-900 dark:text-white">
                           {vacationType.description}
@@ -221,8 +224,8 @@ function VacationTypesContent() {
                     )}
                     <div className="mb-4">
                       <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                        Horaires
-                      </p>
+                          {t('startTime')}
+                        </p>
                       <div className="flex items-center space-x-2 text-lg font-semibold text-gray-900 dark:text-white">
                         <Clock className="h-5 w-5 text-emerald-500" />
                         <span>
@@ -241,7 +244,7 @@ function VacationTypesContent() {
                         }}
                       >
                         <Edit className="h-4 w-4 mr-1" />
-                        Modifier
+                        {t('editVacationType')}
                       </Button>
                       <Button
                         variant="outline"

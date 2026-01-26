@@ -52,6 +52,8 @@ import {
 } from "@/services/apiService";
 import { toast } from "sonner";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function ReportsPage() {
   return (
@@ -62,6 +64,7 @@ export default function ReportsPage() {
 }
 
 function ReportsContent() {
+  const { t } = useLanguage();
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
@@ -143,19 +146,19 @@ const loadData = async () => {
       };
 
        if (!dataFIlters.date) {
-        toast.error("Veuillez sélectionner une date");
+        toast.error(t('selectDate'));
         return;
       }
       if (!dataFIlters.vacationTypeId) {
-        toast.error("Veuillez sélectionner la vacation");
+        toast.error(t('selectVacation'));
         return;
       }
       if (!dataFIlters.laneId) {
-        toast.error("Veuillez sélectionner une voie");
+        toast.error(t('selectLaneReport'));
         return;
       }
       if (!dataFIlters.cashierId) {
-        toast.error("Veuillez sélectionner un caissier");
+        toast.error(t('selectCashier'));
         return;
       }
 
@@ -168,7 +171,7 @@ const loadData = async () => {
       setCurrentPage(allTransactions.currentPage);
     } catch (error) {
       console.error("Error loading transactions:", error);
-      toast.error("Erreur lors du chargement des transactions");
+      toast.error(t('errorLoadingTransactions'));
     } finally {
       setLoadingTransactions(false);
     }
@@ -184,29 +187,29 @@ const loadData = async () => {
 
     try {
       if (!dataFIlters.date) {
-        toast.error("Veuillez sélectionner une date");
+        toast.error(t('selectDate'));
         return;
       }
       if (!dataFIlters.vacationTypeId) {
-        toast.error("Veuillez sélectionner la vacation");
+        toast.error(t('selectVacation'));
         return;
       }
       if (!dataFIlters.laneId) {
-        toast.error("Veuillez sélectionner une voie");
+        toast.error(t('selectLaneReport'));
         return;
       }
       if (!dataFIlters.cashierId) {
-        toast.error("Veuillez sélectionner un caissier");
+        toast.error(t('selectCashier'));
         return;
       }
     const reportData = await reportService.getSessionCoupon(dataFIlters);
     setReport(reportData);
 
-    toast.success("Rapport généré avec succès");
+    toast.success(t('reportGeneratedSuccessfully'));
     printTicket(reportData);
 
     } catch (error) {
-      toast.error("Erreur lors de la génération du rapport");
+      toast.error(t('errorGeneratingReport'));
       console.error("Error generating report:", error);
     }
   };

@@ -34,6 +34,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Lane, Site } from "@/types";
 import { laneService, siteService } from "@/services/apiService";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function LanesPage() {
   return (
@@ -44,6 +46,7 @@ export default function LanesPage() {
 }
 
 function LanesContent() {
+  const { t } = useLanguage();
   const [lanes, setLanes] = useState<Lane[]>([]);
   const [sites, setSites] = useState<Site[]>([]);
 
@@ -69,7 +72,8 @@ function LanesContent() {
       const data = await laneService.getAll();
       setLanes(data);
     } catch (error) {
-      console.error("Error loading lanes:", error);
+      console.error("Erreur de chargement des voies:", error);
+      toast.error(t('errorLoadingLanes'));
     } finally {
       setLoading(false);
     }
@@ -82,7 +86,7 @@ function LanesContent() {
         setSites(data);
       } catch (error) {
         console.error("Erreur lors du chargement des voies:", error);
-        toast.error("Impossible de charger les voies");
+        toast.error(t('loginError'));
       }
     };
 
@@ -94,16 +98,16 @@ function LanesContent() {
     try {
       if (editingLane && editingLane.id) {
         await laneService.update(editingLane.id, formData);
-        toast.success("Voie mise à jour avec succès");
+        toast.success(t('laneUpdated'));
       } else {
         await laneService.create(formData);
-        toast.success("Voie créée avec succès");
+        toast.success(t('laneCreated'));
       }
       setIsDialogOpen(false);
       resetForm();
       loadLanes();
     } catch (error) {
-      toast.error("Erreur lors de l'enregistrement");
+      toast.error(t('loginError'));
       console.error("Error saving lane:", error);
     }
   };
@@ -124,16 +128,16 @@ function LanesContent() {
 
   const handleDelete = async (id: string | undefined) => {
     if (!id) {
-      toast.error("id de voie invalide");
+      toast.error(t('loginError'));
       return;
     }
-    if (!confirm("Êtes-vous sûr de vouloir supprimer cette voie ?")) return;
+    if (!confirm(t('deleteConfirm'))) return;
     try {
       await laneService.delete(id);
-      toast.success("Voie supprimée avec succès");
+      toast.success(t('laneDeleted'));
       loadLanes();
     } catch (error) {
-      toast.error("Erreur lors de la suppression");
+      toast.error(t('loginError'));
       console.error("Error deleting lane:", error);
     }
   };
@@ -161,7 +165,7 @@ function LanesContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Gestion des Voies"
+        title={t('lanesManagement')}
         subtitle="Configuration des voies de péage"
         icon={Route}
         showBackButton
@@ -171,7 +175,7 @@ function LanesContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Voies
+              {t('lanesManagement')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
               Gestion des voies de péage et configuration
@@ -190,13 +194,13 @@ function LanesContent() {
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter une Voie
+                  {t('addLane')}
                 </Button>
               </DialogTrigger>
               <DialogContent>
                 <DialogHeader>
                   <DialogTitle>
-                    {editingLane ? "Modifier" : "Ajouter"} une Voie
+                    {editingLane ? t('edit') : t('add')} une Voie
                   </DialogTitle>
                   <DialogDescription>
                     Configurez les paramètres de la voie de péage
@@ -205,7 +209,7 @@ function LanesContent() {
                 <form onSubmit={handleSubmit}>
                   <div className="space-y-4 py-4">
                     <div className="space-y-2">
-                      <Label htmlFor="name">Nom de la voie</Label>
+                      <Label htmlFor="name">{t('laneNameLabel')}</Label>
                       <Input
                         id="name"
                         value={formData.name}
@@ -216,7 +220,7 @@ function LanesContent() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="code">Numéro de voie</Label>
+                      <Label htmlFor="code">{t('laneCodeLabel')}</Label>
                       <Input
                         id="code"
                         type="number"
@@ -231,7 +235,7 @@ function LanesContent() {
                       />
                     </div>
                   <div className="space-y-2">
-                      <Label htmlFor="siteId">Site</Label>
+                      <Label htmlFor="siteId">{t('location')}</Label>
                       <Select
                         value={formData.siteId || ""}
                         onValueChange={(value) =>
@@ -239,7 +243,7 @@ function LanesContent() {
                         }
                         required>
                         <SelectTrigger>
-                          <SelectValue placeholder="Sélectionner un site" />
+                          <SelectValue placeholder={t('select')} />
                         </SelectTrigger>
                         <SelectContent>
                           {sites.map((site) => (
@@ -251,7 +255,7 @@ function LanesContent() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="type">Type</Label>
+                      <Label htmlFor="type">{t('laneTypeLabel')}</Label>
                       <Select
                         value={formData.type}
                         onValueChange={(value) =>
@@ -265,14 +269,14 @@ function LanesContent() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="manual">Manuel</SelectItem>
-                          <SelectItem value="automatic">Automatique</SelectItem>
-                          <SelectItem value="mixed">Mixte</SelectItem>
+                          <SelectItem value="manual">{t('manual')}</SelectItem>
+                          <SelectItem value="automatic">{t('automatic')}</SelectItem>
+                          <SelectItem value="mixed">{t('mixed')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="status">Statut</Label>
+                      <Label htmlFor="status">{t('laneStatusLabel')}</Label>
                       <Select
                         value={formData.status}
                         onValueChange={(value) =>
@@ -286,17 +290,17 @@ function LanesContent() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="online">Active</SelectItem>
-                          <SelectItem value="offline">Inactive</SelectItem>
+                          <SelectItem value="online">{t('active')}</SelectItem>
+                          <SelectItem value="offline">{t('inactive')}</SelectItem>
                           <SelectItem value="maintenance">
-                            Maintenance
+                            {t('maintenance')}
                           </SelectItem>
-                          <SelectItem value="closed">Fermée</SelectItem>
+                          <SelectItem value="closed">{t('closed')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="direction">Direction</Label>
+                      <Label htmlFor="direction">{t('laneDirectionLabel')}</Label>
                       <Select
                         value={formData.direction}
                         onValueChange={(value) =>
@@ -310,15 +314,15 @@ function LanesContent() {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="entry">Entrée</SelectItem>
-                          <SelectItem value="exit">Sortie</SelectItem>
+                          <SelectItem value="entry">{t('entry')}</SelectItem>
+                          <SelectItem value="exit">{t('exit')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
                   </div>
                   <DialogFooter>
                     <Button type="submit">
-                      {editingLane ? "Mettre à jour" : "Créer"}
+                      {editingLane ? t('updateLane') : t('createLane')}
                     </Button>
                   </DialogFooter>
                 </form>

@@ -15,8 +15,11 @@ import { Settlement, Vacation, Lane, Cashier } from '@/types';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
 import { AdminTopBar } from '@/components/admin/AdminTopBar';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { LanguageSelector } from '@/components/LanguageSelector';
 
 export default function SettlementHistoryPage() {
+  const { t } = useLanguage();
   const router = useRouter();
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [filteredSettlements, setFilteredSettlements] = useState<Settlement[]>([]);
@@ -68,7 +71,7 @@ export default function SettlementHistoryPage() {
       setLanes(lanesData);
       setCashiers(cashiersData);
     } catch (err) {
-      setError('Erreur lors du chargement des données');
+      setError(t('errorLoadingData'));
       console.error(err);
     } finally {
       setLoading(false);

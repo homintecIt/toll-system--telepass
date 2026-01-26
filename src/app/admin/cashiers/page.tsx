@@ -52,6 +52,8 @@ import { Cashier, User } from "@/types";
 import { cashierService, userService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
 import router from "next/router";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function CashiersPage() {
   return (
@@ -62,6 +64,7 @@ export default function CashiersPage() {
 }
 
 function CashiersContent() {
+  const { t } = useLanguage();
   const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [users, setUsers] = useState<User[]>([]);
 
@@ -135,7 +138,7 @@ function CashiersContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Gestion des Caissiers"
+        title={t('cashiersManagement')}
         subtitle="Administration des caissiers"
         icon={Users}
         showBackButton
@@ -145,7 +148,7 @@ function CashiersContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Caissiers
+              {t('cashiersManagement')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
               Gestion des caissiers et de leurs accès
@@ -158,12 +161,12 @@ function CashiersContent() {
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
-                  Ajouter un Caissier
+                  {t('addCashier')}
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle>Ajouter un Caissier</DialogTitle>
+                  <DialogTitle>{t('addCashier')}</DialogTitle>
                   <DialogDescription>
                     Créer un nouveau caissier en sélectionnant un utilisateur
                     existant.
@@ -179,7 +182,7 @@ function CashiersContent() {
                       name="fullName"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Nom d'utilisateur</FormLabel>
+                          <FormLabel>{t('cashierName')}</FormLabel>
                           <FormControl>
                             <Input placeholder="Ex: KOFFI BILL" {...field} />
                           </FormControl>
@@ -192,11 +195,11 @@ function CashiersContent() {
                       name="email"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Email</FormLabel>
+                          <FormLabel>{t('cashierEmail')}</FormLabel>
                           <FormControl>
                             <Input
                               type="email"
-                              placeholder="Entrez l'email"
+                              placeholder={t('enterUsername')}
                               {...field}
                             />
                           </FormControl>
@@ -222,7 +225,7 @@ function CashiersContent() {
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Téléphone</FormLabel>
+                          <FormLabel>{t('cashierPhone')}</FormLabel>
                           <FormControl>
                             <Input placeholder="+33 6 12 34 56 78" {...field} />
                           </FormControl>
@@ -242,13 +245,13 @@ function CashiersContent() {
                             />
                           </FormControl>
                           <div className="space-y-1 leading-none">
-                            <FormLabel>Actif</FormLabel>
+                            <FormLabel>{t('active')}</FormLabel>
                           </div>
                         </FormItem>
                       )}
                     />
                     <DialogFooter>
-                      <Button type="submit">Ajouter</Button>
+                      <Button type="submit">{t('add')}</Button>
                     </DialogFooter>
                   </form>
                 </Form>
@@ -290,7 +293,7 @@ function CashiersContent() {
                               cashier.active ? "bg-green-500" : "bg-gray-500"
                             }
                           >
-                            {cashier.active ? "Actif" : "Inactif"}
+                            {cashier.active ? t('active') : t('inactive')}
                           </Badge>
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">

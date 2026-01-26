@@ -25,8 +25,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function AdminLoginPage() {
+  const { t } = useLanguage();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -58,7 +61,7 @@ export default function AdminLoginPage() {
       if (response && response.user.role?.name !== "PERCEPTEUR") {
         router.push("/admin");
       } else {
-        setError("Vous n'êtes pas autorisé à vous connecter.");
+        setError(t('loginError'));
         return;
       }
     } catch (err) {
@@ -73,18 +76,18 @@ export default function AdminLoginPage() {
     setError("");
 
     if (!newPassword || !confirmPassword) {
-      setError("Veuillez remplir tous les champs.");
+      setError(t('loginError'));
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      setError("Les nouveaux mots de passe ne correspondent pas.");
+      setError(t('loginError'));
       return;
     }
     try {
       const response = await resetPassword(username, newPassword);
       // Here you would call backend API to update password
-      toast.success("Mot de passe changé avec succès !");
+      toast.success(t('saveSuccess'));
 
       setIsFirstLogin(true);
       setPasswordModalOpen(false);
@@ -104,20 +107,21 @@ export default function AdminLoginPage() {
       <div className="absolute top-4 left-4">
         <Button variant="ghost" onClick={() => router.push("/")}>
           <ArrowLeft className="h-4 w-4 mr-2" />
-          Retour
+          {t('backToHome')}
         </Button>
       </div>
       <div className="absolute top-4 right-4">
+        <LanguageSelector />
         <ThemeToggle />
       </div>
 
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">
-            Application Admin
+            {t('adminLoginTitle')}
           </CardTitle>
           <CardDescription>
-            Connectez-vous pour accéder au tableau de bord administrateur
+            {t('adminLoginDesc')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -130,13 +134,13 @@ export default function AdminLoginPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="username">Nom d'utilisateur</Label>
+              <Label htmlFor="username">{t('usernameOrEmail')}</Label>
               <Input
                 id="username"
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Entrez votre nom d'utilisateur"
+                placeholder={t('enterUsername')}
                 required
                 disabled={loading}
                 autoFocus
@@ -144,13 +148,13 @@ export default function AdminLoginPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Mot de passe</Label>
+              <Label htmlFor="password">{t('adminLoginPassword')}</Label>
               <Input
                 id="password"
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Entrez votre mot de passe"
+                placeholder={t('enterPassword')}
                 required
                 disabled={loading}
               />
@@ -160,10 +164,10 @@ export default function AdminLoginPage() {
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Connexion en cours...
+                  {t('loggingIn')}
                 </>
               ) : (
-                "Se connecter"
+                t('loginButton')
               )}
             </Button>
           </form>
@@ -171,15 +175,15 @@ export default function AdminLoginPage() {
             <DialogTrigger asChild></DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
-                <DialogTitle>Changement du mot de passe</DialogTitle>
+                <DialogTitle>{t('changePassword')}</DialogTitle>
                 <DialogDescription>
-                  Choisissez un nouveau mot de passe.
+                  {t('chooseNewPassword')}
                 </DialogDescription>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="new" className="text-right">
-                    Nouveau
+                    {t('newPasswordLabel')}
                   </Label>
                   <Input
                     id="new"
@@ -187,12 +191,12 @@ export default function AdminLoginPage() {
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     className="col-span-3"
-                    placeholder="Nouveau mot de passe"
+                    placeholder={t('newPasswordLabel')}
                   />
                 </div>
                 <div className="grid grid-cols-4 items-center gap-4">
                   <Label htmlFor="confirm" className="text-right">
-                    Confirmer
+                    {t('confirmPasswordLabel')}
                   </Label>
                   <Input
                     id="confirm"
@@ -200,14 +204,14 @@ export default function AdminLoginPage() {
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     className="col-span-3"
-                    placeholder="Confirmer le mot de passe"
+                    placeholder={t('confirmPasswordLabel')}
                   />
                 </div>
               </div>
               <div className="flex justify-end gap-2">
                 <Button onClick={handleChangePassword}>
                   <Save className="h-4 w-4 mr-2" />
-                  Changer
+                  {t('change')}
                 </Button>
               </div>
             </DialogContent>

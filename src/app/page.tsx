@@ -3,13 +3,16 @@
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowRight, LayoutDashboard, CreditCard, FileCheck } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { LanguageSelector } from '@/components/LanguageSelector';
 
 export default function Home() {
   const { isAuthenticated, user } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
 
   useEffect(() => {
@@ -24,7 +27,8 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
-      <div className="absolute top-4 right-4">
+      <div className="absolute top-4 right-4 flex items-center space-x-4">
+        <LanguageSelector />
         <ThemeToggle />
       </div>
       
@@ -32,10 +36,10 @@ export default function Home() {
         <div className="flex flex-col items-center justify-center min-h-[80vh] space-y-8">
           <div className="text-center space-y-4">
             <h1 className="text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
-              Système de Péage
+              {t('tollSystem')}
             </h1>
             <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl">
-              Solution complète de gestion de péage et télépéage avec supervision en temps réel
+              {t('pageDescription')}
             </p>
           </div>
 
@@ -48,17 +52,17 @@ export default function Home() {
                   </div>
                   <ArrowRight className="h-5 w-5 text-gray-400" />
                 </div>
-                <CardTitle className="text-2xl">Application Voie</CardTitle>
+                <CardTitle className="text-2xl">{t('laneApp')}</CardTitle>
                 <CardDescription className="text-base">
-                  Interface caissier pour le traitement des transactions
+                  {t('laneAppDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  <li>• Mode automatique et manuel</li>
-                  <li>• Gestion des vacations</li>
-                  <li>• Suivi recette en temps réel</li>
-                  <li>• Impression tickets</li>
+                  <li>• {t('autoManualMode')}</li>
+                  <li>• {t('vacationManagement')}</li>
+                  <li>• {t('realtimeTracking')}</li>
+                  <li>• {t('ticketPrinting')}</li>
                 </ul>
               </CardContent>
             </Card>
@@ -71,17 +75,17 @@ export default function Home() {
                   </div>
                   <ArrowRight className="h-5 w-5 text-gray-400" />
                 </div>
-                <CardTitle className="text-2xl">Application Admin</CardTitle>
+                <CardTitle className="text-2xl">{t('adminApp')}</CardTitle>
                 <CardDescription className="text-base">
-                  Supervision et gestion du système de péage
+                  {t('adminAppDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  <li>• Dashboard temps réel</li>
-                  <li>• Gestion vacations et voies</li>
-                  <li>• Rapports et statistiques</li>
-                  <li>• Configuration système</li>
+                  <li>• {t('realtimeDashboard')}</li>
+                  <li>• {t('laneManagement')}</li>
+                  <li>• {t('reportsStats')}</li>
+                  <li>• {t('systemConfig')}</li>
                 </ul>
               </CardContent>
             </Card>
@@ -94,17 +98,17 @@ export default function Home() {
                   </div>
                   <ArrowRight className="h-5 w-5 text-gray-400" />
                 </div>
-                <CardTitle className="text-2xl">Application Reddition</CardTitle>
+                <CardTitle className="text-2xl">{t('settlementApp')}</CardTitle>
                 <CardDescription className="text-base">
-                  Gestion des redditions percepteur
+                  {t('settlementAppDesc')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                  <li>• Billetterie automatique</li>
-                  <li>• Calcul des écarts</li>
-                  <li>• Validation percepteur</li>
-                  <li>• Génération PDF</li>
+                  <li>• {t('automaticTicketing')}</li>
+                  <li>• {t('gapCalculation')}</li>
+                  <li>• {t('collectorValidation')}</li>
+                  <li>• {t('pdfGeneration')}</li>
                 </ul>
               </CardContent>
             </Card>

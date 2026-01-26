@@ -70,6 +70,8 @@ import { v4 as uuidv4 } from "uuid";
 import { useVehicleSocket } from "@/hooks/useVehicleSocket";
 import { Cancel } from "@radix-ui/react-alert-dialog";
 import { se } from "date-fns/locale";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 type PendingPassage = {
   id: number;
@@ -89,6 +91,7 @@ export default function BoothPage() {
 
 function BoothContent() {
   const { user, logout, logoutCaissier, changePassword } = useAuth();
+  const { t } = useLanguage();
   const router = useRouter();
   const [vacation, setVacation] = useState<Vacation | null>(null);
   const [categories, setCategories] = useState<VehicleCategory[]>([]);
@@ -181,6 +184,16 @@ function BoothContent() {
 
   const [currentVehicle, setCurrentVehicle] =
     useState<VehicleDetections | null>(null);
+
+
+const sendColor = async (data:any) => {
+
+    await fetch("/api/led", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+  };
 
   const loadData = async () => {
     try {
@@ -546,8 +559,9 @@ function BoothContent() {
       let categoryDetect = categories.find((c) => c.label === infoScreenValidation.vehicleClass);
     
       
-      console.log("okokokok", categoryDetect?.id)
-      console.log("xxxxxxx", infoScreenValidation.name);
+    
+      const dataSend ={color:7,front:'small',light:1,row1:"ATTENTION",row2:"OUVERTUE",row3:'BARRIERE',row4:'HOMINTEC',bright:71};
+      sendColor(dataSend);
       if (!category) return;
 
       if (isUp) {
@@ -606,6 +620,8 @@ function BoothContent() {
 
       }
 
+      const data ={color:1,front:'small',light:1,row1:category.label,row2:category.amount,row3:'FUNDO RODOVIÁRIO',row4:'HOMINTEC',bright:71};
+      sendColor(data);
       // Update local state
       setRevenue((prev) => prev + category.amount);
       setTransactionCount((prev) => prev + 1);
@@ -739,9 +755,12 @@ function BoothContent() {
             body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
             .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
             .content { margin: 20px 0; }
-            .row { display: flex; justify-content: space-between; margin: 10px 0; }
+            .row { display: flex; justify-content: space-between; margin: 2px 0; }
             .total { font-size: 18px; font-weight: bold; border-top: 1px solid #000; padding-top: 10px; margin-top: 20px; }
             .footer { text-align: center; margin-top: 30px; font-size: 12px; }
+            p {
+              margin: 0;
+            }
           </style>
         </head>
         <body>
@@ -751,31 +770,32 @@ function BoothContent() {
           </div>
         <div class="content">
           <div class="row">
-            <span>Caissier:</span>
+            <span>{t('cashierLabel')}</span>
             <span> ${vacation?.caissier?.pseudo}</span>
           </div>
           <div class="row">
-            <span>Date:</span>
+            <span>{t('dateLabel')}</span>
             <span>${new Date().toLocaleDateString("fr-FR")} ${new Date().toLocaleTimeString("fr-FR")}</span>
           </div>
           <div class="row">
-            <span>Catégorie:</span>
+            <span>{t('categoryLabel')}</span>
             <span>${category.label}</span>
           </div>
             <div class="row">
-              <span>Plaque:</span>
-              <span>AB-123-CD</span>
+              <span>{t('plateLabel')}</span>
+              <span>${infoScreenValidation?.plaque ?? "-"}</span>
             </div>
             <div class="total">
               <div class="row">
-                <span>MONTANT:</span>
+                <span>{t('amountLabel2')}</span>
                 <span>${category.amount.toFixed(2)} FCFA</span>
               </div>
             </div>
           </div>
           <div class="footer">
-            <p>Merci pour votre passage</p>
-            <p>Conservez ce ticket</p>
+            <p>{t('thankYouForPassage')}</p>
+            <p>{t('keepThisTicket')}</p>
+            <p>@Homintec services</p>
           </div>
         </body>
       </html>
@@ -844,18 +864,18 @@ function BoothContent() {
             >
               {vacation?.lane?.status === "open" ||
                 vacation?.status === "active"
-                ? "Actif"
-                : "Fermé"}
+                ? t('active')
+                : t('closed')}
             </Badge>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto justify-end">
             <div className="text-left sm:text-right">
-              <p className="text-xs sm:text-sm text-muted-foreground">Caissier</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">{t('cashier')}</p>
               <p className="font-semibold text-sm sm:text-base">{vacation?.caissier?.fullName}</p>
             </div>
             <div className="text-left sm:text-right">
-              <p className="text-xs sm:text-sm text-muted-foreground">Heure</p>
+              <p className="text-xs sm:text-sm text-muted-foreground">{t('time')}</p>
               <p className="font-mono font-semibold text-base sm:text-lg">
                 {currentTime.toLocaleTimeString("fr-FR")}
               </p>
@@ -880,7 +900,7 @@ function BoothContent() {
               <span
                 className={`text-xs sm:text-sm font-medium ${isUp ? "text-green-600" : "text-red-600"}`}
               >
-                {isUp ? "Connecté" : "Hors ligne"}
+                {isUp ? t('connected') : t('disconnected')}
               </span>
             </div>
 
@@ -903,7 +923,7 @@ function BoothContent() {
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px] mx-4">
                 <DialogHeader>
-                  <DialogTitle>Changer le mot de passe</DialogTitle>
+                  <DialogTitle>{t('boothChangePassword')}</DialogTitle>
                   <DialogDescription>
                     Entrez votre mot de passe actuel et choisissez un nouveau
                     mot de passe.
@@ -912,7 +932,7 @@ function BoothContent() {
                 <div className="grid gap-4 py-4">
                   <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
                     <Label htmlFor="current" className="sm:text-right">
-                      Actuel
+                      {t('boothCurrent')}
                     </Label>
                     <Input
                       id="current"
@@ -920,12 +940,12 @@ function BoothContent() {
                       value={currentPassword}
                       onChange={(e) => setCurrentPassword(e.target.value)}
                       className="col-span-1 sm:col-span-3"
-                      placeholder="Mot de passe actuel"
+                      placeholder={t('boothCurrentPassword')}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
                     <Label htmlFor="new" className="sm:text-right">
-                      Nouveau
+                      {t('boothNew')}
                     </Label>
                     <Input
                       id="new"
@@ -933,12 +953,12 @@ function BoothContent() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       className="col-span-1 sm:col-span-3"
-                      placeholder="Nouveau mot de passe"
+                      placeholder={t('boothNewPassword')}
                     />
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-4 items-start sm:items-center gap-2 sm:gap-4">
                     <Label htmlFor="confirm" className="sm:text-right">
-                      Confirmer
+                      {t('boothConfirm')}
                     </Label>
                     <Input
                       id="confirm"
@@ -1038,26 +1058,26 @@ function BoothContent() {
               <AlertDialogTrigger asChild>
                 <Button variant="outline" className="text-xs sm:text-sm">
                   <LogOut className="h-4 w-4 mr-1 sm:mr-2" />
-                  <span className="hidden sm:inline">Déconnexion</span>
+                  <span className="hidden sm:inline">{t('logoutButton')}</span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent className="mx-4">
                 <AlertDialogHeader>
-                  <AlertDialogTitle>Confirmer la déconnexion</AlertDialogTitle>
+                  <AlertDialogTitle>{t('confirmLogoutTitle')}</AlertDialogTitle>
                   <AlertDialogDescription>
-                    Êtes-vous sûr de vouloir vous déconnecter ?
+                    {t('confirmLogoutMessage')}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-                  <AlertDialogCancel className="w-full sm:w-auto">Annuler</AlertDialogCancel>
+                  <AlertDialogCancel className="w-full sm:w-auto">{t('cancel')}</AlertDialogCancel>
                   <AlertDialogAction onClick={handlePause} className="w-full sm:w-auto">
-                    PRENDRE UNE PAUSE
+                    {t('takeBreak')}
                   </AlertDialogAction>
                   <AlertDialogAction
                     onClick={handleLogout}
                     className="bg-red-600 hover:bg-red-700 w-full sm:w-auto"
                   >
-                    FIN DE SESSION
+                    {t('endSession')}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>
@@ -1147,10 +1167,10 @@ function BoothContent() {
 
                       <div className="">
                         <p className="text-xs text-muted-foreground font-medium">
-                          Prix
+                          {t('price')}
                         </p>
                         <div className="bg-white/80 dark:bg-gray-700/80 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
-                          <p className="text-center text-lg font-bold text-green-600 dark:text-green-400">
+                          <p className="text-center text-xl font-bold text-green-600 dark:text-green-400">
                             {selectedCategory
                               ? categories.find((c) => c.id === selectedCategory)
                                 ?.amount + " FCFA"
@@ -1171,7 +1191,7 @@ function BoothContent() {
                         {mode === "automatic" ? (
                           <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/50 dark:to-purple-900/50 border border-blue-200 dark:border-blue-700 rounded-lg px-4  shadow-sm">
                             <p className="text-xl font-mono font-bold text-gray-800 dark:text-gray-200 text-center">
-                              AB-123-CD
+                              {infoScreenValidation?.plaque || "-"} 
                             </p>
                           </div>
                         ) : (
@@ -1194,7 +1214,7 @@ function BoothContent() {
                 <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <CheckCircle className="h-4 w-4" />
-                    <span>Dernière Transaction Validée</span>
+                    <span>{t('lastValidatedTransaction')}</span>
                   </CardTitle>
                 </CardHeader>
 
@@ -1207,15 +1227,15 @@ function BoothContent() {
                       {lastValidatedTransaction ? (
                         <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
                           <div className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-gray-700/80 rounded-md p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
-                            <div className="h-5 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-sm">
+                            <div className="h-8 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-sm">
                               {lastValidatedTransaction.category.axle &&
                                 lastValidatedTransaction.category.axle <= 2 ? (
-                                <Car className="h-3 w-3 text-blue-600" />
+                                <Car className="h-5 w-5 text-blue-600" />
                               ) : (
-                                <Truck className="h-3 w-3 text-purple-600" />
+                                <Truck className="h-5 w-5 text-purple-600" />
                               )}
                             </div>
-                            <span className="font-medium text-xs text-gray-800 dark:text-gray-200">
+                            <span className="font-medium text-lg text-gray-800 dark:text-gray-200">
                               {lastValidatedTransaction.category.label}
                             </span>
                           </div>
@@ -1236,7 +1256,7 @@ function BoothContent() {
                       {lastValidatedTransaction ? (
                         <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
                           <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-md p-1 shadow-sm border border-green-200/50 dark:border-green-600/50">
-                            <p className="text-sm font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                            <p className="h-8 font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
                               {lastValidatedTransaction.amount.toFixed(2)} FCFA
                             </p>
                           </div>
@@ -1271,7 +1291,7 @@ function BoothContent() {
                 <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                   <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-1">
                     <Settings className="h-4 w-4" />
-                    <span>Contrôle des Équipements</span>
+                    <span>{t('equipmentControl')}</span>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-2">
@@ -1368,9 +1388,9 @@ function BoothContent() {
               <h3
                 className={`font-semibold mb-4 ${emergencyMode ? "text-2xl" : "text-md"}`}
               >
-                Sélection de Catégorie
+                {t('categorySelection')}
               </h3>
-              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7">
+              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5">
                 {categories.map((category, index) => {
                   const isDisabled = mode === "automatic" && !currentVehicle;
                   const isSelected = selectedCategory === category.id;
@@ -1393,12 +1413,14 @@ function BoothContent() {
                         bg-gradient-to-br from-white via-blue-50/30 to-purple-50/30 dark:from-gray-800 dark:via-blue-900/20 dark:to-purple-900/20
                         border-2 border-gray-200/60 dark:border-gray-700/60
                         rounded-2xl shadow-lg backdrop-blur-sm
-                        ${emergencyMode ? "p-4 sm:p-6" : "p-2 sm:p-3"}
-                        ${isSelected ? "bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 dark:from-blue-800/50 dark:via-purple-800/50 dark:to-pink-800/50" : ""}
-                      `}
-                      onClick={() => {
-                        if (isDisabled) return;
+                          ${emergencyMode ? "p-4 sm:p-6" : "p-2 sm:p-3"}
+                          ${isSelected ? "bg-gradient-to-br from-blue-100 via-purple-100 to-pink-100 dark:from-blue-800/50 dark:via-purple-800/50 dark:to-pink-800/50" : ""}
+                        `}
+                        onClick={() => {
+                          if (isDisabled) return;
                         setSelectedCategory(category.id);
+                        const data ={color:1,front:'small',light:0,row1:category.label,row2:category.amount,row3:'FUNDO RODOVIÁRIO',row4:'HOMINTEC',bright:71};
+                        sendColor(data);
                       }}
                       style={{
                         animationDelay: `${index * 50}ms`
@@ -1468,7 +1490,7 @@ function BoothContent() {
               <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
                 <CardTitle className="text-center text-white text-sm font-bold flex items-center justify-center space-x-3">
                   <CreditCard className="h-4 w-4" />
-                  <span>Mode de paiement</span>
+                  <span>{t('paymentMode')}</span>
                 </CardTitle>
               </CardHeader>
 
@@ -1484,7 +1506,7 @@ function BoothContent() {
                       setPaymentDialogOpen(true);
                     }}
                     className={`
-                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      w-full h-14 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
                       border-2 border-green-400 bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20
                       ${paymentMethod === "cash"
                         ? "bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg ring-4 ring-green-400/50"
@@ -1493,7 +1515,7 @@ function BoothContent() {
                     `}
                   >
                     <DollarSign className={`h-4 w-4 mr-2 ${paymentMethod === "cash" ? "animate-pulse" : ""}`} />
-                    Cash
+                    {t('cashPayment')}
                   </Button>
 
                   {/* EXONORE */}
@@ -1506,7 +1528,7 @@ function BoothContent() {
                       setPaymentDialogOpen(true);
                     }}
                     className={`
-                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      w-full h-14 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
                       border-2 border-blue-400 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20
                       ${paymentMethod === "exonore"
                         ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg ring-4 ring-blue-400/50"
@@ -1515,7 +1537,7 @@ function BoothContent() {
                     `}
                   >
                     <ShieldCheck className={`h-4 w-4 mr-2 ${paymentMethod === "exonore" ? "animate-pulse" : ""}`} />
-                    Exonore
+                    {t('exonorePayment')}
                   </Button>
 
                   {/* GOPASS */}
@@ -1525,7 +1547,7 @@ function BoothContent() {
                     variant={paymentMethod === "gopass" ? "default" : "outline"}
                     onClick={() => setPaymentMethod("gopass")}
                     className={`
-                      w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
+                      w-full h-14 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
                       border-2 border-purple-400 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20
                       ${paymentMethod === "gopass"
                         ? "bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg ring-4 ring-purple-400/50"
@@ -1534,14 +1556,14 @@ function BoothContent() {
                     `}
                   >
                     <CreditCard className={`h-4 w-4 mr-2 ${paymentMethod === "gopass" ? "animate-pulse" : ""}`} />
-                    GoPass
+                    {t('gopassPayment')}
                   </Button>
 
                   {/* ANNULER */}
                   <Button
                     size="default"
                     variant="outline"
-                    className="w-full h-10 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg border-2 border-red-400 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 text-red-700 dark:text-red-300 hover:from-red-100 hover:to-rose-100 dark:hover:from-red-800/50 dark:hover:to-rose-800/50 hover:text-red-800 dark:hover:text-red-200"
+                    className="w-full h-14 text-sm font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg border-2 border-red-400 bg-gradient-to-r from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/20 text-red-700 dark:text-red-300 hover:from-red-100 hover:to-rose-100 dark:hover:from-red-800/50 dark:hover:to-rose-800/50 hover:text-red-800 dark:hover:text-red-200"
                     onClick={() => {
                       setSelectedCategory(null);
                       ////speak("Sélection annulée");
@@ -1563,14 +1585,18 @@ function BoothContent() {
                 <AlertDialogContent>
                   <AlertDialogHeader>
                     <AlertDialogTitle>
-                      Confirmer le Mode de Paiement
+                      {t('confirmPaymentMode')}
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      <h1>      Êtes-vous sûr de vouloir sélectionner le mode de paiement{" "}</h1>
-                      <strong>
+                      <h1 className="text-xl">      {t('confirmPaymentMessage')}{" "}</h1>
+                      <strong className="font-bold text-xl text-red-600">
                         {pendingPaymentMethod === "cash" ? "Cash" : "Exonore"}
                       </strong>{" "}
-                      pour cette la catégorie{" "}
+                      <strong className="font-bold text-xl ">
+
+                      {t('forCategory')}{" "}
+
+
                       {selectedCategory
                         ? categories.find((c) => c.id === selectedCategory)
                           ?.label
@@ -1580,16 +1606,21 @@ function BoothContent() {
 
                       ?
                       <br />
-                      Montant: {" "}
 
+                        </strong>
+                        <p className="text-xl">
+                      {t('amountLabel')} {" "}
 
-                      {selectedCategory
+                      <span className="font-bold text-xl text-red-600 ">
+                        {selectedCategory
                         ? categories.find((c) => c.id === selectedCategory)
                           ?.amount
                         : detect
                           ? infoScreenValidation.price
-                          : " "}
-                      FCFA
+                          : " "} FCFA
+                      </span>
+                                 
+                        </p>
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

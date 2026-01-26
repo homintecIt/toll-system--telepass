@@ -61,6 +61,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { User, UserRole } from "@/types";
 import { roleService, userService } from "@/services/apiService";
 import { useForm } from "react-hook-form";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 export default function UsersPage() {
   return (
@@ -71,6 +73,7 @@ export default function UsersPage() {
 }
 
 function UsersContent() {
+  const { t } = useLanguage();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
@@ -213,7 +216,7 @@ function UsersContent() {
       case "supervisor":
         return "Superviseur";
       case "cashier":
-        return "Caissier";
+        return t('cashierUser');
       default:
         return role;
     }
@@ -230,7 +233,7 @@ function UsersContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Utilisateurs"
+        title={t('usersManagement')}
         subtitle="Gestion des utilisateurs et permissions"
         icon={Users}
         showBackButton
@@ -240,10 +243,10 @@ function UsersContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Utilisateurs
+              {t('usersList')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
-              Liste de tous les utilisateurs du système
+              {t('usersListDescription')}
             </p>
           </div>
 
@@ -254,7 +257,7 @@ function UsersContent() {
               className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-lg"
             >
               <Plus className="h-4 w-4 mr-2" />
-              Ajouter un Utilisateur
+              {t('addUser')}
             </Button>
           </div>
 
@@ -289,11 +292,11 @@ function UsersContent() {
                             variant={getRoleBadgeVariant(user.role.name)}
                             className="bg-gradient-to-r from-rose-500 to-pink-500 text-white"
                           >
-                            {getRoleLabel(user.role.name)}
+                            {getRoleLabel(user.role?.name || '')}
                           </Badge>
                           {!user.active && (
                             <Badge variant="destructive" className="bg-red-500">
-                              Inactif
+                              {t('inactiveUser')}
                             </Badge>
                           )}
                         </CardTitle>
@@ -307,7 +310,7 @@ function UsersContent() {
                     <div className="grid grid-cols-1 gap-4 text-sm mb-4">
                       <div>
                         <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                          Email
+                          {t('emailLabel')}
                         </p>
                         <p className="font-medium text-gray-900 dark:text-white">
                           {user.email}
@@ -333,7 +336,7 @@ function UsersContent() {
                         }}
                       >
                         <Edit className="h-4 w-4 mr-1" />
-                        Modifier
+                        {t('editUser')}
                       </Button>
                       <Button
                         variant="outline"
@@ -345,7 +348,7 @@ function UsersContent() {
                         }}
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
-                        Supprimer
+                        {t('deleteUser')}
                       </Button>
                     </div>
                   </CardContent>
@@ -411,7 +414,7 @@ function UsersContent() {
       <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle>Ajouter un Utilisateur</DialogTitle>
+            <DialogTitle>{t('addUser')}</DialogTitle>
             <DialogDescription>
               Créer un nouveau compte utilisateur pour le système.
             </DialogDescription>
@@ -426,7 +429,7 @@ function UsersContent() {
                 name="fullName"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nom d'utilisateur</FormLabel>
+                    <FormLabel>{t('fullNameLabel')}</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="Entrez le nom d'utilisateur"
@@ -442,7 +445,7 @@ function UsersContent() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Email</FormLabel>
+                    <FormLabel>{t('emailLabel')}</FormLabel>
                     <FormControl>
                       <Input
                         type="email"

@@ -29,6 +29,8 @@ import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { LogOut } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
 const iconMap = {
   Users,
@@ -59,6 +61,7 @@ export default function SettingsPage() {
 }
 
 function SettingsContent() {
+  const { t } = useLanguage();
   const router = useRouter();
   const { user } = useAuth();
 
@@ -69,7 +72,7 @@ function SettingsContent() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
       <AdminTopBar
-        title="Paramètres"
+        title={t('systemSettings')}
         subtitle="Configuration du système"
         icon={Settings}
         showBackButton
@@ -79,7 +82,7 @@ function SettingsContent() {
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-              Modules de Gestion
+              {t('systemSettings')}
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
               Accédez rapidement aux différentes sections d'administration
