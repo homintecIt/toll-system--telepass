@@ -1,5 +1,3 @@
-import { any } from 'zod';
-import { data } from './../../node_modules/convex/src/cli/data';
 import { LoginCredentials, LoginResponse, ApiLoginResponse } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080";

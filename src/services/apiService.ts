@@ -429,7 +429,19 @@ export const cashierService = {
     }
     return response.json();
   },
-
+  async resetPassword(cashierId: string): Promise<User | undefined> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/users/cashier/reset-pass/${cashierId}`, {
+      headers: {
+        Authorization: `Bearer ${tokens}`,
+      },
+    });
+    if (!response.ok) {
+      if (response.status === 404) return undefined;
+      throw new Error("Failed to fetch user");
+    }
+    return response.json();
+  },
   async create(data: any): Promise<Cashier> {
     const tokens = localStorage.getItem("authToken");
     const response = await fetch(`${API_URL}/api/users/cashier`, {
