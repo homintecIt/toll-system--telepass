@@ -123,7 +123,7 @@ function BoothContent() {
   const [configModalOpen, setConfigModalOpen] = useState(false);
   const [avccAddress, setAvccAddress] = useState("192.168.1.100");
   const [anprAddress, setAnprAddress] = useState("192.168.1.101");
-  const [panelAddress, setPanelAddress] = useState("192.168.1.102");
+  const [panelAddress, setPanelAddress] = useState("192.168.2.120");
   const [showControls, setShowControls] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -184,10 +184,46 @@ function BoothContent() {
 
   const [currentVehicle, setCurrentVehicle] =
     useState<VehicleDetections | null>(null);
+  const [isOnlinePanneau, setIsOnlinePanneau] = useState(true);
 
+
+    useEffect(() => {
+  const i = setInterval(async () => {
+    const configuration = JSON.parse(localStorage.getItem("configuration") || "{}");
+    const LED_IP = configuration.panelAddress;
+    const LED_PORT = 5020;
+    const data = {ip: LED_IP, port: LED_PORT};
+    
+    const res = await fetch("/api/led/status",
+       {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    }
+    );
+
+    const result = await res.json();
+    setIsOnlinePanneau(result.online);
+    setPassageLightActive(result.online);
+    console.log("okok",result)
+  }, 3000);
+
+  return () => clearInterval(i);
+}, []);
+
+
+    useEffect(() => {
+    const tollName = vacation?.lane?.toll?.name;
+      const dataSend ={color:7,front:'small',light:0,row1:"BIEBEM-VINDO",row2:"PEDÁGIO",row3:tollName,row4:'FUNDO RODOVIÁRIO',bright:71};
+      sendColor(dataSend);
+      
+    }, []); 
 
 const sendColor = async (data:any) => {
-
+    const configuration = JSON.parse(localStorage.getItem("configuration") || "{}");
+    const LED_IP = configuration.panelAddress;
+    const LED_PORT = 5020;
+    data.url = {panelAddress: LED_IP, panelPort: LED_PORT};
     await fetch("/api/led", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -560,7 +596,7 @@ const sendColor = async (data:any) => {
     
       
     
-      const dataSend ={color:7,front:'small',light:1,row1:"ATTENTION",row2:"OUVERTUE",row3:'BARRIERE',row4:'HOMINTEC',bright:71};
+      const dataSend ={color:7,front:'small',light:1,row1:"ATTENTION",row2:"OUVERTUE",row3:'BARRIERE',row4:'FUNDO RODOVIÁRIO',bright:71};
       sendColor(dataSend);
       if (!category) return;
 
@@ -619,9 +655,11 @@ const sendColor = async (data:any) => {
           }); */
 
       }
-
-      const data ={color:1,front:'small',light:1,row1:category.label,row2:category.amount,row3:'FUNDO RODOVIÁRIO',row4:'HOMINTEC',bright:71};
-      sendColor(data);
+ 
+    setTimeout(() => {
+      const dataSend ={color:7,front:'small',light:0,row1:"BIEBEM-VINDO",row2:"PEDÁGIO",row3:vacation?.lane?.toll?.name,row4:'FUNDO RODOVIÁRIO',bright:71};
+      sendColor(dataSend);
+    }, 200);
       // Update local state
       setRevenue((prev) => prev + category.amount);
       setTransactionCount((prev) => prev + 1);
@@ -693,7 +731,15 @@ const sendColor = async (data:any) => {
       anprAddress,
       panelAddress,
     });
+
+      localStorage.setItem("configuration", JSON.stringify({
+        avccAddress,
+        anprAddress,
+        panelAddress,
+      }));
+
     setConfigModalOpen(false);
+
   };
 
   const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
@@ -770,31 +816,31 @@ const sendColor = async (data:any) => {
           </div>
         <div class="content">
           <div class="row">
-            <span>{t('cashierLabel')}</span>
+            <span>${t('cashierLabel')}</span>
             <span> ${vacation?.caissier?.pseudo}</span>
           </div>
           <div class="row">
-            <span>{t('dateLabel')}</span>
+            <span>${t('dateLabel')}</span>
             <span>${new Date().toLocaleDateString("fr-FR")} ${new Date().toLocaleTimeString("fr-FR")}</span>
           </div>
           <div class="row">
-            <span>{t('categoryLabel')}</span>
+            <span>${t('categoryLabel')}</span>
             <span>${category.label}</span>
           </div>
             <div class="row">
-              <span>{t('plateLabel')}</span>
+              <span>${t('plateLabel')}</span>
               <span>${infoScreenValidation?.plaque ?? "-"}</span>
             </div>
             <div class="total">
               <div class="row">
-                <span>{t('amountLabel2')}</span>
+                <span>${t('amountLabel2')}</span>
                 <span>${category.amount.toFixed(2)} FCFA</span>
               </div>
             </div>
           </div>
           <div class="footer">
-            <p>{t('thankYouForPassage')}</p>
-            <p>{t('keepThisTicket')}</p>
+            <p>${t('thankYouForPassage')}</p>
+            <p>${t('keepThisTicket')}</p>
             <p>@Homintec services</p>
           </div>
         </body>

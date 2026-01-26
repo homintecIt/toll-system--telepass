@@ -1,26 +1,26 @@
 import net from "net";
 
 export const runtime = "nodejs";
-
-const LED_IP = "192.168.2.120";
-const LED_PORT = 5020;
-
+ 
 export async function POST(req) {
   const body = await req.json();
 
   // Valeurs par défaut (sécurité)
   const {
-    color = 7,
+    color =1,
     front = "small",
     light = 0,
     row1 = "",
     row2 = "",
     row3 = "FUNDO RODOVIÁRIO",
     row4 = "HOMINTEC",
-    bright = 50
+    bright = 50,
+    url:{
+        panelAddress,
+        panelPort,
+    }
   } = body;
 
-  console.log("Données reçues:", body);
   // Construction dynamique de la trame
   const data =
     `color=${color},` +
@@ -35,7 +35,7 @@ export async function POST(req) {
   return new Promise((resolve) => {
     const socket = new net.Socket();
 
-    socket.connect(LED_PORT, LED_IP, () => {
+    socket.connect(panelPort, panelAddress, () => {
       console.log("Connecté au panneau");
       console.log("Trame envoyée:", data);
       socket.write(Buffer.from(data, "ascii"));
@@ -59,3 +59,4 @@ export async function POST(req) {
     });
   });
 }
+

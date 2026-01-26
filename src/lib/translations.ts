@@ -550,7 +550,7 @@ export const translations = {
     keepThisTicket: "Conservez ce ticket",
     cashierLabel: "Caissier:",
     dateLabel: "Date:",
-    categoryLabel: "Catégorie:",
+    categoryLabel: "Classe:",
     plateLabel: "Plaque:",
     amountLabel2: "MONTANT:",
     logoutButton: "Déconnexion",
