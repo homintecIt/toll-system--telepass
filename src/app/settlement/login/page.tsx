@@ -43,7 +43,7 @@ export default function SettlementLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-900 via-teal-900 to-emerald-900 dark:from-gray-900 dark:via-emerald-950 dark:to-gray-900 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 dark:from-slate-950 dark:via-blue-950 dark:to-slate-950 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-20">
         <div className="w-full h-full" style={{
@@ -52,8 +52,8 @@ export default function SettlementLoginPage() {
       </div>
       
       {/* Animated gradient orbs */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
+      <div className="absolute top-0 left-0 w-96 h-96 bg-yellow-500/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
       
       <div className="absolute top-6 left-6 z-10">
         <Button 
@@ -73,22 +73,22 @@ export default function SettlementLoginPage() {
       <div className="relative z-10 w-full max-w-lg">
         {/* Logo/Brand section */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl shadow-2xl mb-4">
-            <Calculator className="w-10 h-10 text-white" />
+          <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl shadow-2xl mb-4 p-2">
+            <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Settlement System</h1>
-          <p className="text-emerald-200">Gestion des Redditions - Péage Télépass</p>
+          <p className="text-yellow-200">Gestion des Redditions - Péage Télépass</p>
         </div>
 
         <Card className="backdrop-blur-xl bg-white/10 border-white/20 shadow-2xl">
           <CardHeader className="space-y-1 pb-6">
             <div className="flex items-center space-x-2 mb-2">
-              <Shield className="w-5 h-5 text-emerald-400" />
+              <Shield className="w-5 h-5 text-yellow-400" />
               <CardTitle className="text-xl font-semibold text-white">
                 Connexion Reddition
               </CardTitle>
             </div>
-            <CardDescription className="text-emerald-200">
+            <CardDescription className="text-yellow-200">
               Accédez au système de gestion des redditions
             </CardDescription>
           </CardHeader>
@@ -102,7 +102,7 @@ export default function SettlementLoginPage() {
               )}
 
               <div className="space-y-3">
-                <Label htmlFor="username" className="text-emerald-200 text-sm font-medium flex items-center">
+                <Label htmlFor="username" className="text-yellow-200 text-sm font-medium flex items-center">
                   <User className="w-4 h-4 mr-2" />
                   Nom d'utilisateur
                 </Label>
@@ -115,12 +115,12 @@ export default function SettlementLoginPage() {
                   required
                   disabled={loading}
                   autoFocus
-                  className="bg-white/10 border-white/20 text-white placeholder-emerald-300/50 focus:border-emerald-400 focus:ring-emerald-400/20 backdrop-blur-sm"
+                  className="bg-white/10 border-white/20 text-white placeholder-yellow-300/50 focus:border-yellow-400 focus:ring-yellow-400/20 backdrop-blur-sm"
                 />
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="password" className="text-emerald-200 text-sm font-medium flex items-center">
+                <Label htmlFor="password" className="text-yellow-200 text-sm font-medium flex items-center">
                   <KeyRound className="w-4 h-4 mr-2" />
                   Mot de passe
                 </Label>
@@ -132,13 +132,13 @@ export default function SettlementLoginPage() {
                   placeholder="Entrez votre mot de passe"
                   required
                   disabled={loading}
-                  className="bg-white/10 border-white/20 text-white placeholder-emerald-300/50 focus:border-emerald-400 focus:ring-emerald-400/20 backdrop-blur-sm"
+                  className="bg-white/10 border-white/20 text-white placeholder-yellow-300/50 focus:border-yellow-400 focus:ring-yellow-400/20 backdrop-blur-sm"
                 />
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
+                className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
                 disabled={loading}
               >
                 {loading ? (

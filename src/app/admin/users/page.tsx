@@ -228,7 +228,7 @@ function UsersContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Utilisateurs"
         subtitle="Gestion des utilisateurs et permissions"
@@ -251,7 +251,7 @@ function UsersContent() {
             <div></div>
             <Button
               onClick={() => setIsAddDialogOpen(true)}
-              className="bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white shadow-lg"
+              className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
             >
               <Plus className="h-4 w-4 mr-2" />
               Ajouter un Utilisateur
@@ -261,12 +261,12 @@ function UsersContent() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {users.map((user, index) => {
               const colors = [
-                "border-l-4 border-l-blue-500 bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800",
-                "border-l-4 border-l-green-500 bg-gradient-to-r from-green-50 to-white dark:from-green-900/20 dark:to-gray-800",
-                "border-l-4 border-l-purple-500 bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800",
-                "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
-                "border-l-4 border-l-pink-500 bg-gradient-to-r from-pink-50 to-white dark:from-pink-900/20 dark:to-gray-800",
-                "border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800",
+                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                "border-l-4 border-l-yellow-600 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950",
+                "border-l-4 border-l-yellow-400 bg-gradient-to-r from-slate-50 to-white dark:from-blue-950 dark:to-slate-900",
+                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                "border-l-4 border-l-yellow-600 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-blue-950",
+                "border-l-4 border-l-yellow-400 bg-gradient-to-r from-yellow-50 to-white dark:from-blue-950 dark:to-slate-900",
               ];
               const colorClass = colors[index % colors.length];
 
@@ -279,7 +279,7 @@ function UsersContent() {
                     <div className="flex items-center justify-between">
                       <div className="space-y-1">
                         <CardTitle className="flex items-center space-x-3 text-lg">
-                          <div className="h-10 w-10 rounded-full bg-gradient-to-r from-rose-500 to-pink-500 flex items-center justify-center text-white font-bold">
+                          <div className="h-10 w-10 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold">
                             {user.fullName[0]}
                           </div>
                           <span className="text-gray-900 dark:text-white">
@@ -287,7 +287,7 @@ function UsersContent() {
                           </span>
                           <Badge
                             variant={getRoleBadgeVariant(user.role.name)}
-                            className="bg-gradient-to-r from-rose-500 to-pink-500 text-white"
+                            className="bg-gradient-to-r from-slate-800 to-blue-950 text-yellow-400"
                           >
                             {getRoleLabel(user.role.name)}
                           </Badge>

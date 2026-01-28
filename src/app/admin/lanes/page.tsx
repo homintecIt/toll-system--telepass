@@ -159,7 +159,7 @@ function LanesContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Gestion des Voies"
         subtitle="Configuration des voies de péage"
@@ -170,7 +170,7 @@ function LanesContent() {
       <div className="p-8 pt-28">
         <div className="max-w-7xl mx-auto">
           <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent mb-2">
               Voies
             </h2>
             <p className="text-gray-600 dark:text-gray-300">
@@ -188,17 +188,17 @@ function LanesContent() {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-lg">
+                <Button className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter une Voie
                 </Button>
               </DialogTrigger>
-              <DialogContent>
+              <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
-                  <DialogTitle>
+                  <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                     {editingLane ? "Modifier" : "Ajouter"} une Voie
                   </DialogTitle>
-                  <DialogDescription>
+                  <DialogDescription className="text-gray-600 dark:text-gray-300">
                     Configurez les paramètres de la voie de péage
                   </DialogDescription>
                 </DialogHeader>
@@ -316,9 +316,20 @@ function LanesContent() {
                       </Select>
                     </div>
                   </div>
-                  <DialogFooter>
-                    <Button type="submit">
-                      {editingLane ? "Mettre à jour" : "Créer"}
+                  <DialogFooter className="gap-2">
+                    <Button 
+                      type="button" 
+                      variant="outline"
+                      onClick={() => setIsDialogOpen(false)}
+                      className="border-gray-300 dark:border-gray-700"
+                    >
+                      Annuler
+                    </Button>
+                    <Button 
+                      type="submit"
+                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 font-semibold shadow-lg"
+                    >
+                      {editingLane ? "✓ Mettre à jour" : "+ Créer"}
                     </Button>
                   </DialogFooter>
                 </form>
@@ -329,12 +340,12 @@ function LanesContent() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {lanes.map((lane, index) => {
               const colors = [
-                "border-l-4 border-l-cyan-500 bg-gradient-to-r from-cyan-50 to-white dark:from-cyan-900/20 dark:to-gray-800",
-                "border-l-4 border-l-blue-500 bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800",
-                "border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800",
-                "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
-                "border-l-4 border-l-sky-500 bg-gradient-to-r from-sky-50 to-white dark:from-sky-900/20 dark:to-gray-800",
-                "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
+                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                "border-l-4 border-l-yellow-600 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950",
+                "border-l-4 border-l-yellow-400 bg-gradient-to-r from-slate-50 to-white dark:from-blue-950 dark:to-slate-900",
+                "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                "border-l-4 border-l-yellow-600 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-blue-950",
+                "border-l-4 border-l-yellow-400 bg-gradient-to-r from-yellow-50 to-white dark:from-blue-950 dark:to-slate-900",
               ];
               const colorClass = colors[index % colors.length];
 
@@ -356,43 +367,50 @@ function LanesContent() {
               return (
                 <Card
                   key={lane.id}
-                  className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
+                  className={`group transform transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl ${colorClass} border-0 shadow-lg overflow-hidden`}
                 >
-                  <CardHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="space-y-1">
-                        <CardTitle className="flex items-center space-x-3 text-lg">
-                          <div className="h-10 w-10 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 flex items-center justify-center text-white font-bold">
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="relative">
+                          <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
                             {lane.code}
                           </div>
-                          <span className="text-gray-900 dark:text-white">
+                          <div className={`absolute -top-1 -right-1 h-4 w-4 rounded-full ${getStatusColor(lane.status)} border-2 border-white dark:border-slate-800 animate-pulse`}></div>
+                        </div>
+                        <div className="space-y-1">
+                          <CardTitle className="text-lg font-bold text-gray-900 dark:text-white">
                             {lane.name}
-                          </span>
-                          <Badge
-                            className={`${getStatusColor(lane.status)} text-white`}
-                          >
-                            {lane.status === "online"
-                              ? "Active"
-                              : lane.status === "offline"
-                                ? "Inactive"
-                                : lane.status === "maintenance"
-                                  ? "Maintenance"
-                                  : "Fermée"}
-                          </Badge>
-                        </CardTitle>
-                        <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                          Voie n°{lane.code}
-                        </CardDescription>
+                          </CardTitle>
+                          <div className="flex items-center gap-2">
+                            <Badge
+                              variant="outline"
+                              className={`${getStatusColor(lane.status)} text-white border-0 text-xs`}
+                            >
+                              {lane.status === "online"
+                                ? "Active"
+                                : lane.status === "offline"
+                                  ? "Inactive"
+                                  : lane.status === "maintenance"
+                                    ? "Maintenance"
+                                    : "Fermée"}
+                            </Badge>
+                            <span className="text-xs text-gray-500 dark:text-gray-400">
+                              {lane.toll?.name || "Site non défini"}
+                            </span>
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </CardHeader>
-                  <CardContent>
-                    <div className="grid grid-cols-2 gap-4 mb-4">
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                  <CardContent className="space-y-4">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1 flex items-center gap-1">
+                          <Route className="h-3 w-3" />
                           Type
                         </p>
-                        <p className="text-lg font-semibold text-gray-900 dark:text-white capitalize">
+                        <p className="text-base font-bold text-gray-900 dark:text-white capitalize">
                           {lane.type === "manual"
                             ? "Manuel"
                             : lane.type === "automatic"
@@ -400,21 +418,21 @@ function LanesContent() {
                               : "Mixte"}
                         </p>
                       </div>
-                      <div>
-                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+                      <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                        <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">
                           Direction
                         </p>
-                        <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                          {lane.direction === "entry" ? "Entrée" : "Sortie"}
+                        <p className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-1">
+                          {lane.direction === "entry" ? "→ Entrée" : "← Sortie"}
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex gap-2 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEdit(lane)}
-                        className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
+                        className="flex-1 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 hover:from-yellow-500/20 hover:to-yellow-600/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white font-medium"
                       >
                         <Edit className="h-4 w-4 mr-1" />
                         Modifier
@@ -423,7 +441,7 @@ function LanesContent() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(lane.id)}
-                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
+                        className="flex-1 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 border-red-300 dark:border-red-800/50 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
                         Supprimer

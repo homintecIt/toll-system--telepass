@@ -190,7 +190,7 @@ export default function LaneLoginPage() {
  
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-900 via-indigo-900 to-blue-900 dark:from-gray-900 dark:via-blue-950 dark:to-gray-900 flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 dark:from-slate-950 dark:via-blue-950 dark:to-slate-950 flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background pattern */}
       <div className="absolute inset-0 opacity-20">
         <div className="w-full h-full" style={{
@@ -199,8 +199,8 @@ export default function LaneLoginPage() {
       </div>
       
       {/* Animated gradient orbs */}
-      <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
+      <div className="absolute top-0 left-0 w-96 h-96 bg-yellow-500/20 rounded-full blur-3xl animate-pulse"></div>
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
       {/* 
       <div className="absolute top-6 left-6 z-10">
         <Button 
@@ -220,28 +220,28 @@ export default function LaneLoginPage() {
       <div className="relative z-10 w-full max-w-lg">
         {/* Logo/Brand section */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl shadow-2xl mb-4">
-            <Car className="w-10 h-10 text-white" />
+          <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl shadow-2xl mb-4 p-2">
+            <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">Lane System</h1>
-          <p className="text-blue-200">Poste de Péage - Connexion Caissier</p>
+          <p className="text-yellow-200">Poste de Péage - Connexion Caissier</p>
         </div>
 
         <Card className="backdrop-blur-xl bg-white/10 border-white/20 shadow-2xl">
           <CardHeader className="space-y-1 pb-6">
             <div className="flex items-center space-x-2 mb-2">
-              <Shield className="w-5 h-5 text-blue-400" />
+              <Shield className="w-5 h-5 text-yellow-400" />
               <CardTitle className="text-xl font-semibold text-white">
                 Connexion Caissier
               </CardTitle>
             </div>
-            <CardDescription className="text-blue-200">
+            <CardDescription className="text-yellow-200">
               Accédez à votre poste de péage
             </CardDescription>
             {selectedVoie && (
-              <div className="mt-4 p-3 bg-blue-500/20 border border-blue-500/30 rounded-xl backdrop-blur-sm">
+              <div className="mt-4 p-3 bg-yellow-500/20 border border-yellow-500/30 rounded-xl backdrop-blur-sm">
                 <div className="flex items-center justify-center space-x-2">
-                  <MapPin className="h-5 w-5 text-blue-300" />
+                  <MapPin className="h-5 w-5 text-yellow-300" />
                   <span className="text-lg font-semibold text-white">
                     {selectedVoie.name}
                   </span>
@@ -259,7 +259,7 @@ export default function LaneLoginPage() {
               )}
 
               <div className="space-y-3">
-                <Label htmlFor="username" className="text-blue-200 text-sm font-medium flex items-center">
+                <Label htmlFor="username" className="text-yellow-200 text-sm font-medium flex items-center">
                   <User className="w-7 h-7 mr-2" />
                   Nom d'utilisateur
                 </Label>
@@ -273,12 +273,12 @@ export default function LaneLoginPage() {
                   required
                   disabled={loading}
                   autoFocus
-                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                  className="bg-white/10 border-white/20 text-white placeholder-yellow-300/50 focus:border-yellow-400 focus:ring-yellow-400/20 backdrop-blur-sm"
                 />
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="password" className="text-blue-200 text-sm font-medium flex items-center">
+                <Label htmlFor="password" className="text-yellow-200 text-sm font-medium flex items-center">
                   <KeyRound className="w-7 h-7 mr-2" />
                   Mot de passe
                 </Label>
@@ -290,13 +290,13 @@ export default function LaneLoginPage() {
                   placeholder="Entrez votre mot de passe"
                   required
                   disabled={loading}
-                  className="bg-white/10 border-white/20 text-white placeholder-blue-300/50 focus:border-blue-400 focus:ring-blue-400/20 backdrop-blur-sm"
+                  className="bg-white/10 border-white/20 text-white placeholder-yellow-300/50 focus:border-yellow-400 focus:ring-yellow-400/20 backdrop-blur-sm"
                 />
               </div>
 
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
+                className="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 font-semibold py-3 shadow-lg transform transition-all duration-200 hover:scale-[1.02]" 
                 disabled={loading}
               >
                 {loading ? (
@@ -318,16 +318,16 @@ export default function LaneLoginPage() {
               <DialogContent className="backdrop-blur-xl bg-slate-900/95 border-white/20 shadow-2xl">
                 <DialogHeader>
                   <DialogTitle className="text-white flex items-center">
-                    <Shield className="w-5 h-5 mr-2 text-blue-400" />
+                    <Shield className="w-5 h-5 mr-2 text-yellow-400" />
                     Changement du mot de passe
                   </DialogTitle>
-                  <DialogDescription className="text-blue-200">
+                  <DialogDescription className="text-yellow-200">
                     Sécurisez votre compte avec un nouveau mot de passe
                   </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
-                    <Label htmlFor="new" className="text-blue-200 text-sm font-medium">
+                    <Label htmlFor="new" className="text-yellow-200 text-sm font-medium">
                       Nouveau mot de passe
                     </Label>
                     <Input
@@ -336,11 +336,11 @@ export default function LaneLoginPage() {
                       value={newPassword}
                       onChange={(e) => setNewPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-yellow-400 focus:ring-yellow-400/20"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="confirm" className="text-blue-200 text-sm font-medium">
+                    <Label htmlFor="confirm" className="text-yellow-200 text-sm font-medium">
                       Confirmer le mot de passe
                     </Label>
                     <Input
@@ -349,7 +349,7 @@ export default function LaneLoginPage() {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-blue-400 focus:ring-blue-400/20"
+                      className="bg-white/10 border-white/20 text-white placeholder-white-300/50 focus:border-yellow-400 focus:ring-yellow-400/20"
                     />
                   </div>
                 </div>
@@ -357,13 +357,13 @@ export default function LaneLoginPage() {
                   <Button 
                     variant="outline" 
                     onClick={() => setPasswordModalOpen(false)}
-                    className="border-white/20 text-blue-200 hover:bg-white/10"
+                    className="border-white/20 text-yellow-200 hover:bg-white/10"
                   >
                     Annuler
                   </Button>
                   <Button 
                     onClick={handleChangePassword}
-                    className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+                    className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900"
                   >
                     <Save className="h-4 w-4 mr-2" />
                     Mettre à jour
@@ -393,15 +393,15 @@ export default function LaneLoginPage() {
                 <DialogContent className="backdrop-blur-xl bg-slate-900/95 border-white/20 shadow-2xl">
                   <DialogHeader>
                     <DialogTitle className="text-white flex items-center">
-                      <MapPin className="w-5 h-5 mr-2 text-blue-400" />
+                      <MapPin className="w-5 h-5 mr-2 text-yellow-400" />
                       Configuration de la Guérite
                     </DialogTitle>
-                    <DialogDescription className="text-blue-200">
+                    <DialogDescription className="text-yellow-200">
                       Sélectionnez votre cabine de péage
                     </DialogDescription>
                   </DialogHeader>
                   <div className="space-y-4">
-                    <Label className="text-blue-200 text-sm font-medium flex items-center">
+                    <Label className="text-yellow-200 text-sm font-medium flex items-center">
                       <Car className="w-4 h-4 mr-2" />
                       Guérite
                     </Label>
@@ -409,14 +409,14 @@ export default function LaneLoginPage() {
                       value={selectedVoie?.id || ""}
                       onValueChange={handleVoieSelect}
                     >
-                      <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-blue-400 focus:ring-blue-400/20">
+                      <SelectTrigger className="bg-white/10 border-white/20 text-white focus:border-yellow-400 focus:ring-yellow-400/20">
                         <SelectValue placeholder="Sélectionnez une voie" />
                       </SelectTrigger>
                       <SelectContent className="bg-slate-900/95 border-white/20">
                         {lanes.map(
                           (voie) =>
                             voie.id && (
-                              <SelectItem key={voie.id} value={voie.id} className="text-white hover:bg-blue-500/20">
+                              <SelectItem key={voie.id} value={voie.id} className="text-white hover:bg-yellow-500/20">
                                 {voie.name}
                               </SelectItem>
                             )
@@ -427,7 +427,7 @@ export default function LaneLoginPage() {
                   <DialogFooter>
                     <Button
                       onClick={() => setOpenConfig(false)}
-                      className="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700"
+                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900"
                     >
                       Fermer
                     </Button>
@@ -438,8 +438,8 @@ export default function LaneLoginPage() {
               {/* Selected Lane Display */}
               {selectedVoie && (
                 <div className="flex items-center justify-center">
-                  <div className="inline-flex items-center space-x-2 bg-blue-500/20 border border-blue-500/30 px-4 py-2 rounded-full backdrop-blur-sm">
-                    <Activity className="h-4 w-4 text-blue-300" />
+                  <div className="inline-flex items-center space-x-2 bg-yellow-500/20 border border-yellow-500/30 px-4 py-2 rounded-full backdrop-blur-sm">
+                    <Activity className="h-4 w-4 text-yellow-300" />
                     <span className="text-sm font-medium text-white">
                       Voie active: <strong>{selectedVoie.name}</strong>
                     </span>
@@ -452,7 +452,7 @@ export default function LaneLoginPage() {
         
         {/* Footer */}
         <div className="text-center mt-6">
-          <p className="text-blue-300/60 text-sm">
+          <p className="text-yellow-300/60 text-sm">
             © 2024 Toll System Télépass - Module Péage
           </p>
         </div>

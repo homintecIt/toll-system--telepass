@@ -173,7 +173,7 @@ function HardwaresContent() {
   const issueCount = hardwares.filter((h) => h.status === "warning" || h.status === "error").length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Gestion des Matériels"
         subtitle="Configuration des matériel de voie"
@@ -201,7 +201,7 @@ function HardwaresContent() {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-lg">
+                <Button className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter un matériel
                 </Button>
@@ -345,46 +345,46 @@ function HardwaresContent() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-3">
-            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+            <Card className="border-yellow-400/30 dark:border-yellow-500/30 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm hover:shadow-lg transition-all">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Matériels actifs</CardTitle>
-                  <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-600 dark:text-emerald-400">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">Matériels actifs</CardTitle>
+                  <div className="rounded-lg bg-gradient-to-br from-green-500 to-emerald-600 p-2 text-white shadow-lg">
                     <Wifi className="h-4 w-4" />
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{onlineCount}</div>
-                <p className="text-xs text-muted-foreground mt-1">Statut online</p>
+                <div className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">{onlineCount}</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Statut online</p>
               </CardContent>
             </Card>
-            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+            <Card className="border-yellow-400/30 dark:border-yellow-500/30 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm hover:shadow-lg transition-all">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Hors ligne</CardTitle>
-                  <div className="rounded-lg bg-rose-500/10 p-2 text-rose-600 dark:text-rose-400">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">Hors ligne</CardTitle>
+                  <div className="rounded-lg bg-gradient-to-br from-red-500 to-rose-600 p-2 text-white shadow-lg">
                     <Cpu className="h-4 w-4" />
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{offlineCount}</div>
-                <p className="text-xs text-muted-foreground mt-1">Statut offline</p>
+                <div className="text-3xl font-bold bg-gradient-to-r from-red-600 to-rose-600 bg-clip-text text-transparent">{offlineCount}</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">Statut offline</p>
               </CardContent>
             </Card>
-            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+            <Card className="border-yellow-400/30 dark:border-yellow-500/30 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm hover:shadow-lg transition-all">
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
-                  <CardTitle className="text-sm font-medium text-muted-foreground">Alertes</CardTitle>
-                  <div className="rounded-lg bg-amber-500/10 p-2 text-amber-700 dark:text-amber-400">
+                  <CardTitle className="text-sm font-medium text-gray-600 dark:text-gray-300">Alertes</CardTitle>
+                  <div className="rounded-lg bg-gradient-to-br from-yellow-500 to-yellow-600 p-2 text-slate-900 shadow-lg">
                     <AlertTriangle className="h-4 w-4" />
                   </div>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-semibold text-gray-900 dark:text-white">{issueCount}</div>
-                <p className="text-xs text-muted-foreground mt-1">warning / error</p>
+                <div className="text-3xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 bg-clip-text text-transparent">{issueCount}</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">warning / error</p>
               </CardContent>
             </Card>
           </div>
@@ -418,45 +418,68 @@ function HardwaresContent() {
                 return (
                   <Card
                     key={hardware.id}
-                    className="group border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
+                    className="group border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800 border-0 shadow-lg transition-all hover:scale-[1.02] hover:shadow-2xl overflow-hidden"
                   >
                     <CardHeader className="pb-3">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <CardTitle className="flex items-center gap-2 text-base">
-                            <span className="truncate">{hardware.name}</span>
-                            <Badge className={`${getStatusColor(hardware.status)} text-white`}>
-                              {hardware.status === "online" ? "Active" : hardware.status === "offline" ? "Inactive" : hardware.status}
-                            </Badge>
-                          </CardTitle>
-                          <CardDescription className="mt-1 text-gray-600 dark:text-gray-300">
-                            IP: {hardware.ip} • Port: {hardware.port}
-                          </CardDescription>
+                        <div className="flex items-center space-x-3 min-w-0">
+                          <div className="relative">
+                            <div className="h-12 w-12 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold shadow-lg group-hover:scale-110 transition-transform duration-300">
+                              <Cpu className="h-6 w-6" />
+                            </div>
+                            <div className={`absolute -top-1 -right-1 h-4 w-4 rounded-full ${getStatusColor(hardware.status)} border-2 border-white dark:border-slate-800 animate-pulse`}></div>
+                          </div>
+                          <div className="min-w-0">
+                            <CardTitle className="text-lg font-bold text-gray-900 dark:text-white truncate">
+                              {hardware.name}
+                            </CardTitle>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="outline" className={`${getStatusColor(hardware.status)} text-white border-0 text-xs`}>
+                                {hardware.status === "online" ? "Active" : hardware.status === "offline" ? "Inactive" : hardware.status}
+                              </Badge>
+                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                                {hardware.type}
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Voie</p>
-                          <p className="mt-1 font-semibold text-gray-900 dark:text-white">
-                            {hardware.lane?.name} {hardware.lane?.toll ? `( ${hardware.lane?.toll.name})` : ""}
+                    <CardContent className="space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50 col-span-2">
+                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1 flex items-center gap-1">
+                            <Route className="h-3 w-3" />
+                            Voie
+                          </p>
+                          <p className="text-base font-bold text-gray-900 dark:text-white">
+                            {hardware.lane?.name || "Non assignée"} {hardware.lane?.toll ? `(${hardware.lane?.toll.name})` : ""}
                           </p>
                         </div>
-                        <div>
-                          <p className="text-xs uppercase tracking-wide text-muted-foreground">Type</p>
-                          <p className="mt-1 font-semibold text-gray-900 dark:text-white">
-                            {hardware.type}
+                        <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">
+                            IP
+                          </p>
+                          <p className="text-sm font-bold text-gray-900 dark:text-white">
+                            {hardware.ip}
+                          </p>
+                        </div>
+                        <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                          <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1">
+                            Port
+                          </p>
+                          <p className="text-sm font-bold text-gray-900 dark:text-white">
+                            {hardware.port}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-4 flex gap-2 border-t border-gray-200/70 dark:border-gray-800/80 pt-4">
+                      <div className="flex gap-2 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleEdit(hardware)}
-                          className="flex-1 bg-white/60 dark:bg-gray-950/20 border-gray-200 dark:border-gray-700"
+                          className="flex-1 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 hover:from-yellow-500/20 hover:to-yellow-600/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white font-medium"
                         >
                           <Edit className="h-4 w-4 mr-1" />
                           Modifier
@@ -465,7 +488,7 @@ function HardwaresContent() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleDelete(hardware.id)}
-                          className="flex-1 bg-red-50 hover:bg-red-100 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400"
+                          className="flex-1 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 border-red-300 dark:border-red-800/50 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
                         >
                           <Trash2 className="h-4 w-4 mr-1" />
                           Supprimer

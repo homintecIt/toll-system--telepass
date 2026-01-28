@@ -114,7 +114,7 @@ export function AdminTopBar({
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-gray-900/90 backdrop-blur-sm border-b border-gray-200/80 dark:border-gray-800 shadow-sm">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 dark:bg-slate-950/90 backdrop-blur-sm border-b border-gray-200/80 dark:border-yellow-500/30 shadow-sm">
       <div className="px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
@@ -122,18 +122,18 @@ export function AdminTopBar({
               <Button
                 variant="outline"
                 onClick={handleBack}
-                className="bg-white/60 dark:bg-gray-900/60 border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-white dark:hover:bg-gray-800"
+                className="bg-white/60 dark:bg-slate-900/60 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
               >
                 Retour
               </Button>
             )}
             {Icon && (
-              <div className="bg-primary/10 rounded-lg p-2">
-                <Icon className="h-7 w-7 text-primary" />
+              <div className="bg-gradient-to-br from-yellow-500/20 to-yellow-600/20 rounded-lg p-2 border border-yellow-400/30">
+                <Icon className="h-7 w-7 text-yellow-600 dark:text-yellow-400" />
               </div>
             )}
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                 {title}
               </h1>
               {subtitle && (
@@ -236,7 +236,7 @@ export function AdminTopBar({
             <Button
               variant="outline"
               onClick={handleLogout}
-              className="border-gray-200 dark:border-gray-700 text-gray-900 dark:text-white hover:bg-red-50 dark:hover:bg-red-900/20"
+              className="border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white hover:bg-red-50 dark:hover:bg-red-900/20"
             >
               <LogOut className="h-4 w-4 mr-2" />
               Déconnexion

@@ -857,25 +857,25 @@ function BoothContent() {
 
   return (
     <div
-      className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 relative overflow-hidden"
+      className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950 relative overflow-hidden"
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Animated background elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-indigo-400/20 to-pink-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-cyan-400/10 to-blue-400/10 rounded-full blur-3xl animate-pulse delay-500"></div>
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-yellow-400/20 to-yellow-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-br from-yellow-300/20 to-yellow-400/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-br from-yellow-400/10 to-yellow-500/10 rounded-full blur-3xl animate-pulse delay-500"></div>
       </div>
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-gray-800/95 backdrop-blur-md shadow-lg border-b border-gray-200/50 dark:border-gray-700/50">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-white/95 dark:bg-slate-950/98 backdrop-blur-md shadow-lg border-b border-gray-200/50 dark:border-yellow-500/30">
         <div className="px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
           <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                <Car className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white rounded-lg flex items-center justify-center shadow-lg p-1">
+                <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
               </div>
               <div>
-                <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                   {vacation?.lane?.toll?.name}
                 </h1>
                 <p className="text-xs sm:text-sm text-muted-foreground">{vacation?.lane?.name}</p>
@@ -910,7 +910,7 @@ function BoothContent() {
             <ThemeToggle />
 
             <div className="relative">
-              <Bell className="h-4 w-4 sm:h-5 sm:w-5 hover:text-blue-500 transition-colors" />
+              <Bell className="h-4 w-4 sm:h-5 sm:w-5 hover:text-yellow-500 transition-colors" />
               {pending.length > 0 && (
                 <span className="absolute -top-2 -right-2 bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs rounded-full h-4 w-4 sm:h-5 sm:w-5 flex items-center justify-center shadow-lg animate-pulse">
                   {pending.length}
@@ -918,14 +918,14 @@ function BoothContent() {
               )}
             </div>
 
-            <div className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1 sm:py-2 bg-gray-50 dark:bg-gray-700 rounded-lg">
+            <div className="flex items-center space-x-1 sm:space-x-2 px-2 sm:px-3 py-1 sm:py-2 bg-gray-50 dark:bg-slate-800/80 rounded-lg">
               {isUp ? (
                 <Wifi className="h-4 w-4 sm:h-5 sm:w-5 text-green-500" />
               ) : (
                 <WifiOff className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
               )}
               <span
-                className={`text-xs sm:text-sm font-medium ${isUp ? "text-green-600" : "text-red-600"}`}
+                className={`text-xs sm:text-sm font-medium ${isUp ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400"}`}
               >
                 {isUp ? "Connecté" : "Hors ligne"}
               </span>
@@ -1116,19 +1116,19 @@ function BoothContent() {
       <div className="pt-20 sm:pt-24 pb-20 px-4">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Colonne 1 : Image du Véhicule et Sélection de Catégorie */}
-          <div className="space-y-4 lg:col-span-5">
-            <Card className="border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+          <div className="space-y-2 lg:col-span-5">
+            <Card className="border-2 border-dashed border-gradient-to-r from-slate-400 to-yellow-400 dark:border-yellow-500/40 p-1 shadow-xl bg-white/80 dark:bg-slate-900/90 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-slate-800 to-blue-950 dark:from-slate-950 dark:to-blue-950 rounded-t-lg border-b border-yellow-300 dark:border-yellow-500/40">
 
                 <CardTitle className="text-center text-white text-md font-bold flex items-center justify-center space-x-2">
-                  <Car className="h-7 w-7 text-blue-500" />
+                  <Car className="h-7 w-7 text-yellow-400" />
                   <span>
                     Image du Véhicule
                   </span>
                 </CardTitle>
               </CardHeader>
-              <CardContent className="h-64 sm:h-80 lg:h-92 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/20 rounded-lg relative overflow-hidden pb-2">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-400/5 to-purple-400/5"></div>
+              <CardContent className="h-64 sm:h-80 lg:h-100 bg-gradient-to-br from-gray-50 to-slate-50 dark:from-slate-900 dark:to-slate-950 rounded-lg relative overflow-hidden pb-2">
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/5 to-yellow-500/5"></div>
                 <div className="h-full flex flex-col relative z-10">
                   <div className="flex-1 flex items-center justify-center">
                     {selectedCategory && mode !== "mixed" ? (
@@ -1164,12 +1164,12 @@ function BoothContent() {
                           </div>
                         ) : (
                           <div className="animate-pulse">
-                            <Car className="h-20 w-20 mx-auto mb-4 text-blue-400 opacity-60" />
-                            <p className="text-lg font-medium">En attente de détection...</p>
+                            <Car className="h-20 w-20 mx-auto mb-4 text-yellow-400 opacity-60" />
+                            <p className="text-xl font-medium">En attente de détection...</p>
                             <div className="mt-4 flex justify-center space-x-1">
-                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce"></div>
-                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce delay-100"></div>
-                              <div className="w-2 h-2 bg-blue-400 rounded-full animate-bounce delay-200"></div>
+                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce"></div>
+                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce delay-100"></div>
+                              <div className="w-2 h-2 bg-yellow-400 rounded-full animate-bounce delay-200"></div>
                             </div>
                           </div>
                         )}
@@ -1179,7 +1179,7 @@ function BoothContent() {
                   <div className="border-t border-gray-200/50 dark:border-gray-700/50 pt-4">
                     <div className="grid grid-cols-3 gap-4 text-center">
                       <div className="">
-                        <p className="text-md text-muted-foreground font-medium">
+                        <p className="text-xl text-muted-foreground font-medium">
                           Catégorie
                         </p>
                         <div className="bg-white/80 dark:bg-gray-700/80 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
@@ -1198,7 +1198,7 @@ function BoothContent() {
                       </div>
 
                       <div className="">
-                        <p className="text-md text-muted-foreground font-medium">
+                        <p className="text-xl text-muted-foreground font-medium">
                           Prix
                         </p>
                         <div className="bg-white/80 dark:bg-gray-700/80 rounded-lg p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
@@ -1217,13 +1217,13 @@ function BoothContent() {
                       </div>
 
                       <div className="">
-                        <p className="text-md text-muted-foreground font-medium">
+                        <p className="text-xl text-muted-foreground font-medium">
                           Plaque détectée
                         </p>
                         {mode === "automatic" ? (
-                          <div className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/50 dark:to-purple-900/50 border border-blue-200 dark:border-blue-700 rounded-lg px-4  shadow-sm">
+                          <div className="bg-gradient-to-r from-yellow-50 to-yellow-100 dark:from-yellow-900/50 dark:to-yellow-800/50 border border-yellow-200 dark:border-yellow-700 rounded-lg px-4  shadow-sm">
                             <p className="text-xl font-mono font-bold text-gray-800 dark:text-gray-200 text-center">
-                              AB-123-CD
+                              {detect ? infoScreenValidation.plaque : "-"}
                             </p>
                           </div>
                         ) : (
@@ -1243,29 +1243,29 @@ function BoothContent() {
 
             <div className="grid grid-cols-1 gap-2">
               
-            <Card className="border-2 border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+            <Card className="border-2 border-gradient-to-r from-slate-400 to-yellow-400 dark:border-yellow-500/40 p-1 shadow-xl bg-white/80 dark:bg-slate-900/90 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-slate-800 to-blue-950 dark:from-slate-950 dark:to-blue-950 py-1 rounded-t-lg border-b border-yellow-300 dark:border-yellow-500/40">
                   <CardTitle className="text-center text-white text-md font-bold flex items-center justify-center space-x-1">
                     <CheckCircle className="h-4 w-4" />
                     <span>Dernière Transaction Validée</span>
                   </CardTitle>
                 </CardHeader>
 
-                <CardContent className="bg-gradient-to-br from-white to-green-50/30 dark:from-gray-900 dark:to-green-900/10 p-2">
+                <CardContent className="bg-gradient-to-br from-white to-green-50/30 dark:from-slate-950 dark:to-green-900/20 p-2">
                   <div className="grid grid-cols-2 gap-2 text-center">
                     <div className="space-y-1">
-                      <p className="text-md font-medium text-muted-foreground">
+                      <p className="text-xl font-medium text-muted-foreground">
                         Catégorie
                       </p>
                       {lastValidatedTransaction ? (
                         <div className="animate-in fade-in-50 slide-in-from-bottom-4 duration-500">
                           <div className="flex items-center justify-center space-x-1 bg-white/80 dark:bg-gray-700/80 rounded-md p-1 shadow-sm border border-gray-200/50 dark:border-gray-600/50">
-                            <div className="h-5 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-blue-100 to-purple-100 dark:from-blue-900 dark:to-purple-900 shadow-sm">
+                            <div className="h-5 w-5 rounded-md flex items-center justify-center bg-gradient-to-br from-yellow-100 to-yellow-200 dark:from-yellow-900 dark:to-yellow-800 shadow-sm">
                               {lastValidatedTransaction.category.axle &&
                                 lastValidatedTransaction.category.axle <= 2 ? (
-                                <Car className="h-3 w-3 text-blue-600" />
+                                <Car className="h-3 w-3 text-slate-900" />
                               ) : (
-                                <Truck className="h-3 w-3 text-purple-600" />
+                                <Truck className="h-3 w-3 text-slate-900" />
                               )}
                             </div>
                             <span className="font-medium text-lg text-gray-800 dark:text-gray-200">
@@ -1283,7 +1283,7 @@ function BoothContent() {
                       )}
                     </div>
                     <div className="space-y-1">
-                      <p className="text-md font-medium text-muted-foreground">
+                      <p className="text-xl font-medium text-muted-foreground">
                         Montant
                       </p>
                       {lastValidatedTransaction ? (
@@ -1306,11 +1306,11 @@ function BoothContent() {
                   </div>
                   <div className="mt-2 pt-2 border-t border-green-200/50 dark:border-green-700/50">
                     <div className="text-center space-y-1">
-                      <p className="text-md font-medium text-muted-foreground">
+                      <p className="text-xl font-medium text-muted-foreground">
                         Passages Télépeage
                       </p>
                       <div className="">
-                        <p className="text-md font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+                        <p className="text-xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                           {telepeagePassagesCount}
                         </p>
                       </div>
@@ -1326,8 +1326,8 @@ function BoothContent() {
 
           {/* Colonne 2 : Contrôle des Équipements, Dernière Transaction Validée et Méthode de Paiement */}
            <div className="space-y-4 lg:col-span-5">
-            <Card className="border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-white-900 to-white-900 dark:from-white-950 dark:to-white-800 rounded-t-lg border-b border-white-300 dark:border-white-700">
+            <Card className="border-2 border-dashed border-gradient-to-r from-slate-400 to-yellow-400 dark:border-yellow-500/40 p-1 shadow-xl bg-white/80 dark:bg-slate-900/90 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-slate-100 to-slate-100 dark:from-slate-950 dark:to-slate-950 rounded-t-lg border-b border-slate-300 dark:border-yellow-500/40">
              <div className="flex gap-4">
                          <Button
                            disabled={type === "manual"}
@@ -1360,7 +1360,7 @@ function BoothContent() {
                        </div>
            
               </CardHeader>
-              <CardContent className="h-64 sm:h-80 lg:h-92 bg-gradient-to-br from-gray-50 to-blue-50 dark:from-gray-800 dark:to-blue-900/20 rounded-lg relative overflow-hidden pb-2">
+              <CardContent className="h-64 sm:h-80 lg:h-110 bg-gradient-to-br from-gray-50 to-slate-50 dark:from-slate-900 dark:to-slate-950 rounded-lg relative overflow-hidden pb-2">
            
            
                        {mode === "automatic" && (
@@ -1379,7 +1379,7 @@ function BoothContent() {
                          >
                            Sélection de Catégorie
                          </h3>
-                         <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 pb-3">
+                         <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5 pb-3">
                            {categories.map((category, index) => {
                              const isDisabled = mode === "automatic" && !currentVehicle;
                              const isSelected = selectedCategory === category.id;
@@ -1420,7 +1420,7 @@ function BoothContent() {
                                    <div className={`
                                      rounded-2xl flex items-center justify-center shadow-lg transition-all duration-300
                                      ${isSelected
-                                       ? "bg-gradient-to-br from-blue-500 to-purple-600 shadow-blue-400/50"
+                                       ? "bg-gradient-to-br from-yellow-500 to-yellow-600 shadow-yellow-400/50"
                                        : "bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-600"
                                      }
                                      ${emergencyMode ? "h-16 w-24" : "h-14 w-20"}
@@ -1436,7 +1436,7 @@ function BoothContent() {
                                      <h5 className={`
                                        font-bold transition-all duration-300
                                        ${isSelected
-                                         ? "text-blue-700 dark:text-blue-300"
+                                         ? "text-slate-900 dark:text-yellow-300"
                                          : "text-gray-800 dark:text-gray-200"
                                        }
                                        ${emergencyMode ? "text-base sm:text-lg" : "text-xs sm:text-sm"}
@@ -1448,7 +1448,7 @@ function BoothContent() {
                                        <p className={`
                                          text-xs font-medium transition-all duration-300
                                          ${isSelected
-                                           ? "text-blue-600 dark:text-blue-400"
+                                           ? "text-slate-900 dark:text-yellow-400"
                                            : "text-muted-foreground"
                                          }
                                        `}>
@@ -1458,7 +1458,7 @@ function BoothContent() {
                                    </div>
            
                                    {isSelected && (
-                                     <div className="absolute -top-1 -right-1 bg-gradient-to-r from-green-400 to-blue-500 rounded-full p-1 shadow-lg animate-in fade-in-50 zoom-in-50 duration-300">
+                                     <div className="absolute -top-1 -right-1 bg-gradient-to-r from-green-400 to-yellow-500 rounded-full p-1 shadow-lg animate-in fade-in-50 zoom-in-50 duration-300">
                                        <CheckCircle className="h-4 w-4 text-white" />
                                      </div>
                                    )}
@@ -1475,16 +1475,16 @@ function BoothContent() {
             <div className="grid grid-cols-1 gap-2">
               
               
-            <Card className="border-2 border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
+            <Card className="border-2 border-gradient-to-r from-slate-400 to-yellow-400 dark:border-yellow-500/40 p-1 shadow-xl bg-white/80 dark:bg-slate-900/90 backdrop-blur-sm">
 
-              <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+              <CardHeader className="bg-gradient-to-r from-slate-800 to-blue-950 dark:from-slate-950 dark:to-blue-950 py-1 rounded-t-lg border-b border-yellow-300 dark:border-yellow-500/40">
                 <CardTitle className="text-center text-white text-md font-bold flex items-center justify-center space-x-3">
                   <CreditCard className="h-4 w-4" />
                   <span>Mode de paiement</span>
                 </CardTitle>
               </CardHeader>
 
-              <CardContent className="bg-gradient-to-br from-white to-blue-50/30 dark:from-gray-900 dark:to-blue-900/10 p-3 space-y-2">
+              <CardContent className="bg-gradient-to-br from-white to-slate-50/30 dark:from-slate-950 dark:to-slate-900 p-3 space-y-2">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {/* CASH */}
                   <Button
@@ -1519,10 +1519,10 @@ function BoothContent() {
                     }}
                     className={`
                       w-full h-10 text-md font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
-                      border-2 border-blue-400 bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20
+                      border-2 border-slate-400 bg-gradient-to-r from-slate-50 to-slate-100 dark:from-slate-900/20 dark:to-slate-800/20
                       ${paymentMethod === "exonore"
-                        ? "bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg ring-4 ring-blue-400/50"
-                        : "text-blue-700 dark:text-blue-300 hover:from-blue-100 hover:to-indigo-100 dark:hover:from-blue-800/50 dark:hover:to-indigo-800/50"
+                        ? "bg-gradient-to-r from-slate-700 to-blue-950 text-white shadow-lg ring-4 ring-slate-400/50"
+                        : "text-slate-700 dark:text-slate-300 hover:from-slate-100 hover:to-slate-200 dark:hover:from-slate-800/50 dark:hover:to-slate-700/50"
                       }
                     `}
                   >
@@ -1538,10 +1538,10 @@ function BoothContent() {
                     onClick={() => setPaymentMethod("gopass")}
                     className={`
                       w-full h-10 text-md font-semibold transition-all duration-300 hover:scale-105 hover:shadow-lg
-                      border-2 border-purple-400 bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20
+                      border-2 border-yellow-400 bg-gradient-to-r from-yellow-50 to-yellow-100 dark:from-yellow-900/20 dark:to-yellow-800/20
                       ${paymentMethod === "gopass"
-                        ? "bg-gradient-to-r from-purple-500 to-pink-600 text-white shadow-lg ring-4 ring-purple-400/50"
-                        : "text-purple-700 dark:text-purple-300 hover:from-purple-100 hover:to-pink-100 dark:hover:from-purple-800/50 dark:hover:to-pink-800/50"
+                        ? "bg-gradient-to-r from-yellow-500 to-yellow-600 text-slate-900 shadow-lg ring-4 ring-yellow-400/50"
+                        : "text-yellow-700 dark:text-yellow-300 hover:from-yellow-100 hover:to-yellow-200 dark:hover:from-yellow-800/50 dark:hover:to-yellow-700/50"
                       }
                     `}
                   >
@@ -1578,11 +1578,17 @@ function BoothContent() {
                       Confirmer le Mode de Paiement
                     </AlertDialogTitle>
                     <AlertDialogDescription>
-                      <h1>      Êtes-vous sûr de vouloir sélectionner le mode de paiement{" "}</h1>
-                      <strong>
-                        {pendingPaymentMethod === "cash" ? "Cash" : "Exonore"}
-                      </strong>{" "}
+                      <h1 className="text-xl font-semibold">      Êtes-vous sûr de vouloir sélectionner le mode de paiement{" "}
+
+                      <span className="text-xl font-semibold mr-2">
+                      {pendingPaymentMethod === "cash" ? "Cash" : "Exonore"}
+                      </span>  
+
+                       <strong className="text-xl font-semibold">
                       pour cette la catégorie{" "}
+                      
+
+
                       {selectedCategory
                         ? categories.find((c) => c.id === selectedCategory)
                           ?.label
@@ -1595,13 +1601,15 @@ function BoothContent() {
                       Montant: {" "}
 
 
-                      {selectedCategory
-                        ? categories.find((c) => c.id === selectedCategory)
-                          ?.amount
-                        : detect
-                          ? infoScreenValidation.price
-                          : " "}
-                      FCFA
+                          <span className="text-red-600 font-semibold mr-2 ">
+                      {selectedCategory? categories.find((c) => c.id === selectedCategory)?.amount: detect? infoScreenValidation.price: " "} FCFA
+                          </span>
+                      </strong>
+                        
+                      </h1>
+                      
+
+                     
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -1639,8 +1647,8 @@ function BoothContent() {
           <div className="space-y-4 lg:col-span-2">
           
 
-            <Card className="border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 dark:border-gray-600 p-1 shadow-xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm">
-                <CardHeader className="bg-gradient-to-r from-blue-900 to-blue-900 dark:from-blue-950 dark:to-blue-800 py-1 rounded-t-lg border-b border-blue-300 dark:border-blue-700">
+            <Card className="border-2 border-dashed border-gradient-to-r from-slate-400 to-yellow-400 dark:border-yellow-500/40 p-1 shadow-xl bg-white/80 dark:bg-slate-900/90 backdrop-blur-sm">
+                <CardHeader className="bg-gradient-to-r from-slate-800 to-blue-950 dark:from-slate-950 dark:to-blue-950 py-1 rounded-t-lg border-b border-yellow-300 dark:border-yellow-500/40">
                   <CardTitle className="text-center text-white text-md font-bold flex items-center justify-center space-x-1">
                     <Settings className="h-4 w-4" />
                     <span>Contrôle des Équipements</span>
@@ -1709,7 +1717,7 @@ function BoothContent() {
       </div>
 
       {/* Footer */}
-      <footer className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-800/95 backdrop-blur-md shadow-lg border-t border-gray-200/50 dark:border-slate-700/50">
+      <footer className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-slate-950/98 backdrop-blur-md shadow-lg border-t border-gray-200/50 dark:border-yellow-500/30">
         <div className="px-4 sm:px-6 py-2 sm:py-3 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-0 text-xs sm:text-sm">
           <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4">
             <div className="flex items-center space-x-2 text-muted-foreground">

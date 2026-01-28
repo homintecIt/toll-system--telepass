@@ -367,7 +367,7 @@ const goToPreviousPage = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Rapports et Statistiques"
         subtitle="Génération de rapports et analyses"
@@ -387,10 +387,10 @@ const goToPreviousPage = () => {
           </div>
 
           <div className="grid gap-8">
-            <Card className="border-l-4 border-l-violet-500 bg-gradient-to-r from-violet-50 to-white dark:from-violet-900/20 dark:to-gray-800 border-0 shadow-lg">
+            <Card className="border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800 border-0 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-3 text-lg">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 flex items-center justify-center text-white font-bold">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold">
                     <FileText className="h-5 w-5" />
                   </div>
                   <span className="text-gray-900 dark:text-white">
@@ -517,10 +517,10 @@ const goToPreviousPage = () => {
                </Card>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <Card className="border-l-4 border-l-purple-500 bg-gradient-to-r from-purple-50 to-white dark:from-purple-900/20 dark:to-gray-800 border-0 shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
+              <Card className="border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950 border-0 shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-lg">
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold">
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-r from-slate-800 to-blue-950 flex items-center justify-center text-yellow-400 font-bold">
                       <Printer className="h-5 w-5" />
                     </div>
                     <span className="text-gray-900 dark:text-white">
@@ -543,10 +543,10 @@ const goToPreviousPage = () => {
                 </CardContent>
               </Card>
 
-              <Card className="border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800 border-0 shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
+              <Card className="border-l-4 border-l-yellow-600 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-blue-950 border-0 shadow-lg transform transition-all duration-300 hover:scale-105 hover:shadow-xl cursor-pointer">
                 <CardHeader>
                   <CardTitle className="flex items-center space-x-3 text-lg">
-                    <div className="h-10 w-10 rounded-full bg-gradient-to-r from-indigo-500 to-blue-500 flex items-center justify-center text-white font-bold">
+                    <div className="h-10 w-10 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold">
                       <Download className="h-5 w-5" />
                     </div>
                     <span className="text-gray-900 dark:text-white">
@@ -570,10 +570,10 @@ const goToPreviousPage = () => {
             </div>
 
             {/* Transaction Viewing Section */}
-            <Card className="border-l-4 border-l-bleu-500 bg-gradient-to-r from-bleu-50 to-white dark:from-green-900/20 dark:to-gray-800 border-0 shadow-lg">
+            <Card className="border-l-4 border-l-yellow-400 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800 border-0 shadow-lg">
               <CardHeader>
                 <CardTitle className="flex items-center space-x-3 text-lg">
-                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-bleau-500 to-emerald-500 flex items-center justify-center text-white font-bold">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-slate-800 to-blue-950 flex items-center justify-center text-yellow-400 font-bold">
                     <Eye className="h-5 w-5" />
                   </div>
                   <span className="text-gray-900 dark:text-white">
@@ -587,7 +587,7 @@ const goToPreviousPage = () => {
                   <button
                   onClick={downloadReport}
                   disabled={downloadLoading}
-                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg">
+                  className="px-4 py-2 rounded-lg bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg">
                    {downloadLoading ? "Téléchargement..." : "Télécharger le rapport"}
                 </button>
                 </div>
@@ -674,7 +674,7 @@ const goToPreviousPage = () => {
                   <Button
                     onClick={loadTransactions}
                     disabled={loadingTransactions}
-                    className="bg-gradient-to-r from-blue-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
+                    className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
                   >
                     <Search className="h-4 w-4 mr-2" />
                     {loadingTransactions ? "Chargement..." : "Rechercher"}

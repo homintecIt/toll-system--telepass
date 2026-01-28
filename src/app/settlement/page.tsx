@@ -41,11 +41,7 @@ export default function SettlementDashboardPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      router.push("/settlement/login");
-      return;
-    }
-
+    
     if (user?.role?.name !== "PERCEPTEUR" && user?.role?.name !== "ADMIN") {
       setError("Accès réservé aux percepteurs et administrateurs");
       return;
@@ -151,25 +147,25 @@ export default function SettlementDashboardPage() {
   const disputedCount = settlements?.disputed;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-900 dark:via-emerald-950/20 dark:to-gray-900 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950 p-6">
       {/* Header */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center space-x-3">
-            <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
-              <Calculator className="w-6 h-6 text-white" />
+            <div className="p-3 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-xl shadow-lg">
+              <Calculator className="w-6 h-6 text-slate-900" />
             </div>
             <div>
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
                 Tableau de Bord Reddition
               </h1>
-              <p className="text-emerald-600 dark:text-emerald-400">
+              <p className="text-gray-600 dark:text-gray-300">
                 Gestion des redditions de vacations
               </p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800/50">
+            <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800/50">
               <Shield className="w-3 h-3 mr-1" />
               {user?.role?.name}
             </Badge>
@@ -179,7 +175,7 @@ export default function SettlementDashboardPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-yellow-400/30 dark:border-yellow-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div className="p-2 bg-amber-100 dark:bg-amber-900/30 rounded-lg">
@@ -202,7 +198,7 @@ export default function SettlementDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-yellow-400/30 dark:border-yellow-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
@@ -225,7 +221,7 @@ export default function SettlementDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
+        <Card className="backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-yellow-400/30 dark:border-yellow-500/30 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1">
           <CardHeader className="pb-4">
             <div className="flex items-center justify-between">
               <div className="p-2 bg-rose-100 dark:bg-rose-900/30 rounded-lg">
@@ -250,23 +246,23 @@ export default function SettlementDashboardPage() {
       </div>
 
       {/* Vacations List */}
-      <Card className="backdrop-blur-xl bg-white/80 dark:bg-gray-800/80 border-emerald-200 dark:border-emerald-800/50 shadow-xl">
+      <Card className="backdrop-blur-xl bg-white/80 dark:bg-slate-900/80 border-yellow-400/30 dark:border-yellow-500/30 shadow-xl">
         <CardHeader className="pb-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="p-2 bg-emerald-100 dark:bg-emerald-900/30 rounded-lg">
-                <Calendar className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <div className="p-2 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
+                <Calendar className="w-5 h-5 text-yellow-600 dark:text-yellow-400" />
               </div>
               <div>
                 <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white">
                   Vacations du jour
                 </CardTitle>
-                <CardDescription className="text-emerald-600 dark:text-emerald-400">
+                <CardDescription className="text-gray-600 dark:text-gray-300">
                   Liste des vacations terminées nécessitant une reddition
                 </CardDescription>
               </div>
             </div>
-            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-300 dark:border-emerald-800/50">
+            <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 dark:bg-yellow-900/20 dark:text-yellow-300 dark:border-yellow-800/50">
               {vacations.length} vacations
             </Badge>
           </div>
@@ -333,8 +329,8 @@ export default function SettlementDashboardPage() {
                         variant={status === "close" ? "default" : "outline"}
                         className={`ml-4 ${
                           status === "close"
-                            ? "bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg"
-                            : "border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:text-emerald-300 dark:hover:bg-emerald-900/20"
+                            ? "bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
+                            : "border-yellow-400/30 text-gray-700 hover:bg-yellow-50 dark:border-yellow-500/30 dark:text-yellow-400 dark:hover:bg-yellow-900/20"
                         }`}
                       >
                         {status === "close"

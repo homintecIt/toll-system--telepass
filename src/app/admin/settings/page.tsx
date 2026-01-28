@@ -73,7 +73,7 @@ function SettingsContent() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Paramètres"
         subtitle="Configuration du système"
@@ -91,7 +91,7 @@ function SettingsContent() {
               </CardHeader>
               <CardContent>
                 <div className="flex items-start gap-4">
-                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center font-semibold">
+                  <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-yellow-500 to-yellow-600 text-slate-900 flex items-center justify-center font-semibold">
                     {(user?.fullName || user?.email || "U")
                       .split(" ")
                       .map((p) => p[0])
@@ -175,7 +175,7 @@ function SettingsContent() {
 
           <div>
             <div className="mb-4">
-              <h2 className="text-2xl font-bold text-gray-900 dark:text-white">
+              <h2 className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                 Modules de gestion
               </h2>
               <p className="text-gray-600 dark:text-gray-300">
@@ -187,12 +187,12 @@ function SettingsContent() {
               {menuItems.map((menu, index) => {
                 const Icon = getIconComponent(menu.icon);
                 const accents = [
-                  { ring: "ring-blue-500/20", bg: "bg-blue-500/10", text: "text-blue-600 dark:text-blue-400" },
-                  { ring: "ring-emerald-500/20", bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400" },
-                  { ring: "ring-amber-500/20", bg: "bg-amber-500/10", text: "text-amber-700 dark:text-amber-400" },
-                  { ring: "ring-violet-500/20", bg: "bg-violet-500/10", text: "text-violet-700 dark:text-violet-400" },
-                  { ring: "ring-rose-500/20", bg: "bg-rose-500/10", text: "text-rose-700 dark:text-rose-400" },
-                  { ring: "ring-sky-500/20", bg: "bg-sky-500/10", text: "text-sky-700 dark:text-sky-400" },
+                  { ring: "ring-yellow-500/20", bg: "bg-yellow-500/10", text: "text-yellow-600 dark:text-yellow-400" },
+                  { ring: "ring-yellow-600/20", bg: "bg-yellow-600/10", text: "text-yellow-700 dark:text-yellow-300" },
+                  { ring: "ring-slate-500/20", bg: "bg-slate-500/10", text: "text-slate-700 dark:text-slate-400" },
+                  { ring: "ring-blue-500/20", bg: "bg-blue-500/10", text: "text-blue-700 dark:text-blue-400" },
+                  { ring: "ring-yellow-500/20", bg: "bg-yellow-500/10", text: "text-yellow-700 dark:text-yellow-400" },
+                  { ring: "ring-slate-600/20", bg: "bg-slate-600/10", text: "text-slate-700 dark:text-slate-400" },
                 ];
                 const accent = accents[index % accents.length];
 

@@ -111,41 +111,41 @@ function RealtimeLanesContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 dark:from-cyan-800 dark:via-blue-800 dark:to-indigo-800 shadow-xl">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-slate-900 to-blue-950 shadow-xl border-b border-yellow-500/30">
         <div className="px-6 py-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Button
                 variant="outline"
                 onClick={() => router.push("/admin")}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
+                className="bg-white/10 border-yellow-400/30 text-white hover:bg-yellow-500/20 backdrop-blur-sm"
               >
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Retour
               </Button>
-              <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <Activity className="h-8 w-8 text-white" />
+              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-lg p-1">
+                <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">
                   Statut des Voies en Temps Réel
                 </h1>
-                <p className="text-sm text-cyan-100">
+                <p className="text-sm text-yellow-200">
                   Vue d'ensemble en temps réel de toutes les voies
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-6">
               <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Dernière mise à jour</p>
+                <p className="text-xs text-yellow-200">Dernière mise à jour</p>
                 <p className="font-mono font-semibold text-white">
                   {lastUpdate.toLocaleTimeString("fr-FR")}
                 </p>
               </div>
               <div className="text-right bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <p className="text-xs text-cyan-100">Heure actuelle</p>
+                <p className="text-xs text-yellow-200">Heure actuelle</p>
                 <p className="font-mono font-semibold text-white">
                   {currentTime.toLocaleTimeString("fr-FR")}
                 </p>
@@ -154,7 +154,7 @@ function RealtimeLanesContent() {
               <Button
                 variant="outline"
                 onClick={() => router.push("/admin/login")}
-                className="bg-white/10 border-white/20 text-white hover:bg-white/20 backdrop-blur-sm"
+                className="bg-white/10 border-yellow-400/30 text-white hover:bg-yellow-500/20 backdrop-blur-sm"
               >
                 <LogOut className="h-4 w-4 mr-2" />
                 Déconnexion
@@ -168,7 +168,7 @@ function RealtimeLanesContent() {
         <div className="max-w-7xl mx-auto">
           {/* Summary Stats */}
           <div className="grid gap-6 md:grid-cols-4 mb-8">
-            <Card className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-green-200 dark:border-green-800">
+            <Card className="bg-gradient-to-r from-green-50 to-green-100 dark:from-green-900/20 dark:to-green-800/20 border-yellow-400/30 dark:border-yellow-500/30">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-green-800 dark:text-green-200">
                   Voies Opérationnelles
@@ -188,7 +188,7 @@ function RealtimeLanesContent() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-blue-900/20 dark:to-blue-800/20 border-blue-200 dark:border-blue-800">
+            <Card className="bg-gradient-to-r from-blue-50 to-blue-100 dark:from-slate-900/80 dark:to-blue-950/80 border-yellow-400/30 dark:border-yellow-500/30">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-blue-800 dark:text-blue-200">
                   Voies Disponibles
@@ -205,7 +205,7 @@ function RealtimeLanesContent() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-r from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-red-200 dark:border-red-800">
+            <Card className="bg-gradient-to-r from-red-50 to-red-100 dark:from-red-900/20 dark:to-red-800/20 border-yellow-400/30 dark:border-yellow-500/30">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-sm font-medium text-red-800 dark:text-red-200">
                   Voies en Erreur
@@ -222,21 +222,21 @@ function RealtimeLanesContent() {
               </CardContent>
             </Card>
 
-            <Card className="bg-gradient-to-r from-purple-50 to-purple-100 dark:from-purple-900/20 dark:to-purple-800/20 border-purple-200 dark:border-purple-800">
+            <Card className="bg-gradient-to-r from-yellow-50 to-yellow-100 dark:from-slate-900/80 dark:to-blue-950/80 border-yellow-400/30 dark:border-yellow-500/30">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-purple-800 dark:text-purple-200">
+                <CardTitle className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
                   Recette Totale
                 </CardTitle>
-                <DollarSign className="h-4 w-4 text-purple-600" />
+                <DollarSign className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-purple-700 dark:text-purple-300">
+                <div className="text-2xl font-bold text-yellow-700 dark:text-yellow-300">
                   {laneStatuses
                     .reduce((sum, l) => sum + l.todayRevenue, 0)
                     .toFixed(2)}{" "}
                   FCFA
                 </div>
-                <p className="text-xs text-purple-600 dark:text-purple-400">
+                <p className="text-xs text-yellow-600 dark:text-yellow-400">
                   Aujourd'hui
                 </p>
               </CardContent>
@@ -244,7 +244,7 @@ function RealtimeLanesContent() {
           </div>
 
           {/* Lane Status Grid */}
-          <Card className="bg-white/90 dark:bg-gray-900 border border-gray-200 dark:border-gray-800">
+          <Card className="bg-white/90 dark:bg-slate-900/90 border border-yellow-400/30 dark:border-yellow-500/30">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div>
@@ -270,12 +270,12 @@ function RealtimeLanesContent() {
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {laneStatuses.map((laneStatus, index) => {
                   const colors = [
-                    "border-l-4 border-l-cyan-500 bg-gradient-to-r from-cyan-50 to-white dark:from-cyan-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-blue-500 bg-gradient-to-r from-blue-50 to-white dark:from-blue-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-indigo-500 bg-gradient-to-r from-indigo-50 to-white dark:from-indigo-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-sky-500 bg-gradient-to-r from-sky-50 to-white dark:from-sky-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                    "border-l-4 border-l-yellow-600 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950",
+                    "border-l-4 border-l-yellow-400 bg-gradient-to-r from-yellow-50 to-white dark:from-blue-950 dark:to-slate-900",
+                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-slate-800",
+                    "border-l-4 border-l-yellow-600 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-blue-950",
+                    "border-l-4 border-l-yellow-400 bg-gradient-to-r from-slate-50 to-white dark:from-blue-950 dark:to-slate-900",
                   ];
                   const colorClass = colors[index % colors.length];
 

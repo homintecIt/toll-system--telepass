@@ -229,7 +229,7 @@ function RolePermissionsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Gestion des Rôles et Menus"
         subtitle="Configurer les permissions d'accès aux menus"
@@ -257,14 +257,14 @@ function RolePermissionsContent() {
           <div className="mb-6 flex items-center gap-4">
             <Button
               onClick={() => setIsAddRoleDialogOpen(true)}
-              className="bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-lg"
+              className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
             >
               <Users className="h-4 w-4 mr-2" />
               Ajouter un Rôle
             </Button>
             <Button
               onClick={() => setIsAddMenuDialogOpen(true)}
-              className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-lg"
+              className="bg-gradient-to-r from-slate-800 to-blue-950 hover:from-slate-900 hover:to-blue-900 text-yellow-400 shadow-lg"
             >
               <Plus className="h-4 w-4 mr-2" />
               Ajouter un Menu
@@ -272,7 +272,7 @@ function RolePermissionsContent() {
             <Button
               onClick={savePermissions}
               disabled={saving}
-              className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg"
+              className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
             >
               <Save className="h-4 w-4 mr-2" />
               {saving ? "Sauvegarde..." : "Sauvegarder les Modifications"}

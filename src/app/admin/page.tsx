@@ -122,14 +122,14 @@ function DashboardContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-200">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950 transition-colors duration-200">
       {/* Header */}
-      <header className="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg sticky top-0 z-10">
+      <header className="bg-gradient-to-r from-slate-900 to-blue-950 text-white shadow-lg sticky top-0 z-10 border-b border-yellow-500/30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             <div className="flex items-center space-x-4">
-              <div className="p-2.5 rounded-xl bg-white/20 backdrop-blur-sm">
-                <LayoutDashboard className="h-6 w-6 text-white" />
+              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shadow-lg p-1">
+                <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
               </div>
               <div className="text-white">
                 <h1 className="text-2xl font-bold tracking-tight">
@@ -182,11 +182,11 @@ function DashboardContent() {
               <div className="flex justify-between items-start">
                 <div>
                   <p className="text-sm font-medium text-gray-500 dark:text-gray-400 mb-1">Recette du Jour</p>
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                     {derivedStats.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} <span className="text-base font-normal text-gray-500 dark:text-gray-400">CFA</span>
                   </h3>
                 </div>
-                <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 shadow-inner">
+                <div className="p-2.5 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 text-slate-900 shadow-inner">
                   <DollarSign className="h-5 w-5" />
                 </div>
               </div>
@@ -220,7 +220,7 @@ function DashboardContent() {
                       : '0'} CFA
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 shadow-inner">
+                <div className="p-2.5 rounded-xl bg-gradient-to-br from-slate-800 to-blue-950 text-yellow-400 shadow-inner">
                   <Activity className="h-5 w-5" />
                 </div>
               </div>
@@ -269,7 +269,7 @@ function DashboardContent() {
                     </p>
                   </div>
                 </div>
-                <div className="p-2.5 rounded-xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 shadow-inner">
+                <div className="p-2.5 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 text-slate-900 shadow-inner">
                   <TrendingUp className="h-5 w-5" />
                 </div>
               </div>
@@ -293,7 +293,7 @@ function DashboardContent() {
                     En activité actuellement
                   </p>
                 </div>
-                <div className="p-2.5 rounded-xl bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 shadow-inner">
+                <div className="p-2.5 rounded-xl bg-gradient-to-br from-slate-800 to-blue-950 text-yellow-400 shadow-inner">
                   <Users className="h-5 w-5" />
                 </div>
               </div>

@@ -157,7 +157,7 @@ export function VacationForm({
       <div className="mb-4 flex items-start justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-4">
-            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <div className="h-10 w-10 rounded-2xl bg-gradient-to-br from-yellow-500 to-yellow-600 text-slate-900 flex items-center justify-center shadow-lg">
               <Briefcase className="h-5 w-5" />
             </div>
             <div className="min-w-0">
@@ -178,7 +178,7 @@ export function VacationForm({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="rounded-2xl border border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm shadow-sm overflow-hidden">
+        <div className="rounded-2xl border border-yellow-400/30 dark:border-yellow-500/30 bg-white/70 dark:bg-slate-900/60 backdrop-blur-sm shadow-lg overflow-hidden">
           <div className="p-6">
             <div className="grid gap-5 md:grid-cols-2">
               {/* Type de Vacation */}
@@ -192,7 +192,7 @@ export function VacationForm({
                     setFormData({ ...formData, vacationTypeId: value })
                   }
                 >
-                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-blue-500/20">
+                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-yellow-500/20">
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="Sélectionner un type de vacation" />
@@ -221,7 +221,7 @@ export function VacationForm({
                   value={formData.laneId}
                   onValueChange={(value) => setFormData({ ...formData, laneId: value })}
                 >
-                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-blue-500/20">
+                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-yellow-500/20">
                     <div className="flex items-center gap-2">
                       <Car className="h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="Sélectionner une voie" />
@@ -254,7 +254,7 @@ export function VacationForm({
                     setFormData({ ...formData, cashierId: value })
                   }
                 >
-                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-blue-500/20">
+                  <SelectTrigger className="h-12 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-yellow-500/20">
                     <div className="flex items-center gap-2">
                       <User className="h-4 w-4 text-muted-foreground" />
                       <SelectValue placeholder="Sélectionner un caissier" />
@@ -289,7 +289,7 @@ export function VacationForm({
                       setFormData({ ...formData, startTime: e.target.value })
                     }
                     required
-                    className="h-12 pl-10 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-blue-500/20"
+                    className="h-12 pl-10 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-yellow-500/20"
                   />
                 </div>
               </div>
@@ -313,7 +313,7 @@ export function VacationForm({
                         openingBalance: parseFloat(e.target.value) || 0,
                       })
                     }
-                    className="h-12 pl-10 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-blue-500/20"
+                    className="h-12 pl-10 border border-gray-200/80 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20 rounded-xl transition-colors focus:ring-2 focus:ring-yellow-500/20"
                     placeholder="200.00"
                   />
                 </div>
@@ -330,14 +330,14 @@ export function VacationForm({
                 type="button"
                 variant="outline"
                 onClick={onCancel}
-                className="border-gray-200 dark:border-gray-700 bg-white/60 dark:bg-gray-950/20"
+                className="border-yellow-400/30 dark:border-yellow-500/30 bg-white/60 dark:bg-gray-950/20"
               >
                 Annuler
               </Button>
               <Button
                 type="submit"
                 disabled={loading}
-                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 font-semibold shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>

@@ -116,23 +116,23 @@ function StatsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 p-6">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-center space-x-4">
-          <Button variant="outline" onClick={() => router.back()}>
+          <Button variant="outline" onClick={() => router.back()} className="border-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-900/20">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Retour
           </Button>
-          <h1 className="text-3xl font-bold">Statistiques Vacation</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Statistiques Vacation</h1>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <Card className="border-yellow-400/30 dark:border-yellow-500/30">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-slate-50 to-yellow-50/30 dark:from-slate-900 dark:to-blue-950">
               <CardTitle className="text-sm font-medium">
                 Transactions
               </CardTitle>
-              <Activity className="h-4 w-4 text-muted-foreground" />
+              <Activity className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
@@ -141,12 +141,12 @@ function StatsContent() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+          <Card className="border-yellow-400/30 dark:border-yellow-500/30">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 bg-gradient-to-r from-slate-50 to-yellow-50/30 dark:from-slate-900 dark:to-blue-950">
               <CardTitle className="text-sm font-medium">
                 Montant Moyen
               </CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <TrendingUp className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">
@@ -156,9 +156,9 @@ function StatsContent() {
           </Card>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Passages par Catégorie</CardTitle>
+        <Card className="border-yellow-400/30 dark:border-yellow-500/30">
+          <CardHeader className="bg-gradient-to-r from-slate-50 to-yellow-50/30 dark:from-slate-900 dark:to-blue-950">
+            <CardTitle className="bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Passages par Catégorie</CardTitle>
             <CardDescription>
               Nombre de passages par type de véhicule
             </CardDescription>
@@ -168,7 +168,7 @@ function StatsContent() {
               {stats.byCategory.map((cat, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between p-3 border rounded"
+                  className="flex items-center justify-between p-3 border border-slate-200 dark:border-yellow-500/20 rounded hover:bg-yellow-50 dark:hover:bg-yellow-900/10 transition-colors"
                 >
                   <div>
                     <p className="font-semibold">{cat.name}</p>
@@ -176,7 +176,7 @@ function StatsContent() {
                       {cat.count} passages
                     </p>
                   </div>
-                  <p className="text-xl font-bold text-primary">{cat.count}</p>
+                  <p className="text-xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">{cat.count}</p>
                 </div>
               ))}
             </div>

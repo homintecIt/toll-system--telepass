@@ -266,7 +266,7 @@ function ScheduledVacationsContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Vacations Programmées"
         subtitle="Gestion des vacations programmées"
@@ -425,7 +425,7 @@ function ScheduledVacationsContent() {
                       Effacer les filtres
                     </Button>
                     <Button
-                      className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg"
+                      className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
                       onClick={handleCreate}
                     >
                       Nouvelle Vacation
@@ -437,131 +437,115 @@ function ScheduledVacationsContent() {
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {vacations.map((vacation, index) => {
                   const colors = [
-                    "border-l-4 border-l-amber-500 bg-gradient-to-r from-amber-50 to-white dark:from-amber-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-orange-500 bg-gradient-to-r from-orange-50 to-white dark:from-orange-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-yellow-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-lime-500 bg-gradient-to-r from-lime-50 to-white dark:from-lime-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-emerald-500 bg-gradient-to-r from-emerald-50 to-white dark:from-emerald-900/20 dark:to-gray-800",
-                    "border-l-4 border-l-teal-500 bg-gradient-to-r from-teal-50 to-white dark:from-teal-900/20 dark:to-gray-800",
+                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                    "border-l-4 border-l-yellow-600 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950",
+                    "border-l-4 border-l-yellow-400 bg-gradient-to-r from-slate-50 to-white dark:from-blue-950 dark:to-slate-900",
+                    "border-l-4 border-l-yellow-500 bg-gradient-to-r from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                    "border-l-4 border-l-yellow-600 bg-gradient-to-r from-slate-50 to-white dark:from-slate-900 dark:to-blue-950",
+                    "border-l-4 border-l-yellow-400 bg-gradient-to-r from-yellow-50 to-white dark:from-blue-950 dark:to-slate-900",
                   ];
                   const colorClass = colors[index % colors.length];
 
                   return (
                     <Card
                       key={vacation.id}
-                      className={`transform transition-all duration-300 hover:scale-105 hover:shadow-xl ${colorClass} border-0 shadow-lg`}
+                      className={`group transform transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl ${colorClass} border-0 shadow-lg overflow-hidden`}
                     >
-                      <CardHeader>
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-1">
-                            <CardTitle className="flex items-center space-x-3 text-lg">
-                              <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
-                            {vacation.caissier?.pseudo?.[0] || "?"}
-
+                      <CardHeader className="pb-3">
+                        <div className="flex items-start justify-between">
+                          <div className="flex items-center space-x-3">
+                            <div className="relative">
+                              <div className="h-14 w-14 rounded-xl bg-gradient-to-br from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold text-xl shadow-lg group-hover:scale-110 transition-transform duration-300">
+                                {vacation.caissier?.pseudo?.[0] || "?"}
                               </div>
-                              <span className="text-gray-900 dark:text-white">
-                                Vacation {index + 1}
-                              </span>
-                              {getStatusBadge(vacation.status)}
-                            </CardTitle>
-                            <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
-                              {vacation.vacationType?.name}
-                            </CardDescription>
+                              <div className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-green-500 border-2 border-white dark:border-slate-800"></div>
+                            </div>
+                            <div className="space-y-1">
+                              <CardTitle className="text-lg font-bold text-gray-900 dark:text-white">
+                                {vacation.caissier?.fullName || "Caissier"}
+                              </CardTitle>
+                              <div className="flex items-center gap-2">
+                                {getStatusBadge(vacation.status)}
+                                <span className="text-xs text-gray-500 dark:text-gray-400">
+                                  {vacation.vacationType?.name}
+                                </span>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </CardHeader>
-                      <CardContent>
-                        <div className="grid grid-cols-1 gap-4 mb-4">
-                          <div className="flex items-center space-x-3">
-                            <CalendarIcon className="h-5 w-5 text-amber-500" />
-                            <div>
-                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                                Date
-                              </p>
-                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {new Date(
-                                  vacation.date
-                                ).toLocaleDateString("fr-FR")}
-                              </p>
-                            </div>
+                      <CardContent className="space-y-4">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1 flex items-center gap-1">
+                              <CalendarIcon className="h-3 w-3" />
+                              Date
+                            </p>
+                            <p className="text-base font-bold text-gray-900 dark:text-white">
+                              {new Date(
+                                vacation.date
+                              ).toLocaleDateString("fr-FR", { day: '2-digit', month: 'short' })}
+                            </p>
                           </div>
-
-                          <div className="flex items-center space-x-3">
-                            <Clock className="h-5 w-5 text-orange-500" />
-                            <div>
-                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                                Horaires
-                              </p>
-                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {vacation.vacationType?.startTime} -{" "}
-                                {vacation.vacationType?.endTime}
-                              </p>
-                            </div>
+                          <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1 flex items-center gap-1">
+                              <Clock className="h-3 w-3" />
+                              Horaires
+                            </p>
+                            <p className="text-base font-bold text-gray-900 dark:text-white">
+                              {vacation.vacationType?.startTime?.substring(0, 5)} - {vacation.vacationType?.endTime?.substring(0, 5)}
+                            </p>
                           </div>
-
-                          <div className="flex items-center space-x-3">
-                            <Route className="h-5 w-5 text-yellow-500" />
-                            <div>
-                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                                Voie
-                              </p>
-                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {vacation.lane?.name}
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center space-x-3">
-                            <User className="h-5 w-5 text-lime-500" />
-                            <div>
-                              <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
-                                Caissier
-                              </p>
-                              <p className="text-lg font-semibold text-gray-900 dark:text-white">
-                                {vacation.caissier?.fullName} (
-                                {vacation.caissier?.pseudo})
-                              </p>
-                            </div>
+                          <div className="bg-white/50 dark:bg-slate-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50 col-span-2">
+                            <p className="text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide mb-1 flex items-center gap-1">
+                              <Route className="h-3 w-3" />
+                              Voie
+                            </p>
+                            <p className="text-base font-bold text-gray-900 dark:text-white">
+                              {vacation.lane?.name || "Non assignée"}
+                            </p>
                           </div>
                         </div>
 
-                        <div className="pt-4 border-t border-gray-200 dark:border-gray-700 space-y-2">
-                          <div className="flex justify-between items-center">
-                            <span className="text-gray-500 dark:text-gray-400 text-sm">
+                        <div className="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-slate-950/50 dark:to-blue-950/30 rounded-lg p-3 border border-gray-200/50 dark:border-gray-700/50">
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="text-gray-500 dark:text-gray-400 text-xs font-medium">
                               Solde d'ouverture
                             </span>
-                            <span className="font-bold text-gray-900 dark:text-white">
+                            <span className="font-bold text-gray-900 dark:text-white text-sm">
                               {vacation.openingBalance.toFixed(2)} CFA
                             </span>
                           </div>
                           {vacation.totalRevenue && (
-                            <div className="flex justify-between items-center">
-                              <span className="text-gray-500 dark:text-gray-400 text-sm">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-gray-500 dark:text-gray-400 text-xs font-medium">
                                 Revenus
                               </span>
-                              <span className="font-bold text-green-600 dark:text-green-400">
+                              <span className="font-bold text-green-600 dark:text-green-400 text-sm">
                                 {vacation.totalRevenue.toFixed(2)} CFA
                               </span>
                             </div>
                           )}
                           {vacation.transactionCount && (
                             <div className="flex justify-between items-center">
-                              <span className="text-gray-500 dark:text-gray-400 text-sm">
+                              <span className="text-gray-500 dark:text-gray-400 text-xs font-medium">
                                 Transactions
                               </span>
-                              <span className="font-bold text-blue-600 dark:text-blue-400">
+                              <span className="font-bold text-yellow-600 dark:text-yellow-400 text-sm">
                                 {vacation.transactionCount}
                               </span>
                             </div>
                           )}
 
+                        </div>
+                        
                           {/* Action Buttons */}
-                          <div className="flex justify-end space-x-2 pt-2">
+                          <div className="flex gap-2 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => handleEdit(vacation)}
-                              className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20"
+                              className="flex-1 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 hover:from-yellow-500/20 hover:to-yellow-600/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white font-medium"
                             >
                               <Edit className="h-4 w-4 mr-1" />
                               Modifier
@@ -571,7 +555,7 @@ function ScheduledVacationsContent() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
+                                  className="flex-1 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 border-red-300 dark:border-red-800/50 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
                                 >
                                   <Trash2 className="h-4 w-4 mr-1" />
                                   Supprimer
@@ -599,7 +583,6 @@ function ScheduledVacationsContent() {
                               </AlertDialogContent>
                             </AlertDialog>
                           </div>
-                        </div>
                       </CardContent>
                     </Card>
                   );
@@ -672,12 +655,12 @@ function ScheduledVacationsContent() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold">Gestion des vacations</h1>
-          <p className="text-sm text-muted-foreground">Planifiez et gérez les vacations des caissiers</p>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Gestion des vacations</h1>
+          <p className="text-sm text-gray-600 dark:text-gray-300">Planifiez et gérez les vacations des caissiers</p>
         </div>
         <Button  
         onClick={handleCreate}
-        
+        className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 shadow-lg"
         >
           <Plus className="mr-2 h-4 w-4" />
           Nouvelle vacation
@@ -707,26 +690,26 @@ function ScheduledVacationsContent() {
        <div className="space-y-1 lg:col-span-2">
 
            <Card className={cn(
-             "transition-all duration-300",
-             selectedDate && "ring-2 ring-blue-300 shadow-lg "
+             "transition-all duration-300 border-yellow-400/30 dark:border-yellow-500/30",
+             selectedDate && "ring-2 ring-yellow-400/50 shadow-lg "
            )}>
             <CardHeader className={cn(
               "transition-all duration-300",
-              selectedDate && "bg-blue-50 dark:bg-blue-950/20"
+              selectedDate && "bg-gradient-to-r from-yellow-50 to-slate-50 dark:from-slate-900 dark:to-blue-950"
             )}>
               <CardTitle className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CalendarIcon className="h-5 w-5" />
+                  <CalendarIcon className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
                   <span className={cn(
                     "transition-all duration-300",
-                    selectedDate ? "text-blue-700 dark:text-blue-300 font-semibold" : "text-muted-foreground"
+                    selectedDate ? "text-gray-900 dark:text-white font-semibold" : "text-muted-foreground"
                   )}>
                     {selectedDate ? `Vacations du ${new Date(selectedDate as Date).toLocaleDateString("fr-FR")}` : "Sélectionnez une date"}
                   </span>
                 </div>
                 <Badge variant={selectedDate ? "default" : "secondary"} className={cn(
                   "transition-all duration-300",
-                  selectedDate && "bg-blue-600"
+                  selectedDate && "bg-gradient-to-r from-yellow-500 to-yellow-600 text-slate-900"
                 )}>
                   {todayVacations.length} vacation{todayVacations.length !== 1 ? 's' : ''}
                 </Badge>
@@ -792,8 +775,8 @@ function ScheduledVacationsContent() {
       <Dialog open={isCreateModalOpen} onOpenChange={setIsCreateModalOpen}>
         <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
           <DialogHeader>
-            <DialogTitle>Nouvelle Vacation</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Nouvelle Vacation</DialogTitle>
+            <DialogDescription className="text-gray-600 dark:text-gray-300">
               Renseignez les informations pour programmer une nouvelle vacation
             </DialogDescription>
           </DialogHeader>
@@ -807,8 +790,8 @@ function ScheduledVacationsContent() {
       <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
         <DialogContent className="w-[95vw] max-w-3xl lg:max-w-5xl">
           <DialogHeader>
-            <DialogTitle>Modifier la Vacation</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Modifier la Vacation</DialogTitle>
+            <DialogDescription className="text-gray-600 dark:text-gray-300">
               Modifiez les informations de la vacation
             </DialogDescription>
           </DialogHeader>
@@ -851,7 +834,7 @@ function ScheduledVacationsContent() {
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
-                          <div className="h-8 w-8 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold text-sm">
+                          <div className="h-8 w-8 rounded-full bg-gradient-to-r from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 font-bold text-sm">
                             {vacation.caissier?.pseudo?.[0] || "?"}
                           </div>
                           <div>

@@ -67,22 +67,22 @@ function HistoryContent() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-6">
+    <div className="min-h-screen bg-slate-100 dark:bg-slate-900 p-6">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button variant="outline" onClick={() => router.back()}>
+            <Button variant="outline" onClick={() => router.back()} className="border-yellow-400 hover:bg-yellow-50 dark:hover:bg-yellow-900/20">
               <ArrowLeft className="h-4 w-4 mr-2" />
               Retour
             </Button>
-            <h1 className="text-3xl font-bold">Historique des Transactions</h1>
+            <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">Historique des Transactions</h1>
           </div>
         </div>
 
-        <Card>
-          <CardHeader>
+        <Card className="border-yellow-400/30 dark:border-yellow-500/30">
+          <CardHeader className="bg-gradient-to-r from-slate-50 to-yellow-50/30 dark:from-slate-900 dark:to-blue-950">
             <div className="flex items-center space-x-4">
-              <Search className="h-5 w-5 text-muted-foreground" />
+              <Search className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
               <Input
                 placeholder="Rechercher par n° ticket ou plaque..."
                 value={searchTerm}
@@ -96,7 +96,7 @@ function HistoryContent() {
               {filteredTransactions.map((transaction) => (
                 <div
                   key={transaction.id}
-                  className="flex items-center justify-between p-4 border rounded-lg hover:bg-accent transition-colors"
+                  className="flex items-center justify-between p-4 border border-slate-200 dark:border-yellow-500/20 rounded-lg hover:bg-yellow-50 dark:hover:bg-yellow-900/10 transition-colors"
                 >
                   <div className="flex-1">
                     <div className="flex items-center space-x-3">
@@ -113,7 +113,7 @@ function HistoryContent() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <p className="text-2xl font-bold text-primary">
+                    <p className="text-2xl font-bold bg-gradient-to-r from-slate-900 to-blue-950 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
                       {transaction.amount.toFixed(2)} €
                     </p>
                   </div>
