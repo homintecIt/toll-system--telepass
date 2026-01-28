@@ -61,7 +61,7 @@ export function VacationForm({
       setFormData({
         vacationTypeId: vacation.vacationTypeId || "",
         laneId: vacation.laneId || "",
-        cashierId: vacation.caissier?.id || "",
+        cashierId: vacation.caissierId || vacation.caissier?.id || "",
         startTime: vacation.startDatetime
           ? new Date(vacation.startDatetime).toISOString().slice(0, 16)
           : "",

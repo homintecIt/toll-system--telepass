@@ -143,7 +143,7 @@ function CategoriesContent() {
   const avgAmount = totalCategories > 0 ? totalRevenuePotential / totalCategories : 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-slate-100 dark:from-gray-950 dark:via-slate-900 dark:to-gray-950">
       <AdminTopBar
         title="Catégories de Véhicules"
         subtitle="Configuration des catégories et tarifs"
@@ -171,7 +171,7 @@ function CategoriesContent() {
               }}
             >
               <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white shadow-lg">
+                <Button className="bg-gradient-to-r from-yellow-500 to-yellow-600 hover:from-yellow-600 hover:to-yellow-700 text-slate-900 font-semibold shadow-lg">
                   <Plus className="h-4 w-4 mr-2" />
                   Ajouter une Catégorie
                 </Button>
@@ -305,64 +305,86 @@ function CategoriesContent() {
 
         
           {categories.length === 0 ? (
-            <Card className="border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm">
+            <Card className="border-yellow-400/30 dark:border-yellow-500/30 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm">
               <CardContent className="py-14 text-center text-muted-foreground">
                 Aucune catégorie trouvée.
               </CardContent>
             </Card>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-              {categories.map((category) => (
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {categories.map((category, index) => {
+                const gradients = [
+                  "from-yellow-50 to-white dark:from-slate-900 dark:to-slate-800",
+                  "from-yellow-50 to-white dark:from-slate-900 dark:to-blue-950",
+                  "from-slate-50 to-white dark:from-blue-950 dark:to-slate-900",
+                ];
+                const gradientClass = gradients[index % gradients.length];
+                
+                return (
                 <Card
                   key={category.id}
-                  className="group border-gray-200/70 dark:border-gray-800/80 bg-white/70 dark:bg-gray-900/60 backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:shadow-xl"
+                  className={`group relative overflow-hidden border-l-4 border-l-yellow-500 bg-gradient-to-r ${gradientClass} shadow-lg hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]`}
                 >
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-3 min-w-0">
-                        <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white overflow-hidden">
+                  <CardHeader className="pb-4">
+                    <div className="flex items-center gap-4">
+                      <div className="relative">
+                        <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-yellow-500 to-yellow-600 flex items-center justify-center text-slate-900 shadow-lg overflow-hidden">
                           {category.icon ? (
                             <img src={category.icon} alt="" className="h-full w-full object-cover" />
                           ) : (
-                            <Car className="h-5 w-5" />
+                            <Car className="h-8 w-8" />
                           )}
                         </div>
-                        <div className="min-w-0">
-                          <CardTitle className="text-base font-semibold text-gray-900 dark:text-white truncate">
-                            {category.label}
-                          </CardTitle>
-                          <CardDescription className="mt-1 text-gray-600 dark:text-gray-300">
-                            <span className="inline-flex items-center rounded-full bg-gray-900/5 dark:bg-white/10 px-2.5 py-1 text-xs font-medium text-gray-700 dark:text-gray-200">
-                              {category.code}
+                        <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-gradient-to-br from-yellow-400 to-yellow-500 border-2 border-white dark:border-slate-900 shadow-sm" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <CardTitle className="text-lg font-bold text-gray-900 dark:text-white mb-2">
+                          {category.label}
+                        </CardTitle>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex items-center rounded-full bg-yellow-100 dark:bg-yellow-900/30 px-3 py-1 text-xs font-semibold text-yellow-800 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-700">
+                            {category.code}
+                          </span>
+                          {category.type && (
+                            <span className="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+                              {category.type}
                             </span>
-                          </CardDescription>
+                          )}
                         </div>
                       </div>
                     </div>
                   </CardHeader>
 
                   <CardContent>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <p className="text-xs uppercase tracking-wide text-muted-foreground">Tarif</p>
-                        <p className="mt-1 text-xl font-semibold text-cyan-700 dark:text-cyan-400">
-                          {category.amount.toFixed(0)} FCFA
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="bg-white/50 dark:bg-slate-800/50 rounded-lg p-3 border border-yellow-200/50 dark:border-yellow-700/30">
+                        <div className="flex items-center gap-2 mb-1">
+                          <DollarSign className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
+                          <p className="text-xs uppercase tracking-wide font-semibold text-gray-600 dark:text-gray-400">Tarif</p>
+                        </div>
+                        <p className="text-2xl font-bold bg-gradient-to-r from-yellow-600 to-yellow-700 dark:from-yellow-400 dark:to-yellow-500 bg-clip-text text-transparent">
+                          {category.amount.toFixed(0)}
                         </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">FCFA</p>
                       </div>
-                      <div>
-                        <p className="text-xs uppercase tracking-wide text-muted-foreground">Essieux</p>
-                        <p className="mt-1 font-semibold text-gray-900 dark:text-white">
+                      <div className="bg-white/50 dark:bg-slate-800/50 rounded-lg p-3 border border-slate-200/50 dark:border-slate-700/30">
+                        <div className="flex items-center gap-2 mb-1">
+                          <Layers className="h-4 w-4 text-slate-600 dark:text-slate-400" />
+                          <p className="text-xs uppercase tracking-wide font-semibold text-gray-600 dark:text-gray-400">Essieux</p>
+                        </div>
+                        <p className="text-2xl font-bold text-gray-900 dark:text-white">
                           {category.axle ?? "-"}
                         </p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">Nombre</p>
                       </div>
                     </div>
 
-                    <div className="mt-4 flex gap-2 border-t border-gray-200/70 dark:border-gray-800/80 pt-4">
+                    <div className="flex gap-2 pt-4 border-t border-yellow-400/30 dark:border-yellow-500/30">
                       <Button
                         variant="outline"
                         size="sm"
                         onClick={() => handleEdit(category)}
-                        className="flex-1 bg-white/60 dark:bg-gray-950/20 border-gray-200 dark:border-gray-700"
+                        className="flex-1 bg-white/80 hover:bg-yellow-50 dark:bg-slate-800/50 dark:hover:bg-yellow-900/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white transition-colors"
                       >
                         <Edit className="h-4 w-4 mr-1" />
                         Modifier
@@ -371,7 +393,7 @@ function CategoriesContent() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleDelete(category.id)}
-                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-200 text-red-700 dark:bg-red-950/20 dark:border-red-900/40 dark:text-red-400"
+                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-700 dark:bg-red-950/30 dark:border-red-800/50 dark:text-red-400 dark:hover:bg-red-900/40 transition-colors"
                       >
                         <Trash2 className="h-4 w-4 mr-1" />
                         Supprimer
@@ -379,7 +401,8 @@ function CategoriesContent() {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

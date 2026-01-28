@@ -223,7 +223,7 @@ export default function LaneLoginPage() {
           <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl shadow-2xl mb-4 p-2">
             <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Lane System</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Toll Management Advanced eXpress</h1>
           <p className="text-yellow-200">Poste de Péage - Connexion Caissier</p>
         </div>
 
@@ -453,7 +453,7 @@ export default function LaneLoginPage() {
         {/* Footer */}
         <div className="text-center mt-6">
           <p className="text-yellow-300/60 text-sm">
-            © 2024 Toll System Télépass - Module Péage
+            © 2024 Toll Management Advanced eXpress - Module Péage
           </p>
         </div>
       </div>

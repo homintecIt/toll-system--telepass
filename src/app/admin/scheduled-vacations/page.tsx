@@ -29,6 +29,7 @@ import {
   Edit,
   Trash2,
   Plus,
+  UserCog,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -71,6 +72,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { VacationCalendar } from "@/components/admin/VacationCalendar";
 import { VacationScheduleManager } from "@/components/admin/VacationScheduleManager";
+import { ReplaceCashierDialog } from "./replace-cashier-dialog";
 import { cn } from "@/lib/utils";
 
 function ScheduledVacationsContent() {
@@ -87,6 +89,10 @@ function ScheduledVacationsContent() {
   const [selectedVacation, setSelectedVacation] = useState<Vacation | null>(
     null
   );
+  const [isReplaceCashierModalOpen, setIsReplaceCashierModalOpen] = useState(false);
+  const [vacationToReplace, setVacationToReplace] = useState<Vacation | null>(null);
+  const [newCashierId, setNewCashierId] = useState<string>("");
+  const [cashiers, setCashiers] = useState<Cashier[]>([]);
 
   // Calendar states
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -104,7 +110,6 @@ function ScheduledVacationsContent() {
 
   // Data for filters
   const [lanes, setLanes] = useState<Lane[]>([]);
-  const [cashiers, setCashiers] = useState<Cashier[]>([]);
   const [vacationTypes, setVacationTypes] = useState<VacationType[]>([]);
 
 
@@ -209,6 +214,41 @@ function ScheduledVacationsContent() {
       toast.error("Erreur lors de la suppression de la vacation");
     }
   };
+
+  const handleReplaceCashier = (vacation: Vacation) => {
+    setVacationToReplace(vacation);
+    setNewCashierId("");
+    setIsReplaceCashierModalOpen(true);
+  };
+
+  const handleConfirmReplaceCashier = async (newCashierId: string) => {
+    if (!vacationToReplace || !newCashierId) {
+      toast.error("Veuillez sélectionner un caissier");
+      return;
+    }
+
+    try {
+      await vacationService.replaceCashier(vacationToReplace.id, newCashierId);
+      toast.success("Caissier remplacé avec succès");
+      setIsReplaceCashierModalOpen(false);
+      loadScheduledVacations();
+    } catch (error) {
+      console.error("Error replacing cashier:", error);
+      toast.error("Erreur lors du remplacement du caissier");
+    }
+  };
+
+  useEffect(() => {
+    const loadCashiers = async () => {
+      try {
+        const data = await cashierService.getAll();
+        setCashiers(data);
+      } catch (error) {
+        console.error("Error loading cashiers:", error);
+      }
+    };
+    loadCashiers();
+  }, []);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -540,48 +580,63 @@ function ScheduledVacationsContent() {
                         </div>
                         
                           {/* Action Buttons */}
-                          <div className="flex gap-2 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handleEdit(vacation)}
-                              className="flex-1 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 hover:from-yellow-500/20 hover:to-yellow-600/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white font-medium"
-                            >
-                              <Edit className="h-4 w-4 mr-1" />
-                              Modifier
-                            </Button>
-                            <AlertDialog>
-                              <AlertDialogTrigger asChild>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="flex-1 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 border-red-300 dark:border-red-800/50 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium"
-                                >
-                                  <Trash2 className="h-4 w-4 mr-1" />
-                                  Supprimer
-                                </Button>
-                              </AlertDialogTrigger>
-                              <AlertDialogContent>
-                                <AlertDialogHeader>
-                                  <AlertDialogTitle>
-                                    Confirmer la suppression
-                                  </AlertDialogTitle>
-                                  <AlertDialogDescription>
-                                    Êtes-vous sûr de vouloir supprimer cette
-                                    vacation ? Cette action est irréversible.
-                                  </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                  <AlertDialogCancel>Annuler</AlertDialogCancel>
-                                  <AlertDialogAction
-                                    onClick={() => handleDelete(vacation.id)}
-                                    className="bg-red-600 hover:bg-red-700"
+                          <div className="flex flex-col gap-2 pt-3 border-t border-gray-200/50 dark:border-gray-700/50">
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleEdit(vacation)}
+                                disabled={vacation.status === "active" || vacation.status === "close"}
+                                className="flex-1 bg-gradient-to-r from-yellow-500/10 to-yellow-600/10 hover:from-yellow-500/20 hover:to-yellow-600/20 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                              >
+                                <Edit className="h-4 w-4 mr-1" />
+                                Modifier
+                              </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    disabled={vacation.status === "active" || vacation.status === "close"}
+                                    className="flex-1 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/30 border-red-300 dark:border-red-800/50 text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                                   >
+                                    <Trash2 className="h-4 w-4 mr-1" />
                                     Supprimer
-                                  </AlertDialogAction>
-                                </AlertDialogFooter>
-                              </AlertDialogContent>
-                            </AlertDialog>
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                      Confirmer la suppression
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Êtes-vous sûr de vouloir supprimer cette
+                                      vacation ? Cette action est irréversible.
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => handleDelete(vacation.id)}
+                                      className="bg-red-600 hover:bg-red-700"
+                                    >
+                                      Supprimer
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
+                            </div>
+                            {(vacation.status === "active") && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleReplaceCashier(vacation)}
+                                className="w-full bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/20 dark:hover:bg-blue-900/30 border-blue-300 dark:border-blue-800/50 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
+                              >
+                                <UserCog className="h-4 w-4 mr-1" />
+                                Remplacer caissier
+                              </Button>
+                            )}
                           </div>
                       </CardContent>
                     </Card>
@@ -751,9 +806,9 @@ function ScheduledVacationsContent() {
                           {vacation.vacationType?.startTime} - {vacation.vacationType?.endTime}
                         </div>
                       </div>
-                      <div className="text-right">
-                        <p className="text-sm text-muted-foreground">Solde ouverture</p>
-                        <p className="text-xl font-bold text-primary">{vacation.openingBalance.toFixed(2)} CFA</p>
+                      <div className="text-right from-yellow-500 to-yellow-600">
+                        <p className="text-sm text-muted-foreground ">Solde ouverture</p>
+                        <p className="text-xl font-bold">{vacation.openingBalance.toFixed(2)} CFA</p>
                       </div>
                     </div>
                   ))}
@@ -869,6 +924,14 @@ function ScheduledVacationsContent() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <ReplaceCashierDialog
+        open={isReplaceCashierModalOpen}
+        onOpenChange={setIsReplaceCashierModalOpen}
+        vacation={vacationToReplace}
+        cashiers={cashiers}
+        onConfirm={handleConfirmReplaceCashier}
+      />
     </div>
   );
 }

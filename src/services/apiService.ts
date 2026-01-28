@@ -821,6 +821,22 @@ export const vacationService = {
       throw new Error("Failed to delete vacation");
     }
   },
+
+  async replaceCashier(sessionId: string, newCashierId: string): Promise<Vacation> {
+    const tokens = localStorage.getItem("authToken");
+    const response = await fetch(`${API_URL}/api/sessions/${sessionId}/replace-cashier`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${tokens}`,
+      },
+      body: JSON.stringify({ newCashierId }),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to replace cashier");
+    }
+    return response.json();
+  },
 };
 
 // Transaction Service

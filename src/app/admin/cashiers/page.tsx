@@ -46,10 +46,12 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Plus, Edit, Trash2, Users } from "lucide-react";
+import { Plus, Edit, Trash2, Users, KeyRound } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Cashier, User } from "@/types";
 import { cashierService, userService } from "@/services/apiService";
+import { authService } from "@/services/authService";
+import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import router from "next/router";
 
@@ -70,6 +72,7 @@ function CashiersContent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [resettingPassword, setResettingPassword] = useState<string | null>(null);
 
   const itemsPerPage = 6;
 
@@ -106,6 +109,30 @@ function CashiersContent() {
   const handleLogout = () => {
     logout();
     router.push("/admin/login");
+  };
+
+  const handleResetPassword = async (cashier: Cashier) => {
+    if (!cashier.email) {
+      toast.error("Email du caissier non disponible");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Êtes-vous sûr de vouloir réinitialiser le mot de passe de cashier1234 ? Le nouveau mot de passe sera : ${cashier.pseudo}`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setResettingPassword(cashier.id);
+      await authService.resetPassword(cashier.email, "cashier1234");
+      toast.success(`Mot de passe réinitialisé avec succès pour ${cashier.fullName}`);
+    } catch (error) {
+      console.error("Error resetting password:", error);
+      toast.error("Erreur lors de la réinitialisation du mot de passe");
+    } finally {
+      setResettingPassword(null);
+    }
   };
   const onSubmit = async (values: {
     fullName: string;
@@ -320,22 +347,34 @@ function CashiersContent() {
                         </div>
                       )}
                     </div>
-                    <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex flex-col gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
+                        >
+                          <Edit className="h-4 w-4 mr-1" />
+                          Modifier
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          Supprimer
+                        </Button>
+                      </div>
                       <Button
                         variant="outline"
                         size="sm"
-                        className="flex-1 bg-white/50 hover:bg-white/80 border-gray-300"
+                        onClick={() => handleResetPassword(cashier)}
+                        disabled={resettingPassword === cashier.id}
+                        className="w-full bg-yellow-50 hover:bg-yellow-100 border-yellow-400/30 dark:border-yellow-500/30 text-gray-900 dark:text-white"
                       >
-                        <Edit className="h-4 w-4 mr-1" />
-                        Modifier
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 bg-red-50 hover:bg-red-100 border-red-300 text-red-600 hover:text-red-700"
-                      >
-                        <Trash2 className="h-4 w-4 mr-1" />
-                        Supprimer
+                        <KeyRound className="h-4 w-4 mr-1" />
+                        {resettingPassword === cashier.id ? "Réinitialisation..." : "Réinitialiser mot de passe"}
                       </Button>
                     </div>
                   </CardContent>

@@ -30,7 +30,7 @@ export default function SettlementLoginPage() {
       // Assuming login returns the user object directly, not {user: user}
       
       // Check if user is supervisor or admin
-      if (response.user.role?.name === 'SUPERVISOR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
+      if (response.user.role?.name === 'PERCEPTEUR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
         router.push('/settlement');
       } else {
         setError('Accès réservé aux percepteurs et administrateurs');
@@ -54,7 +54,7 @@ export default function SettlementLoginPage() {
       {/* Animated gradient orbs */}
       <div className="absolute top-0 left-0 w-96 h-96 bg-yellow-500/20 rounded-full blur-3xl animate-pulse"></div>
       <div className="absolute bottom-0 right-0 w-96 h-96 bg-yellow-400/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1000ms' }}></div>
-      
+  {/*     
       <div className="absolute top-6 left-6 z-10">
         <Button 
           variant="ghost" 
@@ -64,7 +64,7 @@ export default function SettlementLoginPage() {
           <ArrowLeft className="h-4 w-4 mr-2" />
           Retour
         </Button>
-      </div>
+      </div> */}
       
       <div className="absolute top-6 right-6 z-10">
         <ThemeToggle />
@@ -76,7 +76,7 @@ export default function SettlementLoginPage() {
           <div className="inline-flex items-center justify-center w-24 h-24 bg-white rounded-2xl shadow-2xl mb-4 p-2">
             <img src="/fsr_b_logo.png" alt="FSR-B Logo" className="w-full h-full object-contain" />
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Settlement System</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">Toll Management Advanced eXpress</h1>
           <p className="text-yellow-200">Gestion des Redditions - Péage Télépass</p>
         </div>
 
@@ -160,7 +160,7 @@ export default function SettlementLoginPage() {
         {/* Footer */}
         <div className="text-center mt-6">
           <p className="text-emerald-300/60 text-sm">
-            © 2024 Toll System Télépass - Module Reddition
+            © 2024 Toll Management Advanced eXpress - Module Reddition
           </p>
         </div>
       </div>

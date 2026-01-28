@@ -80,13 +80,14 @@ function DashboardContent() {
   const getStatsTime = () => {
     const totalRevenue = laneStatuses.reduce((sum, t) => sum + (t.todayRevenue || 0), 0);
     const totalTransactions = laneStatuses.reduce((sum, t) => sum + (t.todayTransactions || 0), 0);
-    const activeLanes = laneStatuses.filter((l) => l.status === 'online').length;
+    const activeLanes = laneStatuses.filter((l) => l.status === 'online' || l.status === 'operational').length;
 
     const cashiers = laneStatuses
       .map((l) => l.currentCashier?.id)
       .filter((v): v is string => Boolean(v));
 
     const totalCashiers = new Set(cashiers).size;
+
     const activeCashiers = totalCashiers;
 
     const nextStats: DashboardStatsFromLanes = {

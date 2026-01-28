@@ -1729,7 +1729,7 @@ function BoothContent() {
           <div className="flex flex-col sm:flex-row items-center space-y-1 sm:space-y-0 sm:space-x-4">
             <div className="flex items-center space-x-2 text-muted-foreground">
               <ShieldCheck className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="text-center sm:text-left">Système de Péage Automatique</span>
+              <span className="text-center sm:text-left">Toll Management Advanced eXpress (TMAX)</span>
             </div>
             <div className="text-muted-foreground text-center sm:text-left">
               Version 1.0.0
