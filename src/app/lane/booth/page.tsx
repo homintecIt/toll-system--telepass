@@ -718,15 +718,22 @@ function BoothContent() {
   };
 
 
-  const handleSaveConfig = () => {
+ const handleSaveConfig = () => {
     console.log("Saving configuration:", {
       avccAddress,
       anprAddress,
       panelAddress,
     });
-    setConfigModalOpen(false);
-  };
 
+      localStorage.setItem("configuration", JSON.stringify({
+        avccAddress,
+        anprAddress,
+        panelAddress,
+      }));
+
+    setConfigModalOpen(false);
+
+  };
   const handleChangePassword = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
     setError("");
