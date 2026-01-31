@@ -46,7 +46,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { Plus, Edit, Trash2, Users } from "lucide-react";
+import { Plus, Edit, Trash2, Users, RotateCcw, AlertTriangle } from "lucide-react";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { Cashier, User } from "@/types";
 import { cashierService, userService } from "@/services/apiService";
@@ -54,6 +54,7 @@ import { useForm } from "react-hook-form";
 import router from "next/router";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { toast } from "sonner";
 
 export default function CashiersPage() {
   return (
@@ -73,6 +74,8 @@ function CashiersContent() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [open, setOpen] = useState(false);
+  const [selectedCashierId, setSelectedCashierId] = useState<string | null>(null);
 
   const itemsPerPage = 6;
 
@@ -134,6 +137,17 @@ function CashiersContent() {
       </div>
     );
   }
+
+  const handleResetPassword = async (cashierId: string) => {
+
+  try {
+    await cashierService.resetPassword(cashierId);
+    toast.success("Mot de passe réinitialisé avec succès");
+  } catch (error) {
+    toast.error("Erreur lors de la réinitialisation");
+  }
+};
+
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
@@ -295,6 +309,65 @@ function CashiersContent() {
                           >
                             {cashier.active ? t('active') : t('inactive')}
                           </Badge>
+                        <Dialog open={open} onOpenChange={setOpen}>
+                        <DialogTrigger asChild>
+                          <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedCashierId(cashier.id);
+                                setOpen(true);
+                              }}
+                            >
+                              <RotateCcw className="h-4 w-4 mr-1" />
+                              Reset password
+                            </Button>
+
+                        </DialogTrigger>
+
+                        <DialogContent className="max-w-md">
+                          <DialogHeader>
+                            <DialogTitle className="flex items-center gap-2">
+                              <AlertTriangle className="h-5 w-5 text-orange-500" />
+                              Confirmation requise
+                            </DialogTitle>
+
+                            <DialogDescription className="pt-2">
+                              Êtes-vous sûr de vouloir réinitialiser le mot de passe de{" "}
+                              <span className="font-semibold">
+                                {cashier.fullName}
+                              </span>
+                              ?
+                            </DialogDescription>
+                          </DialogHeader>
+
+                          <DialogFooter className="gap-2">
+                            <Button
+                              variant="outline"
+                              onClick={() => setOpen(false)}
+                            >
+                              Annuler
+                            </Button>
+
+                           <Button
+                              variant="destructive"
+                              onClick={async () => {
+                                if (!selectedCashierId) return;
+
+                                await handleResetPassword(selectedCashierId);
+
+                                setOpen(false);
+                                setSelectedCashierId(null);
+                              }}
+                            >
+                              Confirmer
+                            </Button>
+
+                          </DialogFooter>
+                        </DialogContent>
+                      </Dialog>
+
+
                         </CardTitle>
                         <CardDescription className="text-gray-600 dark:text-gray-300 ml-14">
                           #{cashier.pseudo}
@@ -323,6 +396,7 @@ function CashiersContent() {
                         </div>
                       )}
                     </div>
+                    
                     <div className="flex gap-2 pt-4 border-t border-gray-200 dark:border-gray-700">
                       <Button
                         variant="outline"
@@ -340,6 +414,7 @@ function CashiersContent() {
                         <Trash2 className="h-4 w-4 mr-1" />
                         Supprimer
                       </Button>
+                    
                     </div>
                   </CardContent>
                 </Card>

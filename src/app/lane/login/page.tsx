@@ -425,8 +425,8 @@ export default function LaneLoginPage() {
 
             {/* Footer text */}
             <div className="text-xs text-gray-400 dark:text-gray-500 space-y-1">
-              <p>{t('tollManagementSystem')}</p>
-              <p>© 2024 - {t('version')} 1.0.0</p>
+              <p>Système de Gestion de Péage</p>
+              <p>© 2025 - Version 1.0.0</p>
             </div>
           </div>
         </CardContent>
