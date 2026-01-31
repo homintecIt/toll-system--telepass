@@ -30,7 +30,7 @@ export default function SettlementLoginPage() {
       // Assuming login returns the user object directly, not {user: user}
       
       // Check if user is supervisor or admin
-      if (response.user.role?.name === 'SUPERVISOR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
+      if (response.user.role?.name === 'PERCEPTEUR' || response.user.role?.name === 'ADMIN' || response.user.role?.name ==='MANAGER') {
         router.push('/settlement');
       } else {
         setError('Accès réservé aux percepteurs et administrateurs');
