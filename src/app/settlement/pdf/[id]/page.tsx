@@ -45,6 +45,10 @@ export default function SettlementPDFPage() {
     printTicket(settlement!);
   };
 
+  const handlePrintThermique = () => {
+    printThermalTicket(settlement!);
+  };
+
    
 
 const printTicket = (settlement: SettlementDetail) => {
@@ -533,6 +537,242 @@ const printTicket = (settlement: SettlementDetail) => {
 // Utilisation dans un composant Next.js:
 // <button onClick={() => printTicket(settlement)}>Imprimer</button>
 
+const printThermalTicket = (settlement: SettlementDetail) => {
+  // Calcul des totaux
+  const billsTotal = 
+    settlement.cashCount.bills.b10000 * 10000 +
+    settlement.cashCount.bills.b5000 * 5000 +
+    settlement.cashCount.bills.b2000 * 2000 +
+    settlement.cashCount.bills.b1000 * 1000 +
+    settlement.cashCount.bills.b500 * 500;
+
+  const coinsTotal = 
+    settlement.cashCount.coins.c200 * 200 +
+    settlement.cashCount.coins.c100 * 100 +
+    settlement.cashCount.coins.c50 * 50 +
+    settlement.cashCount.coins.c25 * 25 +
+    settlement.cashCount.coins.c10 * 10 +
+    settlement.cashCount.coins.c5 * 5;
+
+  const statusLabel = 
+    settlement.status === 'approved' ? 'VALIDEE' :
+    settlement.status === 'close' ? 'EN ATTENTE' :
+    'EN REVISION';
+
+  // Format thermique 80mm
+  const printContent = `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=80mm">
+      <title>Ticket Thermique - ${settlement.id.toUpperCase()}</title>
+      <style>
+        * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        body {
+          font-family: 'Courier New', monospace;
+          width: 80mm;
+          padding: 5mm;
+          background: white;
+          color: black;
+          font-size: 11px;
+          line-height: 1.3;
+        }
+
+        @media print {
+          body { padding: 0; margin: 0; }
+          @page { size: 80mm auto; margin: 0; }
+        }
+
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+        .large { font-size: 14px; }
+        .separator { 
+          border-top: 1px dashed #000; 
+          margin: 8px 0; 
+        }
+        .double-separator { 
+          border-top: 2px solid #000; 
+          margin: 10px 0; 
+        }
+
+        .row {
+          display: flex;
+          justify-content: space-between;
+          margin: 3px 0;
+        }
+
+        .section-title {
+          font-weight: bold;
+          text-align: center;
+          margin: 8px 0 5px 0;
+          text-decoration: underline;
+        }
+
+        table {
+          width: 100%;
+          font-size: 10px;
+          margin: 5px 0;
+        }
+
+        td {
+          padding: 2px 0;
+        }
+
+        .amount {
+          text-align: right;
+          font-weight: bold;
+        }
+
+        .total-line {
+          font-weight: bold;
+          font-size: 12px;
+          margin: 5px 0;
+        }
+      </style>
+    </head>
+    <body>
+      <div class="center bold large">FICHE DE REDDITION</div>
+      <div class="center">TGMS/ ${settlement.vacation?.lane?.toll?.name}</div>
+      <div class="separator"></div>
+      
+      <div class="center bold">N° ${settlement.surrenderNumber.toUpperCase()}</div>
+      <div class="center">${format(new Date(settlement.createdAt), 'dd/MM/yyyy HH:mm', { locale: fr })}</div>
+      <div class="center">Statut: ${statusLabel}</div>
+      
+      <div class="double-separator"></div>
+      
+      <div class="section-title">VACATION</div>
+      <div class="row">
+        <span>Caissier:</span>
+        <span class="bold">${settlement.cashier?.fullName}</span>
+      </div>
+      <div class="row">
+        <span>Voie:</span>
+        <span class="bold">${settlement.vacation?.lane?.name}</span>
+      </div>
+      <div class="row">
+        <span>Type:</span>
+        <span>${settlement.vacation?.vacationType?.name}</span>
+      </div>
+      <div class="row">
+        <span>Periode:</span>
+        <span>${settlement.vacation && format(new Date(settlement.vacation.startDatetime), 'HH:mm', { locale: fr })}${settlement.vacation?.endDatetime ? ` - ${format(new Date(settlement.vacation.endDatetime), 'HH:mm', { locale: fr })}` : ''}</span>
+      </div>
+      
+      <div class="double-separator"></div>
+      
+      <div class="section-title">BILLETS</div>
+      <table>
+        ${[
+          { label: '10000F', count: settlement.cashCount.bills.b10000, value: 10000 },
+          { label: '5000F', count: settlement.cashCount.bills.b5000, value: 5000 },
+          { label: '2000F', count: settlement.cashCount.bills.b2000, value: 2000 },
+          { label: '1000F', count: settlement.cashCount.bills.b1000, value: 1000 },
+          { label: '500F', count: settlement.cashCount.bills.b500, value: 500 },
+        ].filter(b => b.count > 0).map(({ label, count, value }) => `
+          <tr>
+            <td>${label}</td>
+            <td style="text-align: center;">x${count}</td>
+            <td class="amount">${(count * value).toLocaleString('fr-FR')} F</td>
+          </tr>
+        `).join('')}
+        <tr class="total-line">
+          <td colspan="2">TOTAL BILLETS</td>
+          <td class="amount">${billsTotal.toLocaleString('fr-FR')} F</td>
+        </tr>
+      </table>
+      
+      <div class="separator"></div>
+      
+      <div class="section-title">PIECES</div>
+      <table>
+        ${[
+          { label: '200F', count: settlement.cashCount.coins.c200, value: 200 },
+          { label: '100F', count: settlement.cashCount.coins.c100, value: 100 },
+          { label: '50F', count: settlement.cashCount.coins.c50, value: 50 },
+          { label: '25F', count: settlement.cashCount.coins.c25, value: 25 },
+          { label: '10F', count: settlement.cashCount.coins.c10, value: 10 },
+          { label: '5F', count: settlement.cashCount.coins.c5, value: 5 },
+        ].filter(c => c.count > 0).map(({ label, count, value }) => `
+          <tr>
+            <td>${label}</td>
+            <td style="text-align: center;">x${count}</td>
+            <td class="amount">${(count * value).toLocaleString('fr-FR')} F</td>
+          </tr>
+        `).join('')}
+        <tr class="total-line">
+          <td colspan="2">TOTAL PIECES</td>
+          <td class="amount">${coinsTotal.toLocaleString('fr-FR')} F</td>
+        </tr>
+      </table>
+      
+      <div class="double-separator"></div>
+      
+      <div class="section-title">RECAPITULATIF</div>
+      <div class="row">
+        <span>Total Systeme:</span>
+        <span class="bold">${settlement.systemRevenue.toLocaleString('fr-FR')} F</span>
+      </div>
+      <div class="row">
+        <span>Total Declare:</span>
+        <span class="bold">${settlement.declaredRevenue.toLocaleString('fr-FR')} F</span>
+      </div>
+      <div class="double-separator"></div>
+      <div class="row total-line" style="font-size: 14px;">
+        <span>ECART:</span>
+        <span style="color: ${settlement.difference === 0 ? '#008800' : settlement.difference > 0 ? '#0066cc' : '#cc0000'}">
+          ${settlement.difference > 0 ? '+' : ''}${settlement.difference.toLocaleString('fr-FR')} F
+        </span>
+      </div>
+      ${settlement.difference !== 0 ? `
+        <div class="center" style="font-size: 10px; margin-top: 3px;">
+          ${settlement.difference > 0 ? '(Surplus)' : '(Manque)'}
+        </div>
+      ` : ''}
+      
+      <div class="double-separator"></div>
+    
+      ${settlement.status === 'approved' ? `
+        <div class="center bold">
+          VALIDE ELECTRONIQUEMENT
+          ${settlement.approvedAt ? `<br>${format(new Date(settlement.approvedAt), 'dd/MM/yyyy HH:mm', { locale: fr })}` : ''}
+        </div>
+      ` : ''}
+      
+      <div class="separator"></div>
+      <div class="center" style="font-size: 9px; margin-top: 10px;">
+        ${format(new Date(), 'dd/MM/yyyy HH:mm', { locale: fr })}
+      </div>
+      <div class="center" style="font-size: 9px;">
+        TGMS
+      </div>
+      
+      <div style="height: 20mm;"></div>
+    </body>
+    </html>
+  `;
+
+  const printWindow = window.open('', '_blank', 'width=302,height=600');
+  
+  if (printWindow) {
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+    };
+  } else {
+    alert('Veuillez autoriser les pop-ups pour imprimer le ticket thermique.');
+  }
+};
+
   if (loading) {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -581,7 +821,13 @@ const printTicket = (settlement: SettlementDetail) => {
         </Button>
         <Button onClick={handlePrint}>
           <Printer className="h-4 w-4 mr-2" />
-          Imprimer
+          Imprimer format A4
+        </Button>
+
+
+        <Button onClick={handlePrintThermique}>
+          <Printer className="h-4 w-4 mr-2" />
+          Imprimer format Thermique
         </Button>
       </div>
 
