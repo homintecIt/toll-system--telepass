@@ -840,7 +840,7 @@ const sendColor = async (data:any) => {
               <span>${t('plateLabel')}</span>
               <span>${registrationNumber || infoScreenValidation?.plaque || "-"}</span>
             </div>
-            ${paymentMethod === "exonore" ? '<div class="exonere-badge">✓ EXONÉRÉ / EXEMPT</div>' : ''}
+            ${paymentMethod === "exonore" ? '<div class="exonere-badge"> EXEMPT</div>' : ''}
             <div class="total">
               <div class="row">
                 <span>${t('amountLabel2')}</span>
