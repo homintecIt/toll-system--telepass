@@ -16,6 +16,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, ArrowLeft, Loader2, Lock, Save } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import Image from "next/image";
 import {
   Dialog,
   DialogContent,
@@ -117,6 +118,16 @@ export default function AdminLoginPage() {
 
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
+          <div className="flex justify-center mb-4">
+            <Image 
+              src="/logofundo.jpeg" 
+              alt="Fundo Conservação Rodoviária" 
+              width={150} 
+              height={90}
+              priority
+              className="object-contain"
+            />
+          </div>
           <CardTitle className="text-2xl font-bold">
             {t('adminLoginTitle')}
           </CardTitle>

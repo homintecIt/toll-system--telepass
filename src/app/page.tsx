@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ArrowRight, LayoutDashboard, CreditCard, FileCheck } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LanguageSelector } from '@/components/LanguageSelector';
+import Image from 'next/image';
 
 export default function Home() {
   const { isAuthenticated, user } = useAuth();
@@ -35,6 +36,16 @@ export default function Home() {
       <div className="container mx-auto px-4 py-16">
         <div className="flex flex-col items-center justify-center min-h-[80vh] space-y-8">
           <div className="text-center space-y-4">
+            <div className="flex justify-center mb-6">
+              <Image 
+                src="/logofundo.jpeg" 
+                alt="Fundo Conservação Rodoviária - República da Guiné Bissau" 
+                width={200} 
+                height={120}
+                priority
+                className="object-contain"
+              />
+            </div>
             <h1 className="text-5xl font-bold tracking-tight text-gray-900 dark:text-white">
               {t('tollSystem')}
             </h1>
@@ -44,7 +55,7 @@ export default function Home() {
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 w-full max-w-6xl mt-12">
-            <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/lane/login')}>
+{/*             <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/lane/login')}>
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div className="h-12 w-12 rounded-lg bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
@@ -65,7 +76,7 @@ export default function Home() {
                   <li>• {t('ticketPrinting')}</li>
                 </ul>
               </CardContent>
-            </Card>
+            </Card> */}
 
             <Card className="hover:shadow-lg transition-shadow cursor-pointer" onClick={() => router.push('/admin/login')}>
               <CardHeader>

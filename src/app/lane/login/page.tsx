@@ -16,6 +16,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, ArrowLeft, Loader2, Save, Car, Shield, Settings } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import Image from "next/image";
 import {
   Dialog,
   DialogTrigger,
@@ -207,6 +208,16 @@ export default function LaneLoginPage() {
 
       <Card className="w-full max-w-md border-2 border-dashed border-gradient-to-r from-blue-400 to-purple-400 shadow-xl bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm">
         <CardHeader className="space-y-4 pb-6">
+          <div className="flex justify-center mb-3">
+            <Image 
+              src="/logofundo.jpeg" 
+              alt="Fundo Conservação Rodoviária" 
+              width={150} 
+              height={90}
+              priority
+              className="object-contain"
+            />
+          </div>
           <div className="flex justify-center">
             <div className="p-3 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full shadow-lg">
               <Shield className="h-8 w-8 text-white" />

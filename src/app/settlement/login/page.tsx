@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AlertCircle, ArrowLeft, Loader2, FileCheck } from 'lucide-react';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import Image from 'next/image';
 
 export default function SettlementLoginPage() {
   const [username, setUsername] = useState('');
@@ -56,6 +57,16 @@ export default function SettlementLoginPage() {
 
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1 text-center">
+          <div className="flex justify-center mb-4">
+            <Image 
+              src="/logofundo.jpeg" 
+              alt="Fundo Conservação Rodoviária" 
+              width={150} 
+              height={90}
+              priority
+              className="object-contain"
+            />
+          </div>
           <div className="flex justify-center mb-4">
             <FileCheck className="h-16 w-16 text-primary" />
           </div>

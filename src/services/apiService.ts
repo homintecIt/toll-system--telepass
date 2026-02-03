@@ -1039,7 +1039,7 @@ export const transactionService = {
       categoryId: data.vehicleCategoryId,
       amount: data.amount,
       paymentMethod: data.paymentMethod,
-      plateNumber: data.paymentMethod,
+      plateNumber: data.plateNumber,
       imageUrl: data.imageUrl,
       status: data.status,
       mode: data.mode,

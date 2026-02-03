@@ -72,6 +72,7 @@ import { Cancel } from "@radix-ui/react-alert-dialog";
 import { se } from "date-fns/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import Image from "next/image";
 
 type PendingPassage = {
   id: number;
@@ -145,6 +146,7 @@ function BoothContent() {
   const [pendingPaymentMethod, setPendingPaymentMethod] = useState<
     "exonore" | "cash" | null
   >(null);
+  const [registrationNumber, setRegistrationNumber] = useState("");
   const vehicleStream = useVehicleSocket();
   const [vehicleDetections, setVehicleDetections] = useState<
     VehicleDetections[]
@@ -609,6 +611,7 @@ const sendColor = async (data:any) => {
           amount: category.amount,
           paymentMethod: paymentMethod,
           mode: mode === "mixed" ? "manual" : mode,
+          plateNumber: registrationNumber,
           status: "completed",
           timestamp: new Date(),
           autoDetectCategoryId: infoScreenValidation?.vehicleClass ? categoryDetect?.id : null,
@@ -803,6 +806,7 @@ const sendColor = async (data:any) => {
             .content { margin: 20px 0; }
             .row { display: flex; justify-content: space-between; margin: 2px 0; }
             .total { font-size: 18px; font-weight: bold; border-top: 1px solid #000; padding-top: 10px; margin-top: 20px; }
+            .exonere-badge { background-color: #3b82f6; color: white; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 16px; text-align: center; margin: 15px 0; }
             .footer { text-align: center; margin-top: 30px; font-size: 12px; }
             p {
               margin: 0;
@@ -834,8 +838,9 @@ const sendColor = async (data:any) => {
           </div>
             <div class="row">
               <span>${t('plateLabel')}</span>
-              <span>${infoScreenValidation?.plaque ?? "-"}</span>
+              <span>${registrationNumber || infoScreenValidation?.plaque || "-"}</span>
             </div>
+            ${paymentMethod === "exonore" ? '<div class="exonere-badge">✓ EXONÉRÉ / EXEMPT</div>' : ''}
             <div class="total">
               <div class="row">
                 <span>${t('amountLabel2')}</span>
@@ -895,9 +900,15 @@ const sendColor = async (data:any) => {
         <div className="px-4 sm:px-6 py-3 sm:py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-0">
           <div className="flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                <Car className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-              </div>
+              <Image 
+                src="/logofundo.jpeg" 
+                alt="Fundo Conservação Rodoviária" 
+                width={50} 
+                height={30}
+                priority
+                className="object-contain"
+              />
+ 
               <div>
                 <h1 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   {vacation?.lane?.toll?.name}
@@ -1441,7 +1452,7 @@ const sendColor = async (data:any) => {
               >
                 {t('categorySelection')}
               </h3>
-              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-5">
+              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-3">
                 {categories.map((category, index) => {
                   const isDisabled = mode === "automatic" && !currentVehicle;
                   const isSelected = selectedCategory === category.id;
@@ -1503,20 +1514,20 @@ const sendColor = async (data:any) => {
                               ? "text-blue-700 dark:text-blue-300"
                               : "text-gray-800 dark:text-gray-200"
                             }
-                            ${emergencyMode ? "text-base sm:text-lg" : "text-xs sm:text-sm"}
+                            ${emergencyMode ? "text-base sm:text-lg" : "text-xs sm:text-xl"}
                           `}>
                             {category.label}
                           </h5>
 
                           {category.axle && (
                             <p className={`
-                              text-xs font-medium transition-all duration-300
+                              text-xl font-medium transition-all duration-300
                               ${isSelected
                                 ? "text-blue-600 dark:text-blue-400"
                                 : "text-muted-foreground"
                               }
                             `}>
-                              {category.axle} essieux
+                              {category.amount} CFA
                             </p>
                           )}
                         </div>
@@ -1672,12 +1683,37 @@ const sendColor = async (data:any) => {
                       </span>
                                  
                         </p>
+
+
+                        {pendingPaymentMethod === "exonore" && (
+                          <div className="mt-4">
+                            <Label htmlFor="registration" className="text-base font-semibold">
+                              {t('plateLabel') || 'Immatriculation'} <span className="text-red-600">*</span>
+                            </Label>
+                            <Input
+                              id="registration"
+                              type="text"
+                              placeholder="Ex: AB-1234-CD"
+                              value={registrationNumber}
+                              onChange={(e) => setRegistrationNumber(e.target.value)}
+                              className="mt-2 text-lg"
+                              required
+                            />
+                          </div>
+                        )}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Annuler</AlertDialogCancel>
+                    <AlertDialogCancel onClick={() => {
+                      setRegistrationNumber("");
+                    }}>Annuler</AlertDialogCancel>
                     <AlertDialogAction
+                      disabled={pendingPaymentMethod === "exonore" && !registrationNumber.trim()}
                       onClick={async () => {
+                        if (pendingPaymentMethod === "exonore" && !registrationNumber.trim()) {
+                          toast.error("Veuillez renseigner le numéro d'immatriculation");
+                          return;
+                        }
                         if (pendingPaymentMethod) {
                           setPaymentMethod(pendingPaymentMethod);
 
@@ -1691,6 +1727,7 @@ const sendColor = async (data:any) => {
                           }
                           printTicket();
                           setPendingPaymentMethod(null);
+                          setRegistrationNumber("");
                         }
                         setPaymentDialogOpen(false);
                       }}
