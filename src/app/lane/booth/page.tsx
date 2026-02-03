@@ -827,6 +827,7 @@ const sendColor = async (data:any) => {
              <div class="row">
             <span>${t('cashierLabel')}</span>
             <span> ${vacation?.caissier?.pseudo}</span>
+            
           </div>
           <div class="row">
             <span>${t('dateLabel')}</span>
