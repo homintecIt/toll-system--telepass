@@ -57,21 +57,30 @@ export function VacationForm({
     openingBalance: 200.0,
   });
 const handleVacationTypeChange = async (vacationTypeId: string) => {
-  setFormData((formData) => ({
-    ...formData,
+  setFormData((prevData) => ({
+    ...prevData,
     vacationTypeId,
   }));
 
+  if (!formData.startTime) {
+    return;
+  }
+
   try {
+    // Ensure we have just the date part (YYYY-MM-DD)
+    const dateOnly = formData.startTime.includes('T') 
+      ? formData.startTime.split('T')[0] 
+      : formData.startTime;
+    
     const lanesData = await laneService.getAllAvailableLane(
-      formData.startTime,
+      dateOnly,
       vacationTypeId
     );
 
     setLanes(lanesData);
 
     const cashiersData = await cashierService.getAllAvailableCashier(
-      formData.startTime,
+      dateOnly,
       vacationTypeId
     );
 
@@ -89,7 +98,12 @@ const handleDateChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     startTime: date,
   }));
 
+  if (!formData.vacationTypeId) {
+    return;
+  }
+
   try {
+    // Date input already gives us YYYY-MM-DD format
     const lanesData = await laneService.getAllAvailableLane(
       date,
       formData.vacationTypeId,
@@ -114,18 +128,51 @@ const handleDateChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
   useEffect(() => {
     loadData();
     if (isEditing && vacation) {
+      // Extract just the date part (YYYY-MM-DD) for date input
+      const startTime = vacation.startDatetime
+        ? new Date(vacation.startDatetime).toISOString().slice(0, 10)
+        : "";
+      
       setFormData({
         vacationTypeId: vacation.vacationTypeId || "",
         laneId: vacation.laneId || "",
-        cashierId: vacation.caissier?.id || "",
-        startTime: vacation.startDatetime
-          ? new Date(vacation.startDatetime).toISOString().slice(0, 16)
-          : "",
+        cashierId: vacation.caissier?.id || vacation.caissierId || "",
+        startTime: startTime,
         openingBalance: vacation.openingBalance || 200.0,
       });
       
+      // Load available lanes and cashiers for the vacation being edited
+      if (startTime && vacation.vacationTypeId) {
+        loadAvailableData(startTime, vacation.vacationTypeId);
+      }
     }
   }, [vacation, isEditing]);
+  
+  const loadAvailableData = async (date: string, vacationTypeId: string) => {
+    try {
+      const [lanesData, cashiersData] = await Promise.all([
+        laneService.getAllAvailableLane(date, vacationTypeId),
+        cashierService.getAllAvailableCashier(date, vacationTypeId),
+      ]);
+      
+      // When editing, ensure the current vacation's lane and cashier are included
+      if (isEditing && vacation) {
+        // Add current lane if not in the list
+        if (vacation.lane && !lanesData.find(l => l.id === vacation.laneId)) {
+          lanesData.push(vacation.lane);
+        }
+        // Add current cashier if not in the list
+        if (vacation.caissier && !cashiersData.find(c => c.id === vacation.caissierId)) {
+          cashiersData.push(vacation.caissier);
+        }
+      }
+      
+      setLanes(lanesData);
+      setCashiers(cashiersData);
+    } catch (error) {
+      console.error("Error loading available data:", error);
+    }
+  };
 
   const loadData = async () => {
     try {
@@ -280,8 +327,8 @@ const handleDateChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
                   <SelectValue placeholder="Sélectionner une voie" />
                 </SelectTrigger>
                 <SelectContent className="rounded-lg border-2 border-gray-200 dark:border-gray-600">
-                  {lanes.map((lane) => (
-                    <SelectItem key={lane.id} value={lane.id} className="h-10 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20">
+                  {lanes.filter(lane => lane.id).map((lane) => (
+                    <SelectItem key={lane.id} value={lane.id!} className="h-10 rounded-md hover:bg-blue-50 dark:hover:bg-blue-900/20">
                       <div className="flex items-center space-x-2">
                         <Car className="h-4 w-4 text-gray-500" />
                         <span className="font-medium">{lane.name}</span>

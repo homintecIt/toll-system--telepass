@@ -1453,7 +1453,7 @@ const sendColor = async (data:any) => {
               >
                 {t('categorySelection')}
               </h3>
-              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-3">
+              <div className="grid gap-2 sm:gap-4 grid-cols-3 sm:grid-cols-4 md:grid-cols-4 lg:grid-cols-6">
                 {categories.map((category, index) => {
                   const isDisabled = mode === "automatic" && !currentVehicle;
                   const isSelected = selectedCategory === category.id;

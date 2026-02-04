@@ -29,6 +29,8 @@ import {
   Edit,
   Trash2,
   Plus,
+  UserCog,
+  Loader2,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import {
@@ -74,6 +76,7 @@ import { VacationScheduleManager } from "@/components/admin/VacationScheduleMana
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { VacationUpdateForm } from "@/components/VacationUpdateForm";
 
 function ScheduledVacationsContent() {
   const { t } = useLanguage();
@@ -87,9 +90,12 @@ function ScheduledVacationsContent() {
   // Modal states
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isReplaceModalOpen, setIsReplaceModalOpen] = useState(false);
   const [selectedVacation, setSelectedVacation] = useState<Vacation | null>(
     null
   );
+  const [newCashierId, setNewCashierId] = useState("");
+  const [replacingCashier, setReplacingCashier] = useState(false);
 
   // Calendar states
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
@@ -187,6 +193,12 @@ function ScheduledVacationsContent() {
     setIsEditModalOpen(true);
   };
 
+  const handleReplaceCashier = (vacation: Vacation) => {
+    setSelectedVacation(vacation);
+    setNewCashierId("");
+    setIsReplaceModalOpen(true);
+  };
+
   const handleCreate = () => {
     setIsCreateModalOpen(true);
   };
@@ -194,7 +206,9 @@ function ScheduledVacationsContent() {
   const handleModalClose = () => {
     setIsCreateModalOpen(false);
     setIsEditModalOpen(false);
+    setIsReplaceModalOpen(false);
     setSelectedVacation(null);
+    setNewCashierId("");
   };
 
   const handleModalSuccess = () => {
@@ -210,6 +224,33 @@ function ScheduledVacationsContent() {
     } catch (error) {
       console.error("Error deleting vacation:", error);
       toast.error(t('errorDeletingVacation'));
+    }
+  };
+
+  const handleConfirmReplaceCashier = async () => {
+    if (!selectedVacation || !newCashierId) {
+      toast.error("Veuillez sélectionner un caissier");
+      return;
+    }
+
+    setReplacingCashier(true);
+    try {
+      await vacationService.update(selectedVacation.id, {
+        vacationTypeId: selectedVacation.vacationTypeId,
+        laneId: selectedVacation.laneId,
+        caissierId: newCashierId,
+        date: new Date(selectedVacation.date),
+        status: selectedVacation.status,
+        openingBalance: selectedVacation.openingBalance,
+      });
+      toast.success("Caissier remplacé avec succès");
+      handleModalClose();
+      loadScheduledVacations();
+    } catch (error) {
+      console.error("Error replacing cashier:", error);
+      toast.error("Erreur lors du remplacement du caissier");
+    } finally {
+      setReplacingCashier(false);
     }
   };
 
@@ -563,8 +604,19 @@ function ScheduledVacationsContent() {
                             <Button
                               size="sm"
                               variant="outline"
+                              onClick={() => handleReplaceCashier(vacation)}
+                              disabled={vacation.status === "close" || vacation.status === "active"}
+                              className="text-purple-600 border-purple-200 hover:bg-purple-50 dark:text-purple-400 dark:border-purple-800 dark:hover:bg-purple-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              <UserCog className="h-4 w-4 mr-1" />
+                              Remplacer
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
                               onClick={() => handleEdit(vacation)}
-                              className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20"
+                              disabled={vacation.status === "close" || vacation.status === "active"}
+                              className="text-blue-600 border-blue-200 hover:bg-blue-50 dark:text-blue-400 dark:border-blue-800 dark:hover:bg-blue-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                               <Edit className="h-4 w-4 mr-1" />
                               Modifier
@@ -574,7 +626,8 @@ function ScheduledVacationsContent() {
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20"
+                                  disabled={vacation.status === "close" || vacation.status === "active"}
+                                  className="text-red-600 border-red-200 hover:bg-red-50 dark:text-red-400 dark:border-red-800 dark:hover:bg-red-900/20 disabled:opacity-50 disabled:cursor-not-allowed"
                                 >
                                   <Trash2 className="h-4 w-4 mr-1" />
                                   Supprimer
@@ -806,11 +859,126 @@ function ScheduledVacationsContent() {
               Modifiez les informations de la vacation
             </DialogDescription>
           </DialogHeader>
-          <VacationForm
+          <VacationUpdateForm
             vacation={selectedVacation || undefined}
             onSuccess={handleModalSuccess}
             onCancel={handleModalClose}
           />
+        </DialogContent>
+      </Dialog>
+
+      {/* Replace Cashier Modal */}
+      <Dialog open={isReplaceModalOpen} onOpenChange={setIsReplaceModalOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <UserCog className="h-5 w-5 text-purple-600" />
+              Remplacer le Caissier
+            </DialogTitle>
+            <DialogDescription>
+              Sélectionnez un nouveau caissier pour cette vacation
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedVacation && (
+            <div className="space-y-4">
+              {/* Current Cashier Info */}
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700">
+                <div className="text-sm text-gray-500 dark:text-gray-400 mb-1">Caissier actuel</div>
+                <div className="flex items-center space-x-3">
+                  <div className="h-10 w-10 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 flex items-center justify-center text-white font-bold">
+                    {selectedVacation.caissier?.pseudo?.[0] || "?"}
+                  </div>
+                  <div>
+                    <div className="font-semibold text-gray-900 dark:text-white">
+                      {selectedVacation.caissier?.fullName}
+                    </div>
+                    <div className="text-sm text-gray-500 dark:text-gray-400">
+                      {selectedVacation.caissier?.pseudo}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* New Cashier Selection */}
+              <div className="space-y-2">
+                <Label htmlFor="newCashier" className="text-sm font-semibold">
+                  Nouveau Caissier <span className="text-red-500">*</span>
+                </Label>
+                <Select value={newCashierId} onValueChange={setNewCashierId}>
+                  <SelectTrigger className="h-12">
+                    <SelectValue placeholder="Sélectionner un caissier" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {cashiers
+                      .filter(c => c.active && c.id !== selectedVacation.caissierId)
+                      .map((cashier) => (
+                        <SelectItem key={cashier.id} value={cashier.id}>
+                          <div className="flex items-center space-x-2">
+                            <User className="h-4 w-4 text-gray-500" />
+                            <span className="font-medium">{cashier.fullName}</span>
+                            <span className="text-gray-500 text-sm">({cashier.pseudo})</span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Vacation Info */}
+              <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 border border-blue-200 dark:border-blue-800">
+                <div className="text-xs text-blue-600 dark:text-blue-400 mb-2 font-semibold">Informations de la vacation</div>
+                <div className="space-y-1 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">Date:</span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      {new Date(selectedVacation.date).toLocaleDateString("fr-FR")}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">Voie:</span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      {selectedVacation.lane?.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-gray-600 dark:text-gray-400">Type:</span>
+                    <span className="font-medium text-gray-900 dark:text-white">
+                      {selectedVacation.vacationType?.name}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-3 pt-2">
+                <Button
+                  variant="outline"
+                  onClick={handleModalClose}
+                  disabled={replacingCashier}
+                >
+                  Annuler
+                </Button>
+                <Button
+                  onClick={handleConfirmReplaceCashier}
+                  disabled={!newCashierId || replacingCashier}
+                  className="bg-purple-600 hover:bg-purple-700 text-white"
+                >
+                  {replacingCashier ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Remplacement...
+                    </>
+                  ) : (
+                    <>
+                      <UserCog className="mr-2 h-4 w-4" />
+                      Confirmer le remplacement
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
